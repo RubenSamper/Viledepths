@@ -6,6 +6,10 @@ const path = require('path'), fs = require('fs'), http = require('http'), https 
 
 const PORT = 8666, HOME = `http://localhost:${PORT}/`, ROOT = path.join(__dirname, '..');
 let win = null, srv = null, tun = null, tunUrl = '', upd = { state: 'idle' };
+// ajustes de la app (por ahora, pantalla completa), en la carpeta de datos de la app
+const cfgFile = () => path.join(app.getPath('userData'), 'ajustes.json');
+const cfg = (() => { try { return JSON.parse(fs.readFileSync(cfgFile(), 'utf8')); } catch (e) { return {}; } });
+const saveCfg = o => { try { fs.writeFileSync(cfgFile(), JSON.stringify({ ...cfg(), ...o })); } catch (e) { } };
 
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
@@ -22,7 +26,7 @@ async function startServer() {
 // ---------- ventana
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 760, minWidth: 960, minHeight: 540, backgroundColor: '#0d0907', title: 'Twilight Vigil', autoHideMenuBar: true, show: false,
+    width: 1280, height: 760, minWidth: 960, minHeight: 540, backgroundColor: '#0d0907', title: 'Twilight Vigil', autoHideMenuBar: true, show: false, fullscreen: !!cfg().full,
     icon: path.join(ROOT, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
@@ -32,10 +36,13 @@ function createWindow() {
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!allowed(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
   // F11: pantalla completa
-  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { setFull(!win.isFullScreen()); e.preventDefault(); } });
+  win.on('enter-full-screen', () => { saveCfg({ full: true }); send('full', true); }); win.on('leave-full-screen', () => { saveCfg({ full: false }); send('full', false); });
   win.on('closed', () => { win = null; });
   win.loadURL(HOME);
 }
+
+function setFull(v) { if (!win) return; win.setFullScreen(!!v); saveCfg({ full: !!v }); send('full', !!v); }
 
 // solo se navega a tu propio juego o a la partida de un amigo
 const allowed = url => { try { const u = new URL(url); return (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || /^(192\.168|10|172\.(1[6-9]|2\d|3[01]))\./.test(u.hostname))) || (u.protocol === 'https:' && /\.trycloudflare\.com$/.test(u.hostname)); } catch (e) { return false; } };
@@ -92,6 +99,8 @@ ipcMain.handle('info', () => ({ version: app.getVersion(), home: HOME, tunnel: t
 ipcMain.on('tunnel-open', () => openTunnel());
 ipcMain.on('tunnel-close', () => closeTunnel());
 ipcMain.handle('join', (e, url) => { url = String(url || '').trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url; if (!allowed(url)) return false; win.loadURL(url.replace(/\/?$/, '/')); return true; });
+ipcMain.handle('get-full', () => !!(win && win.isFullScreen()));
+ipcMain.on('set-full', (e, v) => setFull(v));
 ipcMain.on('home', () => { if (win) win.loadURL(HOME); });
 ipcMain.on('restart', () => { try { closeTunnel(); require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) { } });
 

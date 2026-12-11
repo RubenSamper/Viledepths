@@ -31,6 +31,9 @@
       else if (o.state === 'error') msg(o.msg, '#ffb080');
     });
   });
+  // opción de pantalla completa (se recuerda y se aplica al abrir la app)
+  const fs = $q('#ofull'), fl = document.querySelector('label[for="ofull"]');
+  if (fs && T.getFull) { fs.hidden = false; if (fl) fl.hidden = false; T.getFull().then(v => { fs.value = v ? '1' : '0'; }); fs.onchange = () => T.setFull(fs.value === '1'); if (T.onFull) T.onFull(v => { fs.value = v ? '1' : '0'; }); }
   // versión y actualizaciones, en la pantalla de título
   const v = document.createElement('p'); v.id = 'dkVer'; const t = $q('#title'); if (t) t.append(v);
   const draw = (ver, u) => { v.innerHTML = 'Versión ' + ver + (u && u.state === 'descargando' ? ' · descargando la ' + (u.v || 'nueva') + (u.pct ? ' (' + u.pct + ' %)' : '') + '…' : u && u.state === 'lista' ? ' · versión ' + u.v + ' lista <button id="dkRe">Reiniciar y actualizar</button>' : ''); const b = $q('#dkRe'); if (b) b.onclick = () => T.restart(); };
