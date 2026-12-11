@@ -1,7 +1,7 @@
 {
   "name": "twilight-vigil",
   "productName": "Twilight Vigil",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Roguelite de mazmorras en primera persona y fantasía oscura, solo o con amigos.",
   "author": "Rubén Samper",
   "license": "UNLICENSED",
@@ -24,10 +24,42 @@
     "productName": "Twilight Vigil",
     "copyright": "© 2026 Rubén Samper",
     "asar": false,
-    "files": ["electron/**", "site/**", "server.js", "build/icon.png", "package.json"],
-    "directories": { "output": "dist" },
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.png" },
-    "nsis": { "oneClick": true, "perMachine": false, "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Twilight Vigil", "artifactName": "Twilight-Vigil-Setup-${version}.${ext}" },
-    "publish": [{ "provider": "github", "owner": "RubenSamper", "repo": "Twilight-Vigil", "releaseType": "release" }]
+    "files": [
+      "electron/**",
+      "site/**",
+      "server.js",
+      "build/icon.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Twilight Vigil",
+      "artifactName": "Twilight-Vigil-Setup-${version}.${ext}"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "RubenSamper",
+        "repo": "Twilight-Vigil",
+        "releaseType": "release"
+      }
+    ]
   }
 }
