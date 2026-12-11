@@ -18,9 +18,11 @@ Desciende planta a planta por un camposanto maldito, elige dones entre combates,
 - [Características](#características)
 - [Clases](#clases)
 - [Controles](#controles)
+- [Descargar la app](#descargar-la-app)
 - [Instalación y arranque](#instalación-y-arranque)
 - [Multijugador](#multijugador)
 - [Estructura del proyecto](#estructura-del-proyecto)
+- [Publicar una versión nueva](#publicar-una-versión-nueva)
 - [Créditos y licencias](#créditos-y-licencias)
 - [Autor](#autor)
 
@@ -51,7 +53,7 @@ Si mueres, conservas los **huesos** que hayas ganado para desbloquear **reliquia
 - **Juega en móvil y tablet:** joystick, botones táctiles con su tiempo de recarga y pantalla completa.
 - **26 logros**, mapa completo (M), panel de estadísticas (C) y armería de pruebas en solitario.
 - **Ambientación opcional:** efecto retro VHS / PS1 y filtros de grano de película, penumbra, cine antiguo, pesadilla o niebla.
-- **Sin instalar nada:** solo un navegador. Para el multijugador hace falta [Node.js](https://nodejs.org), sin dependencias extra.
+- **App de escritorio para Windows que se actualiza sola,** o directamente en el navegador.
 
 ## Clases
 
@@ -85,7 +87,21 @@ Todas las teclas se pueden cambiar en **Opciones → Controles**.
 
 En **móvil y tablet**, la mitad izquierda de la pantalla es un joystick y deslizando a la derecha giras la cámara. Los botones de acción tienen icono y muestran la recarga.
 
+## Descargar la app
+
+La forma más fácil de jugar en Windows:
+
+1. Entra en **[Releases](https://github.com/RubenSamper/Twilight-Vigil/releases/latest)** y descarga `Twilight-Vigil-Setup-x.y.z.exe`.
+2. Ábrelo. Se instala solo, sin pedir permisos de administrador, y crea un acceso directo en el escritorio.
+3. **Se actualiza sola:** cada vez que sale una versión nueva, la app la descarga y la instala al reiniciar.
+
+> Windows puede mostrar «Windows protegió su PC» la primera vez, porque el instalador no está firmado. Pulsa **Más información → Ejecutar de todas formas**.
+
+**Jugar con amigos desde la app:** en **Multijugador → Jugar por internet**, el anfitrión pulsa **Abrir a amigos** y comparte el enlace. Los demás pulsan **Unirse a un amigo** y lo pegan. El progreso de cada jugador (huesos, reliquias y logros) se guarda por nombre en el PC del anfitrión, así que conviene usar siempre el mismo nombre.
+
 ## Instalación y arranque
+
+Si prefieres jugar en el navegador o desde el código:
 
 ### Windows
 
@@ -122,6 +138,9 @@ Después abre **http://localhost:8666** en el navegador. El servidor no tiene de
 
 ```
 Twilight-Vigil/
+├── package.json              # app de escritorio (Electron) e instalador
+├── electron/                 # ventana de la app, enlace para amigos y actualizaciones
+├── .github/workflows/        # GitHub fabrica y publica el instalador
 ├── Jugar.bat                 # arranque en Windows
 ├── Jugar con amigos.bat      # cooperativo por internet (túnel de Cloudflare)
 ├── server.js                 # servidor sin dependencias: web, multijugador y perfiles
@@ -142,6 +161,20 @@ Twilight-Vigil/
     ├── horda.js / fases.js   # modo Horda y fases de los jefes
     └── LICENCIAS.txt         # licencias de todos los recursos de terceros
 ```
+
+## Publicar una versión nueva
+
+Las actualizaciones automáticas funcionan con las **Releases** de GitHub. Requisitos: [Node.js](https://nodejs.org) y haber hecho `npm install` una vez.
+
+```bash
+git add .
+git commit -m "Lo que hayas cambiado"
+npm run publicar
+```
+
+`npm run publicar` sube el número de versión (por ejemplo, de 1.0.3 a 1.0.4), crea la etiqueta y la sube a GitHub. Entonces GitHub Actions fabrica el instalador de Windows en unos minutos y lo publica como Release. Puedes seguir el proceso en la pestaña **Actions** del repositorio. Las apps instaladas encuentran la versión nueva al abrirse y se actualizan solas.
+
+Para probar la app en tu PC sin publicar nada: `npm start`.
 
 ## Créditos y licencias
 

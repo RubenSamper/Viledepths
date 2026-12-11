@@ -1,0 +1,100 @@
+// Twilight Vigil · app de escritorio (Rubén Samper)
+// Arranca el servidor del juego en este PC (puerto 8666, el mismo de siempre, para que el progreso guardado se conserve),
+// abre el juego en su ventana, abre el enlace para amigos (túnel de Cloudflare) y se actualiza sola desde GitHub.
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+const path = require('path'), fs = require('fs'), http = require('http'), https = require('https'), { fork, spawn } = require('child_process');
+
+const PORT = 8666, HOME = `http://localhost:${PORT}/`, ROOT = path.join(__dirname, '..');
+let win = null, srv = null, tun = null, tunUrl = '', upd = { state: 'idle' };
+
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+
+// ---------- servidor local
+const alive = () => new Promise(res => { const q = http.get(HOME + 'index.html', r => { r.resume(); res(r.statusCode === 200); }); q.on('error', () => res(false)); q.setTimeout(800, () => { q.destroy(); res(false); }); });
+async function startServer() {
+  if (await alive()) return; /* ya hay uno abierto (por ejemplo, el de Jugar.bat): se usa ese */
+  srv = fork(path.join(ROOT, 'server.js'), [String(PORT)], { cwd: ROOT, env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, stdio: 'ignore' });
+  srv.on('exit', () => { srv = null; });
+  for (let i = 0; i < 50; i++) { if (await alive()) return; await new Promise(r => setTimeout(r, 100)); }
+}
+
+// ---------- ventana
+function createWindow() {
+  win = new BrowserWindow({
+    width: 1280, height: 760, minWidth: 960, minHeight: 540, backgroundColor: '#0d0907', title: 'Twilight Vigil', autoHideMenuBar: true, show: false,
+    icon: path.join(ROOT, 'build', 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
+  });
+  win.setMenuBarVisibility(false);
+  win.once('ready-to-show', () => win.show());
+  // los enlaces externos (GitHub, licencias) se abren en el navegador, no en el juego
+  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  win.webContents.on('will-navigate', (e, url) => { if (!allowed(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
+  // F11: pantalla completa
+  win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { win.setFullScreen(!win.isFullScreen()); e.preventDefault(); } });
+  win.on('closed', () => { win = null; });
+  win.loadURL(HOME);
+}
+
+// solo se navega a tu propio juego o a la partida de un amigo
+const allowed = url => { try { const u = new URL(url); return (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || /^(192\.168|10|172\.(1[6-9]|2\d|3[01]))\./.test(u.hostname))) || (u.protocol === 'https:' && /\.trycloudflare\.com$/.test(u.hostname)); } catch (e) { return false; } };
+
+// ---------- enlace para amigos: túnel rápido de Cloudflare
+const CF = process.platform === 'win32' ? 'cloudflared-windows-amd64.exe' : process.platform === 'darwin' ? 'cloudflared-darwin-amd64.tgz' : 'cloudflared-linux-amd64';
+const cfPath = () => path.join(app.getPath('userData'), process.platform === 'win32' ? 'cloudflared.exe' : 'cloudflared');
+const send = (ch, o) => { if (win && !win.isDestroyed()) win.webContents.send(ch, o); };
+function download(url, to, hops = 0) {
+  return new Promise((res, rej) => {
+    https.get(url, { headers: { 'user-agent': 'TwilightVigil' } }, r => {
+      if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location && hops < 8) { r.resume(); return download(r.headers.location, to, hops + 1).then(res, rej); }
+      if (r.statusCode !== 200) { r.resume(); return rej(new Error('HTTP ' + r.statusCode)); }
+      const tmp = to + '.tmp', f = fs.createWriteStream(tmp), total = +r.headers['content-length'] || 0; let got = 0, last = 0;
+      r.on('data', d => { got += d.length; if (total && Date.now() - last > 300) { last = Date.now(); send('tunnel', { state: 'descargando', pct: Math.round(got / total * 100) }); } });
+      r.pipe(f); f.on('finish', () => f.close(() => { fs.renameSync(tmp, to); if (process.platform !== 'win32') fs.chmodSync(to, 0o755); res(); })); f.on('error', rej);
+    }).on('error', rej);
+  });
+}
+async function openTunnel() {
+  if (tun) return send('tunnel', tunUrl ? { state: 'listo', url: tunUrl } : { state: 'abriendo' });
+  try {
+    if (!fs.existsSync(cfPath())) { send('tunnel', { state: 'descargando', pct: 0 }); await download('https://github.com/cloudflare/cloudflared/releases/latest/download/' + CF, cfPath()); }
+    send('tunnel', { state: 'abriendo' }); tunUrl = '';
+    tun = spawn(cfPath(), ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { windowsHide: true });
+    const read = d => { const m = String(d).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/); if (m && !tunUrl) { tunUrl = m[0]; send('tunnel', { state: 'listo', url: tunUrl }); } };
+    tun.stdout.on('data', read); tun.stderr.on('data', read);
+    tun.on('exit', () => { tun = null; tunUrl = ''; send('tunnel', { state: 'cerrado' }); });
+    setTimeout(() => { if (tun && !tunUrl) send('tunnel', { state: 'lento' }); }, 25000);
+  } catch (e) { tun = null; send('tunnel', { state: 'error', msg: 'No se ha podido descargar el programa del enlace. Comprueba tu conexión y prueba otra vez.' }); }
+}
+const closeTunnel = () => { if (tun) { try { tun.kill(); } catch (e) { } } tun = null; tunUrl = ''; };
+
+// ---------- actualizaciones automáticas desde las Releases de GitHub
+function startUpdater() {
+  if (!app.isPackaged) return;
+  let autoUpdater; try { ({ autoUpdater } = require('electron-updater')); } catch (e) { return; }
+  autoUpdater.autoDownload = true; autoUpdater.autoInstallOnAppQuit = true;
+  const st = o => { upd = o; send('update', o); };
+  autoUpdater.on('update-available', i => st({ state: 'descargando', v: i.version }));
+  autoUpdater.on('download-progress', p => st({ state: 'descargando', v: upd.v, pct: Math.round(p.percent) }));
+  autoUpdater.on('update-downloaded', i => {
+    st({ state: 'lista', v: i.version });
+    dialog.showMessageBox(win, { type: 'info', buttons: ['Reiniciar ahora', 'Más tarde'], defaultId: 0, cancelId: 1, title: 'Twilight Vigil', message: 'Hay una versión nueva (' + i.version + ')', detail: 'Ya está descargada. Se instala al reiniciar el juego; si eliges «Más tarde», se instalará al cerrarlo.' })
+      .then(r => { if (r.response === 0) { closeTunnel(); autoUpdater.quitAndInstall(); } });
+  });
+  autoUpdater.on('error', () => st({ state: 'idle' }));
+  autoUpdater.checkForUpdates().catch(() => { });
+  setInterval(() => autoUpdater.checkForUpdates().catch(() => { }), 60 * 60 * 1000);
+}
+
+// ---------- lo que la página puede pedir
+ipcMain.handle('info', () => ({ version: app.getVersion(), home: HOME, tunnel: tunUrl, update: upd }));
+ipcMain.on('tunnel-open', () => openTunnel());
+ipcMain.on('tunnel-close', () => closeTunnel());
+ipcMain.handle('join', (e, url) => { url = String(url || '').trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url; if (!allowed(url)) return false; win.loadURL(url.replace(/\/?$/, '/')); return true; });
+ipcMain.on('home', () => { if (win) win.loadURL(HOME); });
+ipcMain.on('restart', () => { try { closeTunnel(); require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) { } });
+
+app.whenReady().then(async () => { await startServer(); createWindow(); startUpdater(); });
+app.on('window-all-closed', () => app.quit());
+app.on('before-quit', () => { closeTunnel(); if (srv) { try { srv.kill(); } catch (e) { } } });

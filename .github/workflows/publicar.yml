@@ -1,0 +1,21 @@
+# Al subir una etiqueta de versión (v1.0.1, v1.0.2…), GitHub fabrica el instalador de Windows
+# y lo publica como Release. Las apps instaladas lo detectan y se actualizan solas.
+name: Publicar versión
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx electron-builder --win --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
