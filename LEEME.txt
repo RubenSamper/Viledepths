@@ -1,4 +1,4 @@
-﻿VILEDEPTHS · un juego de Rubén Samper · github.com/RubenSamper/Twilight-Vigil
+﻿VILEDEPTHS · un juego de Rubén Samper · github.com/RubenSamper/Viledepths
 
 PARA JUGAR
 Haz doble clic en Jugar.bat. Si no tienes Node.js, se abre para un jugador.

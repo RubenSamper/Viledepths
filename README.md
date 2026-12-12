@@ -91,7 +91,7 @@ En **móvil y tablet**, la mitad izquierda de la pantalla es un joystick y desli
 
 La forma más fácil de jugar en Windows:
 
-1. Entra en **[Releases](https://github.com/RubenSamper/Twilight-Vigil/releases/latest)** y descarga `Viledepths-Setup-x.y.z.exe`.
+1. Entra en **[Releases](https://github.com/RubenSamper/Viledepths/releases/latest)** y descarga `Viledepths-Setup-x.y.z.exe`.
 2. Ábrelo. Se instala solo, sin pedir permisos de administrador, y crea un acceso directo en el escritorio.
 3. **Se actualiza sola:** cada vez que sale una versión nueva, la app la descarga y la instala al reiniciar.
 
@@ -113,8 +113,8 @@ Si prefieres jugar en el navegador o desde el código:
 ### Cualquier sistema (Windows, macOS, Linux)
 
 ```bash
-git clone https://github.com/RubenSamper/Twilight-Vigil.git
-cd Twilight-Vigil
+git clone https://github.com/RubenSamper/Viledepths.git
+cd Viledepths
 node server.js
 ```
 
@@ -137,7 +137,7 @@ Después abre **http://localhost:8666** en el navegador. El servidor no tiene de
 ## Estructura del proyecto
 
 ```
-Twilight-Vigil/
+Viledepths/
 ├── package.json              # app de escritorio (Electron) e instalador
 ├── electron/                 # ventana de la app, enlace para amigos y actualizaciones
 ├── .github/workflows/        # GitHub fabrica y publica el instalador

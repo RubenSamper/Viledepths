@@ -5,7 +5,7 @@
   "description": "Roguelite de mazmorras en primera persona y fantasía oscura, solo o con amigos.",
   "author": "Rubén Samper",
   "license": "UNLICENSED",
-  "homepage": "https://github.com/RubenSamper/Twilight-Vigil",
+  "homepage": "https://github.com/RubenSamper/Viledepths",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
@@ -57,7 +57,7 @@
       {
         "provider": "github",
         "owner": "RubenSamper",
-        "repo": "Twilight-Vigil",
+        "repo": "Viledepths",
         "releaseType": "release"
       }
     ]
