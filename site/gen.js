@@ -26,7 +26,9 @@ const BIOMES = [
 ];
 // 1 Camposanto, 2 Bosque, 3 Catacumbas (el Desollado), 4 Cisternas, 5 Páramo, 6 Abadía (la Madre Pálida), 7 Camposanto y 8 Bosque con otro tono, 9 Fortaleza (el Rey sin Vigilia)
 const BSEQ = [3, 4, 0, 1, 5, 2, 3, 4, 6], biomeOf = f => f <= 9 ? BSEQ[f - 1] : (f * 5 + (f / 4 | 0)) % 7;
-const DIFS = [{ n: 'Cruel', d: 'Ya duele', lv: 0, dm: .95, b: 1 }, { n: 'Pesadilla', d: 'Más enemigos, más fuertes', lv: 2, dm: 1.24, b: 1.24 }, { n: 'Infierno', d: 'Para quien busca sufrir', lv: 5, dm: 1.57, b: 1.49 }];
+const DIFS = [{ n: 'Cruel', d: 'Ya duele', lv: 0, dm: .95, b: 1 }, { n: 'Pesadilla', d: 'Más enemigos, más fuertes', lv: 2, dm: 1.24, b: 1.24 }, { n: 'Infierno', d: 'Para quien busca sufrir', lv: 5, dm: 1.57, b: 1.49 }, { n: 'Tormento', d: 'Para grupos que ya lo dominan', lv: 8, dm: 1.95, b: 1.7 }, { n: 'Abismo', d: 'Nadie sale entero', lv: 12, dm: 2.4, b: 1.9 }];
+// a partir de la planta 9, cada planta pega más fuerte en cualquier dificultad
+const deepHp = () => 1.1 ** Math.max(0, (G.floor || 1) - 9), deepDm = () => 1.06 ** Math.max(0, (G.floor || 1) - 9);
 const FINAL_FLOOR = 9;
 const MUTS = [
   null,

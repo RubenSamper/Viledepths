@@ -276,7 +276,7 @@ function spawnSkin(name) {
   const mat = new THREE.MeshPhongMaterial({ map: grunge.map, vertexColors: true, shininess: 22, specular: 0x2a2a2a, emissive: 0 }), sk = new THREE.Skeleton(bones, G0.inv), I = new THREE.Matrix4();
   for (const [q, m] of [[G0.b, mat], [G0.e, glowMat(K.eye)]]) { if (!q) continue; const s = new THREE.SkinnedMesh(q, m); s.bind(sk, I); s.frustumCulled = false; s.castShadow = m === mat; r.add(s); }
   for (const [h, b] of [[K.R, 'handslot.r'], [K.L, 'handslot.l']]) if (h) { const m = new THREE.Mesh(handGeo[h] || (handGeo[h] = new Geo().mx(h).build()), propMat); m.castShadow = true; by[b].add(m); }
-  if (K.hero !== undefined) { const e = new THREE.Mesh(heroEyes[K.hero] || (heroEyes[K.hero] = new Geo().sph(.045, 0xffffff, -.14, HEYE[K.hero][0], HEYE[K.hero][1]).sph(.045, 0xffffff, .14, HEYE[K.hero][0], HEYE[K.hero][1]).build()), glowMat(K.eye)); by.head.add(e); }
+  if (K.hero === 0 || K.hero === 5) { /* solo con casco o capucha: en los demás se ven los ojos pintados del modelo */ const e = new THREE.Mesh(heroEyes[K.hero] || (heroEyes[K.hero] = new Geo().sph(.045, 0xffffff, -.14, HEYE[K.hero][0], HEYE[K.hero][1]).sph(.045, 0xffffff, .14, HEYE[K.hero][0], HEYE[K.hero][1]).build()), glowMat(K.eye)); by.head.add(e); }
   const s = K.hero !== undefined ? .74 : 1.95 / D.h; r.scale.setScalar(s * .98); g.add(r);
   // proporciones menos de muñeco: piernas, torso y brazos largos, cabeza pequeña
   for (const q of ['.l', '.r']) { const H = K.hero !== undefined, L = H ? 2.15 : LEG; by['upperleg' + q].scale.set(H ? .84 : .82, L, H ? .84 : .82); by['foot' + q].scale.set(1.15, 1 / L, 1.15); by['upperarm' + q].scale.set(H ? .82 : .85, H ? 1.5 : 1.28, H ? .82 : .85); by['hand' + q].scale.set(H ? .95 : 1.1, H ? .62 : .85, H ? .95 : 1.1); } if (K.hero !== undefined) { by.spine.scale.set(.84, 1.38, .84); by.head.scale.set(.56, .4, .56); } else { by.spine.scale.set(.92, 1.2, .92); by.head.scale.set(.66, .58, .66); }
@@ -429,7 +429,16 @@ function buildShop(G, L, c, r, fl, candle, S2, F) {
 }
 // ---- construcción de la planta
 let level = null;
+// estatua de mejora: en la sala anterior a la final, junto a la puerta que da a ella (la «recepción»)
+function placeStatue(F) {
+  if (F._st !== undefined || !F.corr || F.exit === undefined || !F.rooms[F.exit]) return; F._st = null;
+  const prev = { 0: -1 }, q = [0]; while (q.length) { const id = q.shift(); if (id === F.exit) break; for (const c of F.corr) { const o = c.a === id ? c.b : c.b === id ? c.a : -1; if (o >= 0 && prev[o] === undefined) { prev[o] = id; q.push(o); } } }
+  const ante = prev[F.exit]; if (ante === undefined || ante < 1) return; const r = F.rooms[ante], d = (F.doors || []).find(d => d.room === ante && d.to === F.exit); if (!d) return;
+  let x = d.x - d.dx * 2.4, z = d.z - d.dy * 2.4; if (F.cellAt(x, z) !== ante) { x = (d.x + r.x) / 2; z = (d.z + r.z) / 2; }
+  F._st = { x, z, room: ante, ry: Math.atan2(d.dx, d.dy) }; r.cols.push({ x, z, r: .85, t: 'estatua', ry: F._st.ry });
+}
 function buildLevel(F) {
+  placeStatue(F);
   if (level) { scene.remove(level.group); level.group.traverse(o => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); }); }
   const B = BIOMES[F.biome], M = biomeMats(F.biome), group = new THREE.Group(), L = { group, gates: [], chests: [], spikes: [], flames: [], torches: [] }, twist = F.f > 9 ? ((F.f * 37) % 100) / 100 * .25 - .12 : F.f === 7 ? .05 : F.f === 8 ? .1 : 0; /* las plantas 7 y 8 repiten zona con otro tono */
   const tint = c => { const k = new THREE.Color(c); if (twist) k.offsetHSL(twist, 0, 0); return k; };
@@ -506,6 +515,11 @@ function buildLevel(F) {
         L.rune = new THREE.Mesh(new THREE.CircleGeometry(3.6, 48).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 }, on: { value: 1 }, c: { value: new THREE.Color(0xffb040) } }, vertexShader: 'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: RUNE_FS })); L.rune.position.y = .035;
         const ray = new THREE.Mesh(new THREE.CylinderGeometry(.75, 1.9, 7, 24, 1, true), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { time: { value: 0 } }, vertexShader: 'varying vec2 u;varying float f;void main(){u=uv;vec3 n=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);f=abs(dot(n,normalize(m.xyz)));gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec2 u;varying float f;uniform float time;void main(){float s=.6+.4*sin(u.x*44.+time*.7)*sin(u.x*17.-time*.4);gl_FragColor=vec4(vec3(1.,.8,.45)*s*f*f*.12*smoothstep(0.,.35,u.y)*smoothstep(1.,.5,u.y),1.);}' })); ray.position.set(hd[0] - c.x, 3.6, hd[1] - c.z); L.ray = ray; L.altar.add(halo, L.rune, ray); group.add(L.altar);
       }
+      if (c.t === 'estatua') { // pedestal, estatua, dos candelabros, velas en corro y un halo: se ofrece ceniza como en el altar del principio
+        const ry = c.ry || 0, sx = Math.cos(ry), sz = -Math.sin(ry); G.cyl(1.05, 1.15, .16, 8, S2, c.x, .08, c.z, 0, ry + Math.PI / 8, 0); G.cyl(.8, .9, .22, 8, S1, c.x, .27, c.z, 0, ry + Math.PI / 8, 0); G.cyl(.5, .6, .7, 8, S2, c.x, .73, c.z, 0, ry, 0); G.mx('a_diosa', c.x, 1.08, c.z, ry, .82, 0x9a9890);
+        for (const s of [-1, 1]) { G.mx('a_candelabro', c.x + sx * s * 1.25, 0, c.z + sz * s * 1.25, ry, .85); for (let k = 0; k < 6; k++) fl(c.x + sx * s * 1.25 + Math.cos(k * 1.05) * .38, 1.8, c.z + sz * s * 1.25 + Math.sin(k * 1.05) * .38, .12); }
+        for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; candle(c.x + Math.cos(a) * 1.7, 0, c.z + Math.sin(a) * 1.7, .1 + (k % 3) * .08, .04); }
+        const halo = new THREE.Mesh(new Geo().tor(.42, .018, TAU, 0xffffff).build(), glowMat(0xffc860)); halo.position.set(c.x, 3.2, c.z); halo.rotation.y = ry; group.add(halo); L.torches.push({ x: c.x, y: 2.6, z: c.z, room: r.id, pw: .4 }); }
       if (c.t === 'shop') buildShop(G, L, c, r, fl, candle, S2, F);
       if (c.t === 'sarc') { G.box(1.05, .75, 2.1, S1, c.x, .38, c.z, 0, c.a, 0); G.box(1.2, .16, 2.25, S2, c.x + .12, .83, c.z, 0, c.a + .12, .03); G.cyl(.2, .26, 1.5, 6, S1, c.x + .12, .98, c.z, Math.PI / 2, c.a ? 0 : 0, c.a); }
       if (c.t === 'statue') { G.box(1, .6, 1, S2, c.x, .3, c.z); G.lathe(ROBE(1.9, .42, .24), 9, S1, c.x, .6, c.z, 0, 0, 0, 1, 1, 1, .05); if (hash2(c.x | 0, 5) % 2) G.sph(.22, S1, c.x, 2.58, c.z, 0, 0, 0, 1, 1.2, 1); candle(c.x + .4, .6, c.z + .35, .2); candle(c.x - .38, .6, c.z + .4, .12); }

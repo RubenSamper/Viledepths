@@ -6,7 +6,7 @@ const luck = () => (P && P.boons.suerte) | 0;
   // rarezas: la suerte empuja las tiradas hacia arriba
   rollRar = function () { const x = Math.random() * (1 - .06 * luck()), f = G.floor || 1; return x < .03 + f * .01 ? 3 : x < .14 + f * .025 ? 2 : x < .45 + f * .02 ? 1 : 0; };
   const rw0 = rollW; rollW = function (best, rnd = Math.random) { let first = true; return rw0(best, () => { const v = rnd(); if (first) { first = false; return v + .03 * luck(); } return v; }); };
-  const td0 = throwDisc; throwDisc = function (W, wd, pw, rb) { return td0(W, wd, pw, (rb || 0) + (S.bnc || 0)); };
+  const td0 = throwDisc; throwDisc = function (W, wd, pw, rb, yo, alt) { return td0(W, wd, pw, (rb || 0) + (S.bnc || 0), yo, alt); };
 }
 // rebote: el proyectil busca al enemigo más cercano que aún no ha tocado y sigue con menos daño
 function bounceP(p, e) {
@@ -31,3 +31,6 @@ const BLEED2 = ['dagas', 'hoz'];
 }
 // ---- opción de ambiente
 { const a = $('#oamb'); if (a) { a.value = String(opt.amb | 0); a.onchange = e => { opt.amb = +e.target.value; store.set('opt', opt); }; } }
+
+// los clics derechos mágicos también cuestan un 30 % más de maná
+for (const k in SALT) if (SALT[k].mp) SALT[k].mp = Math.round(SALT[k].mp * 1.3);

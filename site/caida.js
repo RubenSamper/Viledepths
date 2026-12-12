@@ -24,6 +24,9 @@ function tickDown(dt, time) {
 // lógica (va con el juego, no con el dibujo): avisos, cuenta atrás propia y vuelta en Horda
 function tickDownLogic(dt) {
   for (const a of G.allies.values()) { if (a.down && !a.wasDown) downAlert(a); a.wasDown = a.down; }
+  // mientras alguien levanta a un caído, su cuenta atrás se para (en todas las pantallas)
+  for (const [id, a] of G.allies) if (a.down && !a.gone && a.downAt && (beingLifted(id) || (G.act && G.act.k === 'lift' && G.act.id === id && G.liftT > 0))) a.downAt += dt;
+  if (P && P.down && !P.gone && G.dead && beingLifted(Net.me)) G.dead += dt;
   if (!P || !P.down || G.mode !== 'play') return;
   const up = someoneUp();
   if (!P.gone && up && G.time - G.dead > DOWN_T) { P.gone = true; msg('Nadie llegó a tiempo. ' + (G.hz ? 'Vuelves al acabar la oleada' : 'Vuelves en la siguiente planta'), '#ff8a6a'); save(); }
@@ -47,6 +50,7 @@ function liftAct() {
 }
 // pantalla: borde rojo al avisar, cuenta atrás sobre cada caído y flecha si está fuera de la vista
 function drawDown(w, h, mini) {
+  drawReady(w, h);
   if (G.alarm > 0) { const k = Math.min(1, G.alarm) * (.55 + .45 * Math.sin(G.time * 14)), g = hx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .7); g.addColorStop(0, 'rgba(200,30,20,0)'); g.addColorStop(1, 'rgba(200,30,20,' + (.45 * k).toFixed(3) + ')'); hx.fillStyle = g; hx.fillRect(0, 0, w, h); }
   if (P.down) return;
   for (const a of G.allies.values()) {
@@ -71,3 +75,26 @@ function mapIco(k, x, y, r, c, dim) {
   hx.beginPath(); hx.arc(x, y, r, 0, TAU); hx.fillStyle = dim ? 'rgba(20,14,10,.75)' : '#140e0a'; hx.fill(); hx.lineWidth = 1.6; hx.strokeStyle = dim ? 'rgba(160,140,100,.5)' : c; hx.stroke();
   ico(k, x, y, r * 1.25, dim ? 'rgba(200,180,140,.55)' : c);
 }
+
+// quién está levantando a quién: viaja en la presencia (lf = id del caído)
+const beingLifted = id => { for (const pid of G.allies.keys()) { const q = Net.peers.get(pid); if (q && q.p && q.p.lf === id) return true; } return false; };
+{ const csL = charState; charState = function () { const o = csL(); if (G.act && G.act.k === 'lift' && keys[B.use] && G.liftT > 0) o.lf = G.act.id; return o; }; }
+
+// ---- listos para bajar: en grupo, todos tienen que pasar por el portal antes de cambiar de planta
+function readyState() {
+  const miss = []; let n = 1, r = 0; if (P.rdy === G.floor || P.down) r++; else miss.push('tú');
+  for (const [id, a] of G.allies) { n++; const q = Net.peers.get(id); if (a.down || a.gone || (q && q.p && q.p.rdy === G.floor)) r++; else miss.push(a.name); }
+  return { n, r, miss };
+}
+function toggleReady() {
+  if (P.rdy === G.floor) { P.rdy = 0; sfx('no'); msg('Ya no estás listo para bajar', '#d9cdb0'); return; }
+  P.rdy = G.floor; sfx('portal'); const s = readyState(); msg(s.r >= s.n ? 'Bajáis todos' : 'Estás listo. Esperando al resto (' + s.r + '/' + s.n + ')', '#8dffb0');
+}
+function tickReady() { if (!isHost() || !Net.on || !G.allies.size || G.endT || !G.F || !bit(G.cleared, G.F.exit)) return; const s = readyState(); if (s.r >= s.n && s.r > (P.down ? 0 : 0)) { if ([...G.allies.values()].some(a => !a.down && !a.gone) || !P.down) hostDescend(); } }
+function drawReady(w, h) {
+  if (!Net.on || !G.allies.size || !G.F || !bit(G.cleared, G.F.exit)) return; const s = readyState(); if (!s.r) return;
+  const t = 'Listos para bajar: ' + s.r + '/' + s.n + (s.miss.length ? ' · falta ' + s.miss.join(', ') : ''), y = 74;
+  hx.font = FNT(18, 600); const tw = hx.measureText(t).width + 36; hx.fillStyle = 'rgba(10,7,5,.72)'; hx.fillRect(w / 2 - tw / 2, y - 18, tw, 32); hx.strokeStyle = P.rdy === G.floor ? '#8dffb0' : '#c9a458'; hx.lineWidth = 1; hx.strokeRect(w / 2 - tw / 2 + .5, y - 17.5, tw - 1, 31);
+  txt(t, w / 2, y + 5, P.rdy === G.floor ? '#8dffb0' : '#ffe3a8', FNT(18, 600), 'center');
+}
+{ const csR = charState; charState = function () { const o = csR(); if (P && P.rdy === G.floor) o.rdy = G.floor; return o; }; const tdl = tickDownLogic; tickDownLogic = function (dt) { tdl(dt); tickReady(); }; }

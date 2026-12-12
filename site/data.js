@@ -40,7 +40,7 @@ const WP = {
   ballesta: { n: 'Ballesta pesada', c: 1, t: 'shot', dmg: 52, rate: 1.15, sp: 40, pierce: 1, pr: .12, st: 14, slow: 1, kn: 5, snd: 'shoot', alt: 'cargado', chgT: 1.1, chgM: 2.6, e: 'Un virote que atraviesa. Clic derecho: mantén para cargar un disparo demoledor' },
   dagas: { n: 'Dagas dobles', c: 1, t: 'melee', dmg: 13, rate: .23, rng: 2.4, arc: .85, kn: 1, hd: .07, crit: .12, st: 6, dual: 1, alt: 'carga', snd: 'knife', col: 0x8affb0, e: 'Las más rápidas, con muchos críticos' },
   hoz: { n: 'Hoz', c: 1, t: 'melee', dmg: 21, rate: .38, rng: 2.7, arc: 1.15, kn: 2, hd: .11, crit: .06, st: 9, bleed: .3, alt: 'giro', snd: 'knife', col: 0xa0ffc0, e: 'Corta en abanico y hace sangrar' },
-  disco: { n: 'Disco segador', c: 1, t: 'disco', dmg: 24, rate: .3, st: 9, pr: .3, kn: 3, snd: 'throw', alt: 'rebote', altCd: 6, col: 0xc8e8ff, e: 'Va y vuelve a tu mano' },
+  disco: { n: 'Disco segador', c: 1, t: 'disco', dmg: 24, rate: .3, st: 9, pr: .3, kn: 3, snd: 'throw', alt: 'rebote', altCd: 5, col: 0xc8e8ff, e: 'Va y vuelve a tu mano' },
   cuchillos: { n: 'Cuchillos arrojadizos', c: 1, t: 'shot', dmg: 22, rate: .42, sp: 31, pierce: 0, pr: .12, st: 9, snd: 'throw', alt: 'abanico', fanN: 2, fanS: .07, fanD: 1, fanCd: 1.2, e: 'Uno rápido tras otro' },
   // Hereje: la magia sale de las manos
   vacio: { n: 'Orbe del vacío', c: 2, t: 'vacio', dmg: 40, rate: 1.1, mana: 12, hand: 0x9a40ff, snd: 'dark', e: 'Atrae a los enemigos e implosiona' },
@@ -67,10 +67,12 @@ const WP = {
 // armas de versiones anteriores que cambiaron de nombre o de clase
 const oldW = (b, c) => b === 'cetro' ? 'hielo' : c === 2 && b === 'grimorio' ? 'rayo' : b;
 const CURSE_HP = .82, CURSE_DM = .87; // por cada resurrección, hasta 3
-const ALT_CD = 3.2, ALT_ST = 28, COMBO_PAUSE = .6, DASH_CD = 2.4;
+const ALT_CD = 3.2, ALT_ST = 36, COMBO_PAUSE = .6, DASH_CD = 2.4;
 const AFX = { fuego: { n: 'de ascuas', d: 'quema' }, hielo: { n: 'de escarcha', d: 'ralentiza' }, sangre: { n: 'sedienta de sangre', d: 'roba un 4 % de vida' }, filo: { n: 'cruel', d: '+12 % de crítico' }, prisa: { n: 'veloz', d: '+15 % de velocidad de ataque' } };
 // el hereje y el nigromante gastan más maná por hechizo
 for (const b in WP) if (WP[b].mana && (WP[b].c === 2 || WP[b].c === 4)) WP[b].mana = Math.round(WP[b].mana * 1.5 * 10) / 10;
+// todo cuesta algo más: ataques un 35 % más de maná y de aguante
+for (const b in WP) { if (WP[b].mana) WP[b].mana = Math.round(WP[b].mana * 1.35 * 10) / 10; if (WP[b].st) WP[b].st = Math.round(WP[b].st * 1.35); }
 const RAR = [{ n: 'común', c: '#cfc6b2', m: 1 }, { n: 'raro', c: '#7fb3d9', m: 1.2 }, { n: 'maldito', c: '#c98adf', m: 1.45 }, { n: 'legendario', c: '#f0b04a', m: 1.8 }];
 const CLS = [
   { n: 'Templaria', d: 'Cuerpo a cuerpo. Aguanta, bloquea y devuelve golpes.', hp: 125, st: 110, mp: 50, sp: 6, w: ['espada', 'mandoble'], col: '#f0c860', ab: { n: 'Juicio', cd: 16, c: 0xffe08a, d: 'Golpe de luz que aturde alrededor. Te cura un 10 % y te protege 5 segundos.' } },

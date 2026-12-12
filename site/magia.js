@@ -71,7 +71,7 @@ function shopStock() {
   const R = rng(hash2((G.seed ^ 0x7a31) + P.cls * 7919, G.floor * 31 + 5)), f = G.floor, a = rollW(false, R); let b = rollW(true, R), n = 0; while (b.b === a.b && n++ < 9) b = rollW(true, R); if (b.r < 1) { b.r = 1; b.a = [Object.keys(AFX)[R.i(0, 4)]]; } const pr = w => Math.round((38 + 13 * f) * RAR[w.r].m ** 2.2 / 5) * 5, w0 = P.w[P.cur], arm = w => ({ i: 'w_' + w.b, ic: RAR[w.r].c, n: wName(w), g: 'Arma ' + RAR[w.r].n, d: wShort(w), c: pr(w), wpn: w });
   const free = Object.keys(AFX).filter(k => !w0.a.includes(k)), more = [
     { i: 'frasco', tc: '#ff7a8a', n: 'Frasco', d: 'Llevas ' + P.flasks, c: 28 + 6 * f, f: () => { P.flasks++; } }, { i: 'cura', tc: '#8dffb0', n: 'Caldo de monja', d: 'Te cura del todo', c: 18 + 4 * f, no: P.hp >= S.hp, f: () => { P.hp = S.hp; healFx(P.x, P.y, P.z); } },
-    { i: 't_filo', n: 'Piedra de temple', d: wName(w0) + ': daño ' + Math.round(wDmg(w0)) + ' → ' + Math.round(wDmg({ ...w0, lvl: w0.lvl + 2 })), c: 55 + 30 * w0.lvl, f: () => { w0.lvl += 2; } }, { i: 'encantar', n: 'Encantar el arma', d: 'Añade una propiedad al azar a ' + wName(w0), c: 85 + 20 * f, no: w0.a.length > 1 || !free.length, f: () => { const k = free[Math.random() * free.length | 0]; w0.a.push(k); w0.r = Math.max(w0.r, 1); msg(wName(w0) + ': ' + AFX[k].d, '#f0b04a'); } },
+    { i: 't_filo', n: 'Piedra de temple', d: wName(w0) + (WP[w0.b].heal ? ': curación ' + Math.round(healFr(w0) * 100) + ' % → ' + Math.round(healFr({ ...w0, lvl: w0.lvl + 2 }) * 100) + ' %' : ': daño ' + Math.round(wDmg(w0)) + ' → ' + Math.round(wDmg({ ...w0, lvl: w0.lvl + 2 }))), c: 55 + 30 * w0.lvl, f: () => { w0.lvl += 2; } }, { i: 'encantar', n: 'Encantar el arma', d: 'Añade una propiedad al azar a ' + wName(w0), c: 85 + 20 * f, no: w0.a.length > 1 || !free.length || !!WP[w0.b].heal, f: () => { const k = free[Math.random() * free.length | 0]; w0.a.push(k); w0.r = Math.max(w0.r, 1); msg(wName(w0) + ': ' + AFX[k].d, '#f0b04a'); } },
     { i: 'alma', n: 'Un don', d: 'Eliges una mejora entre tres', c: 125 + 28 * f, f: () => { P.lvQ++; } }, { i: 'hueso', n: 'Hueso de santo', d: '+' + Math.round(xpNeed(P.lv) * .4) + ' de experiencia', c: 45 + 9 * f, f: () => gainXp(Math.round(xpNeed(P.lv) * .4)) }].map((o, i) => ({ o, i, r: R() })).sort((a, b) => a.r - b.r).slice(0, 4);
   const l = [{ id: 0, ...arm(a) }, { id: 1, ...arm(b) }, ...more.map(q => ({ id: 2 + q.i, ...q.o }))]; if (P.curse) l[5] = { id: 9, i: 'romper', n: 'Romper la maldición', d: 'Quita un grado de la maldición de la tumba', c: 70 + 15 * f, f: () => { P.curse--; recalc(); } }; return l;
 }
@@ -86,21 +86,22 @@ Object.assign(SMAP, { swing: [['x_sw1', 'x_sw2', 'x_sw3', 'x_sw4'], .55, 1.05], 
 Object.assign(SFX, { knife: SFX.swing, throw: SFX.swing, zap: () => { for (let i = 0; i < 5; i++) nz(AU.t + i * .025, .03, .25, 'highpass', 2500 + Math.random() * 3000); tone(AU.t, 90, .16, 'sawtooth', .16, { f2: 50, lp: 1800, out: AU.fx, rev: AU.fr }); }, heal: () => [0, 4, 7, 12].forEach((n, i) => tone(AU.t + i * .06, mtof(72 + n), .7, 'sine', .07, { out: AU.fx, rev: AU.fr })), arcane: SFX.fire, dark: SFX.fire, drain: () => { }, bone: SFX.die, rage: SFX.roar, holy: SFX.altar, slam: SFX.boom, meteor: SFX.fire, coins: SFX.pick, shop: SFX.pick, flip: SFX.pick, gem: SFX.pick, frz: SFX.ice });
 // ---------- clic derecho propio de las armas a distancia de Cazador y Bárbaro
 // ballestas: disparo cargado (mantener y soltar). Cuchillos y hachas arrojadizas: abanico.
-const AIM_ST = 14;
+const AIM_ST = 18;
 function tickAim(dt, W, wd) {
   const held = !!(keys[B.alt] || inp.alt); inp.alt = false;
   if (!P.aimC) { if (held && !P.aimH && P.altCd <= 0 && P.cd <= 0 && P.swap <= 0) { if (P.st < AIM_ST) { sfx('no'); P.tired = G.time; P.altCd = .4; } else { P.aimC = { t: 0 }; sfx('flip'); } } P.aimH = held; return; }
   P.aimH = held; const c = P.aimC, T = wd.chgT || 1;
   if (held && !P.down) { const was = c.t < T; c.t = Math.min(T, c.t + dt); if (was && c.t >= T) { sfx('pick'); fxCharge(P.x, P.z, 1, wd.col || 0xffd27a); } if (Math.random() < dt * 14) { const f = fwd(); fx('spark_05', P.x + f[0] * .8, P.y + 1.4, P.z + f[2] * .8, { s: .25 + c.t / T * .3, s1: .05, life: .25, c: 0xffd27a, a: .8 }); } return; }
-  const k = c.t / T; P.aimC = null; if (P.down) return; P.st -= AIM_ST; P.stDelay = .6; P.altCd = .9 * (S.cdr || 1); P.cd = P.cdMax = .45; P.an++;
+  const k = c.t / T; P.aimC = null; if (P.down) return; P.st -= AIM_ST; P.stDelay = .6; P.altCd = .9 * (S.cdr || 1) / (S.fast || 1); P.cd = P.cdMax = .45; P.an++;
   const full = k >= .99, m = (wd.chgM || 2.4) * (.35 + .65 * k);
-  shoot({ k: W.b, dmg: wDmg(W) * m * (full ? 1.15 : 1), sp: wd.sp * 1.45, pr: wd.pr * 1.3, pierce: 2 + Math.round(k * 4) + S.pierce, kn: (wd.kn || 3) * (1 + k), W, life: 2.4, big: 1 + k * .8 });
+  const nb = 1 + (S.salva || 0); /* un virote más por cada nivel de la mejora de proyectiles */
+  for (let i = 0; i < nb; i++) shoot({ k: W.b, dmg: wDmg(W) * m * (full ? 1.15 : 1), sp: wd.sp * 1.45, pr: wd.pr * 1.3, pierce: 2 + Math.round(k * 4) + S.pierce, kn: (wd.kn || 3) * (1 + k), W, life: 2.4, big: 1 + k * .8, yw: (i - (nb - 1) / 2) * .07 });
   sfx(wd.snd); sfx('heavy'); G.shake = Math.max(G.shake, .15 + k * .25); if (full) { const f = fwd(); fx('flare_01', P.x + f[0], P.y + 1.45, P.z + f[2], { s: .6, s1: 1.4, life: .15, c: 0xffe3a8 }); }
 }
 function fanAtk(W, wd) {
   if (P.altCd > 0 || P.cd > 0 || P.swap > 0) return; if (P.st < ALT_ST * .8) { sfx('no'); P.tired = G.time; P.altCd = .3; return; }
-  P.st -= ALT_ST * .8; P.stDelay = .6; P.altCd = (wd.fanCd || 2.6) * (S.cdr || 1); P.cd = P.cdMax = .5; P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 };
-  const n = wd.fanN || 5, spr = wd.fanS || .11; sfx(wd.snd); setTimeout(() => sfx(wd.snd), 70);
+  P.st -= ALT_ST * .8; P.stDelay = .6; P.altCd = (wd.fanCd || 2.6) * (S.cdr || 1) / (S.fast || 1); P.cd = P.cdMax = .5; P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 };
+  const n = (wd.fanN || 5) + (S.salva || 0), spr = wd.fanS || .11; /* la mejora de proyectiles también suma aquí */ sfx(wd.snd); setTimeout(() => sfx(wd.snd), 70);
   for (let i = 0; i < n; i++) shoot({ k: W.b, dmg: wDmg(W) * (wd.fanD || .9), sp: wd.sp, pr: wd.pr, pierce: (wd.pierce || 0) + S.pierce, kn: wd.kn, yw: (i - (n - 1) / 2) * spr, W, life: 2 });
 }
 // HUD: anillo de carga junto a la mira
@@ -131,9 +132,11 @@ function healSeek(p, dt) {
 }
 // a quién puede buscar: los compañeros (y, para los orbes de otros, también a ti)
 function healTargets(p) { const l = []; for (const [id, a] of G.allies) if (!a.down && id !== p.from) l.push({ x: a.x, y: a.y || 0, z: a.z, id, a }); if (p.own !== 'me' && P && !P.down) l.push({ x: P.x, y: P.y, z: P.z, me: 1 }); return l; }
+// cuánto cura cada orbe: 6 % de la vida, +10 % por cada temple, más con rareza y con Manos sanadoras (máximo 25 %)
+const healFr = W => Math.min(.25, .06 * (S.heal || 1) * (1 + .1 * ((W.lvl || 1) - 1)) * RAR[W.r || 0].m ** .5);
 function healTouch(p) {
   for (const t of healTargets(p)) { if (Math.hypot(p.x - t.x, p.z - t.z) > .75 || p.y < t.y || p.y > t.y + 2) continue;
-    healFx(t.x, t.y, t.z); if (p.own === 'me' && t.a) { const W = p.W || P.w[P.cur], fr = .05 * S.heal * (1 + .03 * (W.lvl - 1)) * RAR[W.r].m ** .5; Net.emit('hl', t.id, Math.round(Math.min(.2, fr) * 1000)); logSum('cura', Math.min(.2, fr)); G.floats.push({ x: t.x, y: t.y + 2, z: t.z, t: 0, s: '+' + Math.round(fr * 100) + ' %', c: '#6dff8a', b: 0 }); }
+    healFx(t.x, t.y, t.z); if (p.own === 'me' && t.a) { const W = p.W || P.w[P.cur], fr = healFr(W); Net.emit('hl', t.id, Math.round(fr * 1000)); logSum('cura', fr); G.floats.push({ x: t.x, y: t.y + 2, z: t.z, t: 0, s: '+' + Math.round(fr * 100) + ' %', c: '#6dff8a', b: 0 }); }
     return true; }
   return false;
 }
