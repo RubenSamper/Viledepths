@@ -1,116 +1,116 @@
-<div align="center">
+ <div align="center">
 
 # Viledepths
 
-**Roguelite de mazmorras en primera persona, de fantasía oscura, para jugar solo o con hasta 3 amigos desde el navegador.**
+**A dark fantasy first-person dungeon roguelite, playable solo or with up to 3 friends directly in your browser.**
 
-Desciende planta a planta por un camposanto maldito, elige dones entre combates, saquea cofres y derrota a los cuatro señores de la noche antes de que se apague la última vela.
+Descend floor by floor through a cursed graveyard, choose boons between battles, loot chests, and defeat the four Lords of the Night before the final candle goes out.
 
-![Pantalla de título](docs/titulo.png)
+![Title screen](docs/titulo.png)
 
 </div>
 
 ---
 
-## Índice
+## Table of Contents
 
-- [Cómo se juega](#cómo-se-juega)
-- [Características](#características)
-- [Clases](#clases)
-- [Controles](#controles)
-- [Descargar la app](#descargar-la-app)
-- [Instalación y arranque](#instalación-y-arranque)
-- [Multijugador](#multijugador)
-- [Estructura del proyecto](#estructura-del-proyecto)
-- [Publicar una versión nueva](#publicar-una-versión-nueva)
-- [Créditos y licencias](#créditos-y-licencias)
-- [Autor](#autor)
+- [How to Play](#how-to-play)
+- [Features](#features)
+- [Classes](#classes)
+- [Controls](#controls)
+- [Download the App](#download-the-app)
+- [Installation and Launch](#installation-and-launch)
+- [Multiplayer](#multiplayer)
+- [Project Structure](#project-structure)
+- [Publishing a New Version](#publishing-a-new-version)
+- [Credits and Licenses](#credits-and-licenses)
+- [Author](#author)
 
 ---
 
-## Cómo se juega
+## How to Play
 
-Cada partida es distinta: las mazmorras se generan al azar. Entras en una sala, caen las rejas y no se abren hasta que acabas con todos los enemigos. Al subir de nivel eliges uno de tres **dones** que cambian tu forma de jugar. Por el camino abres cofres con armas, equipo y frascos, compras en el mercader y templas tus armas en el altar.
+Every run is different: dungeons are randomly generated. Enter a room, the gates slam shut, and they won't open again until every enemy has been defeated. When you level up, choose one of three **boons** that change the way you play. Along the way, open chests containing weapons, equipment, and potions, buy items from the merchant, and upgrade your weapons at the altar.
 
-Hay **nueve plantas** hasta el Rey sin Vigilia. Después, ninguna es la última.
+There are **nine floors** before reaching the Sleepless King. After that, no floor is the last.
 
-Si mueres, conservas los **huesos** que hayas ganado para desbloquear **reliquias** permanentes en el menú principal.
+If you die, you keep the **bones** you've collected to unlock permanent **relics** from the main menu.
 
-## Características
+## Features
 
-- **Dos modos de juego**
-  - **Mazmorra:** nueve plantas generadas al azar, con salas cerradas, trampas, cofres, mercader, altar y un jefe cada pocas plantas.
-  - **Horda:** un mapa abierto con río, puentes y ruinas, 20 oleadas, y un jefe cada cinco.
-- **5 clases y 30 armas,** cada arma con su clic derecho propio: estocadas, discos que vuelven a la mano, orbes que atraen enemigos, nubes de murciélagos aliados, cadenas que te arrastran hasta el enemigo…
-- **66 dones** para combinar: críticos, fuego, hielo, rayo, rebote de proyectiles, sangrado, suerte y muchos más.
-- **Equipo con rarezas:** anillos, amuleto, armadura, guanteletes, botas, yelmo, capa y cinturón, en rareza común, rara, maldita o legendaria. Hay legendarias únicas con efectos propios.
-- **19 tipos de enemigo** con modificadores, y **4 jefes** con tres fases cada uno.
-- **Cooperativo de 1 a 4 jugadores:**
-  - la dificultad se ajusta al tamaño del grupo;
-  - puedes levantar a un compañero caído;
-  - hay armas de apoyo, como el estandarte que cura al grupo;
-  - el progreso de cada jugador se guarda en el servidor.
-- **Juega en móvil y tablet:** joystick, botones táctiles con su tiempo de recarga y pantalla completa.
-- **26 logros**, mapa completo (M), panel de estadísticas (C) y armería de pruebas en solitario.
-- **Ambientación opcional:** efecto retro VHS / PS1 y filtros de grano de película, penumbra, cine antiguo, pesadilla o niebla.
-- **App de escritorio para Windows que se actualiza sola,** o directamente en el navegador.
+- **Two game modes**
+  - **Dungeon:** Nine randomly generated floors featuring locked rooms, traps, chests, merchants, altars, and a boss every few floors.
+  - **Horde:** An open map with a river, bridges, and ruins, featuring 20 waves and a boss every five waves.
+- **5 classes and 30 weapons**, each with its own right-click ability: thrusts, returning discs, orbs that attract enemies, clouds of allied bats, chains that pull you towards enemies, and much more.
+- **66 boons** to combine: critical hits, fire, ice, lightning, projectile ricochets, bleeding, luck, and many more.
+- **Equipment with different rarities:** Rings, amulets, armor, gauntlets, boots, helmets, cloaks, and belts, available in common, rare, cursed, or legendary rarity. Unique legendary items have their own special effects.
+- **19 enemy types** with modifiers, and **4 bosses**, each with three phases.
+- **Co-op for 1 to 4 players:**
+  - Difficulty scales with party size.
+  - You can revive fallen teammates.
+  - Support weapons are available, such as the banner that heals the entire party.
+  - Each player's progress is saved on the server.
+- **Play on mobile and tablet:** Virtual joystick, touch buttons with cooldown indicators, and fullscreen support.
+- **26 achievements**, full map (M), statistics panel (C), and a testing armory for solo play.
+- **Optional visual effects:** Retro VHS / PS1 effects and film filters, including film grain, dim lighting, vintage cinema, nightmare, and fog.
+- **Self-updating Windows desktop app**, or play directly in your browser.
 
-## Clases
+## Classes
 
-| Clase | Estilo | Habilidad (R) | Armas |
+| Class | Playstyle | Ability (R) | Weapons |
 |---|---|---|---|
-| **Templaria** | Cuerpo a cuerpo. Aguanta, bloquea y devuelve golpes. | **Juicio:** golpe de luz que aturde alrededor, te cura y te protege. | Espada y escudo · Estandarte de la Vigilia · Lanza y escudo · Mandoble · Maza y escudo · Martillo de guerra |
-| **Cazador** | Rápido y crítico, de lejos o con dagas. Frágil. | **Sombra:** los enemigos te pierden de vista y todos tus golpes son críticos. | Ballesta ligera · Ballesta pesada · Dagas dobles · Hoz · Disco segador · Cuchillos arrojadizos |
-| **Hereje** | Fuego, escarcha, rayos y luz que cura, con las manos. | **Meteoro:** cae fuego del cielo donde apuntas. | Orbe del vacío · Fuego · Escarcha · Electricidad · Luz sanadora · Báculo arcano |
-| **Bárbaro** | Daño bruto. Cuanto más le duele, más pega. | **Rugido:** aturde alrededor y te hace más fuerte y más rápido. | Hachas gemelas · Ancla con cadena · Hacha de dos manos · Espada ancha · Garrote de hueso · Hachas arrojadizas |
-| **Nigromante** | Calaveras, hueso y vida robada al enemigo. | **Siega de almas:** arranca el alma a los enemigos cercanos y te cura. | Guadaña · Grimorio · Calaveras · Drenar vida · Bastón de murciélagos · Cayado de tumba |
+| **Templar** | Melee combat. Endures, blocks, and counters attacks. | **Judgment:** A burst of holy light that stuns nearby enemies, heals you, and grants protection. | Sword and Shield · Vigil Banner · Spear and Shield · Greatsword · Mace and Shield · Warhammer |
+| **Hunter** | Fast and critical-focused, fighting from range or with daggers. Fragile. | **Shadow:** Enemies lose sight of you and all your attacks become critical hits. | Light Crossbow · Heavy Crossbow · Dual Daggers · Sickle · Reaper Disc · Throwing Knives |
+| **Heretic** | Fire, frost, lightning, and healing light, wielded with your hands. | **Meteor:** Calls down fire from the sky wherever you aim. | Void Orb · Fire · Frost · Electricity · Healing Light · Arcane Staff |
+| **Barbarian** | Raw damage. The more punishment you take, the harder you hit. | **Roar:** Stuns nearby enemies and makes you stronger and faster. | Twin Axes · Chain Anchor · Two-Handed Axe · Broadsword · Bone Club · Throwing Axes |
+| **Necromancer** | Skulls, bones, and life stolen from enemies. | **Soul Reap:** Tears the souls from nearby enemies and heals you. | Scythe · Grimoire · Skulls · Life Drain · Bat Staff · Grave Staff |
 
-## Controles
+## Controls
 
-Todas las teclas se pueden cambiar en **Opciones → Controles**.
+All key bindings can be changed under **Options → Controls**.
 
-| Acción | Teclado y ratón |
+| Action | Keyboard and Mouse |
 |---|---|
-| Moverse / mirar | `W` `A` `S` `D` / ratón |
-| Atacar / clic derecho del arma | Clic izquierdo / clic derecho |
-| Habilidad de clase | `R` |
-| Cambiar de arma | `Q` |
-| Esquivar | `Mayús izq.` |
-| Saltar | `Espacio` |
-| Usar / abrir / levantar a un compañero | `E` |
-| Beber frasco | `F` |
-| Estadísticas y equipo | `C` |
-| Mapa | `M` |
-| Ocultar o mostrar las cartas | `V` |
-| Cambiar las cartas de dones | `T` |
-| Pausa | `P` o `Esc` |
+| Move / Look | `W` `A` `S` `D` / Mouse |
+| Attack / Weapon right-click ability | Left Click / Right Click |
+| Class Ability | `R` |
+| Switch Weapon | `Q` |
+| Dodge | `Left Shift` |
+| Jump | `Space` |
+| Use / Open / Revive Teammate | `E` |
+| Drink Potion | `F` |
+| Statistics and Equipment | `C` |
+| Map | `M` |
+| Hide or Show Cards | `V` |
+| Change Boon Cards | `T` |
+| Pause | `P` or `Esc` |
 
-En **móvil y tablet**, la mitad izquierda de la pantalla es un joystick y deslizando a la derecha giras la cámara. Los botones de acción tienen icono y muestran la recarga.
+On **mobile and tablet**, the left half of the screen acts as a virtual joystick, while swiping on the right rotates the camera. Action buttons have icons and display their cooldowns.
 
-## Descargar la app
+## Download the App
 
-La forma más fácil de jugar en Windows:
+The easiest way to play on Windows:
 
-1. Entra en **[Releases](https://github.com/RubenSamper/Viledepths/releases/latest)** y descarga `Viledepths-Setup-x.y.z.exe`.
-2. Ábrelo. Se instala solo, sin pedir permisos de administrador, y crea un acceso directo en el escritorio.
-3. **Se actualiza sola:** cada vez que sale una versión nueva, la app la descarga y la instala al reiniciar.
+1. Go to **[Releases](https://github.com/RubenSamper/Viledepths/releases/latest)** and download `Viledepths-Setup-x.y.z.exe`.
+2. Open it. It installs automatically without requiring administrator permissions and creates a desktop shortcut.
+3. **Automatic updates:** Whenever a new version is released, the app downloads and installs it when restarted.
 
-> Windows puede mostrar «Windows protegió su PC» la primera vez, porque el instalador no está firmado. Pulsa **Más información → Ejecutar de todas formas**.
+> Windows may display "Windows protected your PC" the first time you run the installer because it is unsigned. Click **More info → Run anyway**.
 
-**Jugar con amigos desde la app:** en **Multijugador → Jugar por internet**, el anfitrión pulsa **Abrir a amigos** y comparte el enlace. Los demás pulsan **Unirse a un amigo** y lo pegan. El progreso de cada jugador (huesos, reliquias y logros) se guarda por nombre en el PC del anfitrión, así que conviene usar siempre el mismo nombre.
+**Playing with friends through the app:** Under **Multiplayer → Play Online**, the host clicks **Open to Friends** and shares the link. Other players click **Join a Friend** and paste it. Each player's progress (bones, relics, and achievements) is saved by name on the host's PC, so it's best to always use the same name.
 
-## Instalación y arranque
+## Installation and Launch
 
-Si prefieres jugar en el navegador o desde el código:
+If you prefer playing in your browser or running the game from source:
 
 ### Windows
 
-1. Descarga el repositorio (**Code → Download ZIP**) y descomprímelo.
-2. Haz doble clic en **`Jugar.bat`**.
-   - Sin Node.js se abre el juego para un jugador.
-   - Con [Node.js](https://nodejs.org) instalado arranca el servidor local y funciona también el cooperativo.
+1. Download the repository (**Code → Download ZIP**) and extract it.
+2. Double-click **`Jugar.bat`**.
+   - Without Node.js, the game launches in single-player mode.
+   - With [Node.js](https://nodejs.org) installed, the local server starts and co-op multiplayer is also available.
 
-### Cualquier sistema (Windows, macOS, Linux)
+### Any Operating System (Windows, macOS, Linux)
 
 ```bash
 git clone https://github.com/RubenSamper/Viledepths.git
@@ -118,87 +118,89 @@ cd Viledepths
 node server.js
 ```
 
-Después abre **http://localhost:8666** en el navegador. El servidor no tiene dependencias: no hace falta `npm install`.
+Then open **http://localhost:8666** in your browser. The server has no dependencies: no `npm install` required.
 
-## Multijugador
+## Multiplayer
 
-**En la misma red**
-1. Arranca el servidor con `Jugar.bat` o `node server.js` y deja la ventana abierta.
-2. La ventana muestra una dirección «En tu red». Tus amigos la abren en su navegador.
-3. Tú: **Multijugador → Abrir sala**. Ellos escriben el código de cuatro letras.
+**On the Same Network**
 
-**Por internet (Windows)**
-1. Abre **`Jugar con amigos.bat`**. La primera vez descarga `cloudflared`, de la página oficial de Cloudflare en GitHub.
-2. Juega en la página que se abre sola (`http://localhost:8666`).
-3. Manda a tus amigos la dirección que termina en `trycloudflare.com`. Cambia en cada sesión.
+1. Start the server using `Jugar.bat` or `node server.js` and keep the window open.
+2. The window displays an address labeled "On your network". Your friends can open it in their browsers.
+3. You: **Multiplayer → Open Room**. Your friends enter the four-letter code.
 
-**Para no perder el progreso:** cada jugador debe entrar siempre con el **mismo nombre**. El servidor guarda los huesos, las reliquias, los logros y las opciones de cada uno en `~/Vigilia Negra/perfiles`, fuera de la carpeta del juego, para que no se borren al actualizar.
+**Online Multiplayer (Windows)**
 
-## Estructura del proyecto
+1. Open **`Jugar con amigos.bat`**. The first time, it downloads `cloudflared` from Cloudflare's official GitHub page.
+2. Play using the page that opens automatically (`http://localhost:8666`).
+3. Send your friends the address ending in `trycloudflare.com`. It changes every session.
 
-```
+**To avoid losing progress:** Every player must always join using the **same name**. The server saves each player's bones, relics, achievements, and settings in `~/Vigilia Negra/perfiles`, outside the game folder, so they won't be deleted when updating.
+
+## Project Structure
+
+```text
 Viledepths/
-├── package.json              # app de escritorio (Electron) e instalador
-├── electron/                 # ventana de la app, enlace para amigos y actualizaciones
-├── .github/workflows/        # GitHub fabrica y publica el instalador
-├── Jugar.bat                 # arranque en Windows
-├── Jugar con amigos.bat      # cooperativo por internet (túnel de Cloudflare)
-├── server.js                 # servidor sin dependencias: web, multijugador y perfiles
+├── package.json              # Desktop app (Electron) and installer
+├── electron/                 # App window, friend invitations, and updates
+├── .github/workflows/        # GitHub builds and publishes the installer
+├── Jugar.bat                 # Windows launcher
+├── Jugar con amigos.bat      # Online co-op (Cloudflare tunnel)
+├── server.js                 # Dependency-free server: web, multiplayer, and profiles
 └── site/
-    ├── index.html            # interfaz, menús y orden de carga
-    ├── data.js               # clases, armas, dones, enemigos y dificultad
-    ├── game.js               # reglas, IA, combate e interfaz
-    ├── gen.js                # generador de mazmorras y ambientes
-    ├── gfx.js                # render, texturas, modelos e iluminación (three.js)
-    ├── magia.js              # hechizos, clics derechos, tienda y cambio de cartas
-    ├── manos.js              # manos y armas en primera persona
-    ├── equipo.js             # equipo, rarezas y legendarias únicas
-    ├── armas_nuevas.js       # estandarte, disco, orbe del vacío y ancla
-    ├── murcielagos.js        # bastón de murciélagos y nubes aliadas
-    ├── dones.js              # suerte, rebote, filo largo y desangrar
-    ├── net.js                # multijugador (WebSocket, anfitrión con autoridad)
-    ├── movil.js              # controles táctiles y pantalla completa
-    ├── horda.js / fases.js   # modo Horda y fases de los jefes
-    └── LICENCIAS.txt         # licencias de todos los recursos de terceros
+    ├── index.html            # Interface, menus, and loading order
+    ├── data.js               # Classes, weapons, boons, enemies, and difficulty
+    ├── game.js               # Rules, AI, combat, and interface
+    ├── gen.js                # Dungeon and environment generation
+    ├── gfx.js                # Rendering, textures, models, and lighting (three.js)
+    ├── magia.js              # Spells, right-click abilities, shop, and card switching
+    ├── manos.js               # First-person hands and weapons
+    ├── equipo.js              # Equipment, rarities, and unique legendary items
+    ├── armas_nuevas.js        # Banner, disc, void orb, and anchor
+    ├── murcielagos.js         # Bat staff and allied bat clouds
+    ├── dones.js               # Luck, ricochet, extended reach, and bleeding
+    ├── net.js                 # Multiplayer (WebSocket, host-authoritative)
+    ├── movil.js               # Touch controls and fullscreen support
+    ├── horda.js / fases.js   # Horde mode and boss phases
+    └── LICENCIAS.txt          # Licenses for all third-party assets
 ```
 
-## Publicar una versión nueva
+## Publishing a New Version
 
-Las actualizaciones automáticas funcionan con las **Releases** de GitHub. Requisitos: [Node.js](https://nodejs.org) y haber hecho `npm install` una vez.
+Automatic updates work through GitHub **Releases**. Requirements: [Node.js](https://nodejs.org) and running `npm install` once.
 
 ```bash
 git add .
-git commit -m "Lo que hayas cambiado"
+git commit -m "Describe your changes"
 npm run publicar
 ```
 
-`npm run publicar` sube el número de versión (por ejemplo, de 1.0.3 a 1.0.4), crea la etiqueta y la sube a GitHub. Entonces GitHub Actions fabrica el instalador de Windows en unos minutos y lo publica como Release. Puedes seguir el proceso en la pestaña **Actions** del repositorio. Las apps instaladas encuentran la versión nueva al abrirse y se actualizan solas.
+`npm run publicar` increments the version number (for example, from 1.0.3 to 1.0.4), creates the Git tag, and pushes it to GitHub. GitHub Actions then builds the Windows installer within a few minutes and publishes it as a Release. You can follow the process in the repository's **Actions** tab. Installed apps detect the new version when launched and update automatically.
 
-Para probar la app en tu PC sin publicar nada: `npm start`.
+To test the app on your PC without publishing anything: `npm start`.
 
-## Créditos y licencias
+## Credits and Licenses
 
-**Código, diseño y dirección:** Rubén Samper. © 2026.
+**Code, design, and direction:** Rubén Samper. © 2026.
 
-**Todos los derechos reservados.** Puedes jugar gratis, pero no copiar, modificar ni volver a publicar el juego ni su código sin permiso. Detalles en [`LICENSE`](LICENSE).
+**All rights reserved.** You can play for free, but you may not copy, modify, or republish the game or its source code without permission. See [`LICENSE`](LICENSE) for details.
 
-El juego usa recursos libres de otros autores, cada uno con su licencia:
+The game uses free assets created by other authors, each under its own license:
 
-| Recurso | Autor | Licencia |
+| Asset | Author | License |
 |---|---|---|
-| Monstruos y sonidos | [LibreQuake](https://github.com/lavenderdotpet/LibreQuake) | BSD-3-Clause |
-| Decorados, héroes y esqueletos | Kay Lousberg ([KayKit](https://www.kaylousberg.com)) | CC0 |
-| Armas, plantas, trampas y accesorios | Quaternius, Kenney, Daniel74, HippoDevelopment, iPoly3D, Fertile Soil, 3TD Studios | CC0 / dominio público |
-| Sonidos de magia, acero y ambiente | Varios autores de OpenGameArt | CC0 |
-| Iconos | [game-icons.net](https://game-icons.net): Lorc, Delapouite y colaboradores | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| Sonidos de interfaz y partículas | [Kenney](https://www.kenney.nl) | CC0 |
-| Motor 3D | [three.js](https://threejs.org) | MIT |
-| Tipografías Grenze y Grenze Gotisch | Omnibus-Type | SIL Open Font License 1.1 |
+| Monsters and sounds | [LibreQuake](https://github.com/lavenderdotpet/LibreQuake) | BSD-3-Clause |
+| Environment, heroes, and skeletons | Kay Lousberg ([KayKit](https://www.kaylousberg.com)) | CC0 |
+| Weapons, plants, traps, and accessories | Quaternius, Kenney, Daniel74, HippoDevelopment, iPoly3D, Fertile Soil, 3TD Studios | CC0 / Public Domain |
+| Magic, steel, and ambient sounds | Various OpenGameArt authors | CC0 |
+| Icons | [game-icons.net](https://game-icons.net): Lorc, Delapouite, and contributors | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| UI sounds and particles | [Kenney](https://www.kenney.nl) | CC0 |
+| 3D Engine | [three.js](https://threejs.org) | MIT |
+| Grenze and Grenze Gotisch fonts | Omnibus-Type | SIL Open Font License 1.1 |
 
-Los textos completos de las licencias están en [`site/LICENCIAS.txt`](site/LICENCIAS.txt). Si compartes o modificas el juego, conserva ese archivo.
+The full license texts are available in [`site/LICENCIAS.txt`](site/LICENCIAS.txt). If you share or modify the game, keep this file.
 
-## Autor
+## Author
 
 **Rubén Samper**: [github.com/RubenSamper](https://github.com/RubenSamper)
 
-Si te gusta el juego, deja una ⭐ en el repositorio.
+If you enjoy the game, leave a ⭐ on the repository.
