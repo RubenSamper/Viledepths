@@ -180,6 +180,8 @@ Para probar la app en tu PC sin publicar nada: `npm start`.
 
 **Código, diseño y dirección:** Rubén Samper. © 2026.
 
+**Todos los derechos reservados.** Puedes jugar gratis, pero no copiar, modificar ni volver a publicar el juego ni su código sin permiso. Detalles en [`LICENSE`](LICENSE).
+
 El juego usa recursos libres de otros autores, cada uno con su licencia:
 
 | Recurso | Autor | Licencia |
