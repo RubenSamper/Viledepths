@@ -1,4 +1,4 @@
-// Twilight Vigil (Rubén Samper): servidor sin dependencias. Uso: node server.js [puerto]
+// Viledepths (Rubén Samper): servidor sin dependencias. Uso: node server.js [puerto]
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const PORT = +process.argv[2] || 8666, ROOT = fs.existsSync(path.join(__dirname, 'site')) ? path.join(__dirname, 'site') : __dirname;
 // sirve solo la página y sus archivos .js, .css y .txt; nada de otras carpetas

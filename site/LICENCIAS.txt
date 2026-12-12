@@ -1,4 +1,4 @@
-TWILIGHT VIGIL
+VILEDEPTHS
 Un juego de Rubén Samper · © 2026 Rubén Samper · https://github.com/RubenSamper/Twilight-Vigil
 El código y el diseño del juego son de su autor. Los recursos de terceros conservan sus licencias, indicadas abajo.
 

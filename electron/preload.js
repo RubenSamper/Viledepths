@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('twv', {
   setFull: v => ipcRenderer.send('set-full', !!v),
   onFull: f => ipcRenderer.on('full', (e, v) => f(v)),
   restart: () => ipcRenderer.send('restart'),
+  quit: () => ipcRenderer.send('quit'),
   onTunnel: f => ipcRenderer.on('tunnel', (e, o) => f(o)),
   onUpdate: f => ipcRenderer.on('update', (e, o) => f(o))
 });

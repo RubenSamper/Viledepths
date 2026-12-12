@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Twilight Vigil
+title Viledepths
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (

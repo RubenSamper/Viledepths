@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       # primero se crea la release; si no, cada archivo que se sube a la vez crea la suya
       - name: Crear la release
-        run: gh release create "${{ github.ref_name }}" --title "Twilight Vigil ${{ github.ref_name }}" --notes "Descarga Twilight-Vigil-Setup y ábrelo para instalar. Si ya tienes el juego, se actualiza solo."
+        run: gh release create "${{ github.ref_name }}" --title "Viledepths ${{ github.ref_name }}" --notes "Descarga Viledepths-Setup y ábrelo para instalar. Si ya tienes el juego, se actualiza solo."
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Fabricar y subir el instalador

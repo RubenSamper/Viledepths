@@ -1,6 +1,6 @@
 {
   "name": "twilight-vigil",
-  "productName": "Twilight Vigil",
+  "productName": "Viledepths",
   "version": "1.0.5",
   "description": "Roguelite de mazmorras en primera persona y fantasía oscura, solo o con amigos.",
   "author": "Rubén Samper",
@@ -21,7 +21,7 @@
   },
   "build": {
     "appId": "com.rubensamper.twilightvigil",
-    "productName": "Twilight Vigil",
+    "productName": "Viledepths",
     "copyright": "© 2026 Rubén Samper",
     "asar": false,
     "files": [
@@ -50,8 +50,8 @@
       "perMachine": false,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Twilight Vigil",
-      "artifactName": "Twilight-Vigil-Setup-${version}.${ext}"
+      "shortcutName": "Viledepths",
+      "artifactName": "Viledepths-Setup-${version}.${ext}"
     },
     "publish": [
       {

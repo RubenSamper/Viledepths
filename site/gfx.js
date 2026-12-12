@@ -432,6 +432,7 @@ let level = null;
 // estatua de mejora: en la sala anterior a la final, junto a la puerta que da a ella (la «recepción»)
 function placeStatue(F) {
   if (F._st !== undefined || !F.corr || F.exit === undefined || !F.rooms[F.exit]) return; F._st = null;
+  const sr = F.rooms.find(r => r.kind === 'estatua'); if (sr) { const d = (F.doors || []).find(d => d.room === sr.id && d.to === F.exit), ry = d ? Math.atan2(d.dx, d.dy) : 0; /* mira hacia la entrada */ F._st = { x: sr.x, z: sr.z, room: sr.id, ry }; sr.cols.push({ x: sr.x, z: sr.z, r: .85, t: 'estatua', ry }); return; } /* sala propia */
   const prev = { 0: -1 }, q = [0]; while (q.length) { const id = q.shift(); if (id === F.exit) break; for (const c of F.corr) { const o = c.a === id ? c.b : c.b === id ? c.a : -1; if (o >= 0 && prev[o] === undefined) { prev[o] = id; q.push(o); } } }
   const ante = prev[F.exit]; if (ante === undefined || ante < 1) return; const r = F.rooms[ante], d = (F.doors || []).find(d => d.room === ante && d.to === F.exit); if (!d) return;
   let x = d.x - d.dx * 2.4, z = d.z - d.dy * 2.4; if (F.cellAt(x, z) !== ante) { x = (d.x + r.x) / 2; z = (d.z + r.z) / 2; }
@@ -494,7 +495,7 @@ function buildLevel(F) {
   for (const d of F.doors) {
     const ry = Math.atan2(d.dx, d.dy), r = F.rooms[d.room];
     G.add(arch, S1, d.x - d.dx * .28, 0, d.z - d.dy * .28, 0, ry, 0); skullTo(G, d.x - d.dx * .42, 3.72, d.z - d.dy * .42, 1.7, BONE, ry + Math.PI);
-    if (r.kind !== 'altar' && r.kind !== 'chest' && r.kind !== 'shop') { const m = new THREE.Mesh(thGeo || gateGeo, propMat); m.position.set(d.x + d.dx * .42, F.out ? -3.7 : 3.65, d.z + d.dy * .42); m.rotation.y = ry; m.castShadow = true; group.add(m); L.gates.push({ m, room: d.room, d, k: 0 }); }
+    if (r.kind !== 'altar' && r.kind !== 'chest' && r.kind !== 'shop' && r.kind !== 'estatua') { const m = new THREE.Mesh(thGeo || gateGeo, propMat); m.position.set(d.x + d.dx * .42, F.out ? -3.7 : 3.65, d.z + d.dy * .42); m.rotation.y = ry; m.castShadow = true; group.add(m); L.gates.push({ m, room: d.room, d, k: 0 }); }
   }
   const rib = (x, z, ry, span, y0, y1) => { const N = 8; for (const s of [-1, 1]) for (let k = 0; k < N; k++) { const f = t => [s * span * Math.cos(t * Math.PI / 2) ** .8, y0 + (y1 - y0) * Math.sin(t * Math.PI / 2)], a = f(k / N), b = f((k + 1) / N), dx = b[0] - a[0], dy = b[1] - a[1], mx = (a[0] + b[0]) / 2; G.box(Math.hypot(dx, dy) + .08, .3, .34, S2, x + mx * Math.cos(ry), (a[1] + b[1]) / 2, z - mx * Math.sin(ry), 0, ry, Math.atan2(dy, dx)); } };
   for (const r of F.rooms) {

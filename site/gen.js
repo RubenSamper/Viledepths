@@ -58,9 +58,12 @@ function genFloor(seed, f) {
   }
   rooms[0].dist = 0; const q = [0];
   while (q.length) { const a = rooms[q.shift()]; for (const b of a.links) if (rooms[b].dist === undefined) { rooms[b].dist = a.dist + 1; q.push(b); } }
-  const exit = rooms.reduce((a, b) => b.dist > a.dist ? b : a);
+  let exit = rooms.reduce((a, b) => b.dist > a.dist ? b : a), stR = null;
+  // sala de la estatua: la sala final se aleja una casilla y en su sitio queda una sala pequeña solo con la estatua
+  if (exit.links.length === 1 && exit.id > 1) { const E = exit, Pr = rooms[E.links[0]], fw = [Math.sign(E.mx - Pr.mx), Math.sign(E.my - Pr.my)], fr = [fw, ...D].map(([dx, dy]) => [E.mx + dx, E.my + dy]).filter(([x, y]) => !used.has(x + ',' + y));
+    if (fr.length) { const [x, y] = fr[0], N = { id: rooms.length, mx: x, my: y, links: [E.id], dist: E.dist + 1 }; E.links.push(N.id); used.set(x + ',' + y, N.id); rooms.push(N); stR = E; exit = N; } }
   for (const r of rooms) r.kind = 'combat';
-  rooms[0].kind = 'altar'; exit.kind = boss ? 'boss' : 'exit';
+  rooms[0].kind = 'altar'; exit.kind = boss ? 'boss' : 'exit'; if (stR) stR.kind = 'estatua';
   const leaves = rooms.filter(r => r.links.length === 1 && r.kind === 'combat');
   if (leaves.length) leaves[0].kind = 'chest';
   const cand = rooms.filter(r => r.kind === 'combat' && r.dist > 1);
@@ -73,7 +76,7 @@ function genFloor(seed, f) {
   const at = (i, j) => i < 0 || j < 0 || i >= W || j >= H ? -1 : grid[j * W + i];
   for (const r of rooms) {
     r.ci = (r.mx - mnx) * PITCH + 6; r.cj = (r.my - mny) * PITCH + 6;
-    const big = r.kind === 'boss', fix = r.kind === 'altar' || r.kind === 'shop', sh = big ? R.pick(['corte', 'octogono', 'redonda']) : fix ? R.pick(['recta', 'corte']) : R.pick(SHAPES);
+    const big = r.kind === 'boss', fix = r.kind === 'altar' || r.kind === 'shop' || r.kind === 'estatua', sh = big ? R.pick(['corte', 'octogono', 'redonda']) : fix ? R.pick(['recta', 'corte']) : R.pick(SHAPES);
     // medidas a cada lado del centro (izquierda, derecha, arriba, abajo), según la forma
     let [a, b, c, d] = { recta: [R.i(2, 4), R.i(2, 5), R.i(2, 4), R.i(2, 5)], corte: [R.i(3, 4), R.i(3, 5), R.i(3, 4), R.i(3, 5)], nave: R() < .5 ? [4, 5, 1, 1] : [1, 1, 4, 5], salon: R() < .5 ? [4, 5, 2, 2] : [2, 2, 4, 5], celda: [1, 2, 2, 1], octogono: [4, 4, 4, 4], redonda: [4, 4, 4, 4], rombo: [4, 4, 4, 4], cruz: [R.i(3, 4), R.i(3, 5), R.i(3, 4), R.i(3, 5)], ele: [4, 5, 4, 5], te: [4, 5, 4, 5], ese: [4, 5, 4, 5], pilares: [4, 4, 4, 4], claustro: [4, 4, 4, 4] }[sh]; if (fix) a = b = c = d = r.kind === 'altar' && sh === 'corte' ? 3 : 2; if (big) a = b = c = d = 4; if (r.kind === 'exit' || r.kind === 'elite') { a = Math.max(2, a); b = Math.max(2, b); c = Math.max(2, c); d = Math.max(2, d); }
     r.shape = sh; r.x0 = r.ci - a; r.x1 = r.ci + b; r.y0 = r.cj - c; r.y1 = r.cj + d;
@@ -104,11 +107,11 @@ function genFloor(seed, f) {
   for (const r of rooms) {
     const free = (x, z, rad) => Math.abs(x - r.x) > 1.9 + rad * .3 && Math.abs(z - r.z) > 1.9 + rad * .3 && !r.cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + rad + 1.1);
     if (r.kind === 'boss') for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) r.cols.push({ x: r.x + a * 7.5, z: r.z + b * 7.5, r: .8, t: 'col', h: r.h });
-    else if (r.kind !== 'altar' && r.kind !== 'shop' && R() < (r.shape === 'recta' || r.shape === 'corte' || r.shape === 'salon' ? .75 : .3)) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = r.x + a * 4.5, z = r.z + b * 4.5; if ([[1, 1], [-1, 1], [1, -1], [-1, -1]].every(q => at(Math.floor((x + q[0]) / T), Math.floor((z + q[1]) / T)) === r.id)) r.cols.push({ x, z, r: .65, t: 'col', h: r.h }); }
+    else if (r.kind !== 'altar' && r.kind !== 'shop' && r.kind !== 'estatua' && R() < (r.shape === 'recta' || r.shape === 'corte' || r.shape === 'salon' ? .75 : .3)) for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = r.x + a * 4.5, z = r.z + b * 4.5; if ([[1, 1], [-1, 1], [1, -1], [-1, -1]].every(q => at(Math.floor((x + q[0]) / T), Math.floor((z + q[1]) / T)) === r.id)) r.cols.push({ x, z, r: .65, t: 'col', h: r.h }); }
     if (r.kind === 'altar') r.cols.push({ x: r.x, z: r.z, r: 1.6, t: 'altar' });
     if (r.kind === 'shop') { const d = r.doors[0], a = Math.atan2(d.dx, d.dy); r.face = a; r.cols.push({ x: r.x, z: r.z, r: .95, t: 'shop', a }); for (const s of [-1, 1]) r.cols.push({ x: r.x + Math.cos(a) * s * 2, z: r.z - Math.sin(a) * s * 2, r: 1, t: 'no' }); }
     if (r.kind === 'chest') r.cols.push({ x: r.x, z: r.z, r: .8, t: 'chest' });
-    const k = r.kind === 'boss' || r.kind === 'shop' ? 0 : BM.out ? R.i(4, 7) : R.i(2, 4);
+    const k = r.kind === 'boss' || r.kind === 'shop' || r.kind === 'estatua' ? 0 : BM.out ? R.i(4, 7) : R.i(2, 4);
     for (let t = 0; t < k * 6 && r.cols.filter(c => c.t !== 'col').length < k + 1; t++) {
       const x = R.r(r.x0 * T + 1.7, (r.x1 + 1) * T - 1.7), z = R.r(r.y0 * T + 1.7, (r.y1 + 1) * T - 1.7);
       const own = R() < (BM.out ? .85 : .6), q = own ? R.pick(BM.furn) : null, rad = q ? q[1] : 1; if (rad > .75 && ['claustro', 'nave', 'celda', 'pilares'].includes(r.shape)) continue; if (![[0, 0], [rad, rad], [-rad, rad], [rad, -rad], [-rad, -rad]].every(([a, b]) => at(Math.floor((x + a) / T), Math.floor((z + b) / T)) === r.id) || !free(x, z, rad) || Math.abs(x - r.x) < 1.5 + rad || Math.abs(z - r.z) < 1.5 + rad) continue;

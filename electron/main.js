@@ -1,7 +1,9 @@
-// Twilight Vigil · app de escritorio (Rubén Samper)
+// Viledepths · app de escritorio (Rubén Samper)
 // Arranca el servidor del juego en este PC (puerto 8666, el mismo de siempre, para que el progreso guardado se conserve),
 // abre el juego en su ventana, abre el enlace para amigos (túnel de Cloudflare) y se actualiza sola desde GitHub.
 const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
+// el juego se llamaba Twilight Vigil: se sigue usando su carpeta de datos para no perder ajustes ni progreso
+app.setPath('userData', require('path').join(app.getPath('appData'), 'Twilight Vigil'));
 const path = require('path'), fs = require('fs'), http = require('http'), https = require('https'), { fork, spawn } = require('child_process');
 
 const PORT = 8666, HOME = `http://localhost:${PORT}/`, ROOT = path.join(__dirname, '..');
@@ -26,7 +28,7 @@ async function startServer() {
 // ---------- ventana
 function createWindow() {
   win = new BrowserWindow({
-    width: 1280, height: 760, minWidth: 960, minHeight: 540, backgroundColor: '#0d0907', title: 'Twilight Vigil', autoHideMenuBar: true, show: false, fullscreen: !!cfg().full,
+    width: 1280, height: 760, minWidth: 960, minHeight: 540, backgroundColor: '#0d0907', title: 'Viledepths', autoHideMenuBar: true, show: false, fullscreen: !!cfg().full,
     icon: path.join(ROOT, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false }
   });
@@ -53,7 +55,7 @@ const cfPath = () => path.join(app.getPath('userData'), process.platform === 'wi
 const send = (ch, o) => { if (win && !win.isDestroyed()) win.webContents.send(ch, o); };
 function download(url, to, hops = 0) {
   return new Promise((res, rej) => {
-    https.get(url, { headers: { 'user-agent': 'TwilightVigil' } }, r => {
+    https.get(url, { headers: { 'user-agent': 'Viledepths' } }, r => {
       if (r.statusCode >= 300 && r.statusCode < 400 && r.headers.location && hops < 8) { r.resume(); return download(r.headers.location, to, hops + 1).then(res, rej); }
       if (r.statusCode !== 200) { r.resume(); return rej(new Error('HTTP ' + r.statusCode)); }
       const tmp = to + '.tmp', f = fs.createWriteStream(tmp), total = +r.headers['content-length'] || 0; let got = 0, last = 0;
@@ -86,7 +88,7 @@ function startUpdater() {
   autoUpdater.on('download-progress', p => st({ state: 'descargando', v: upd.v, pct: Math.round(p.percent) }));
   autoUpdater.on('update-downloaded', i => {
     st({ state: 'lista', v: i.version });
-    dialog.showMessageBox(win, { type: 'info', buttons: ['Reiniciar ahora', 'Más tarde'], defaultId: 0, cancelId: 1, title: 'Twilight Vigil', message: 'Hay una versión nueva (' + i.version + ')', detail: 'Ya está descargada. Se instala al reiniciar el juego; si eliges «Más tarde», se instalará al cerrarlo.' })
+    dialog.showMessageBox(win, { type: 'info', buttons: ['Reiniciar ahora', 'Más tarde'], defaultId: 0, cancelId: 1, title: 'Viledepths', message: 'Hay una versión nueva (' + i.version + ')', detail: 'Ya está descargada. Se instala al reiniciar el juego; si eliges «Más tarde», se instalará al cerrarlo.' })
       .then(r => { if (r.response === 0) { closeTunnel(); autoUpdater.quitAndInstall(); } });
   });
   autoUpdater.on('error', () => st({ state: 'idle' }));
@@ -102,6 +104,7 @@ ipcMain.handle('join', (e, url) => { url = String(url || '').trim(); if (!/^http
 ipcMain.handle('get-full', () => !!(win && win.isFullScreen()));
 ipcMain.on('set-full', (e, v) => setFull(v));
 ipcMain.on('home', () => { if (win) win.loadURL(HOME); });
+ipcMain.on('quit', () => { try { closeTunnel(); } catch (e) { } app.quit(); });
 ipcMain.on('restart', () => { try { closeTunnel(); require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) { } });
 
 app.whenReady().then(async () => { await startServer(); createWindow(); startUpdater(); });

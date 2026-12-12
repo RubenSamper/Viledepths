@@ -1,6 +1,6 @@
 <div align="center">
 
-# Twilight Vigil
+# Viledepths
 
 **Roguelite de mazmorras en primera persona, de fantasía oscura, para jugar solo o con hasta 3 amigos desde el navegador.**
 
@@ -74,7 +74,7 @@ Todas las teclas se pueden cambiar en **Opciones → Controles**.
 | Moverse / mirar | `W` `A` `S` `D` / ratón |
 | Atacar / clic derecho del arma | Clic izquierdo / clic derecho |
 | Habilidad de clase | `R` |
-| Cambiar de arma | `Q` o rueda |
+| Cambiar de arma | `Q` |
 | Esquivar | `Mayús izq.` |
 | Saltar | `Espacio` |
 | Usar / abrir / levantar a un compañero | `E` |
@@ -91,7 +91,7 @@ En **móvil y tablet**, la mitad izquierda de la pantalla es un joystick y desli
 
 La forma más fácil de jugar en Windows:
 
-1. Entra en **[Releases](https://github.com/RubenSamper/Twilight-Vigil/releases/latest)** y descarga `Twilight-Vigil-Setup-x.y.z.exe`.
+1. Entra en **[Releases](https://github.com/RubenSamper/Twilight-Vigil/releases/latest)** y descarga `Viledepths-Setup-x.y.z.exe`.
 2. Ábrelo. Se instala solo, sin pedir permisos de administrador, y crea un acceso directo en el escritorio.
 3. **Se actualiza sola:** cada vez que sale una versión nueva, la app la descarga y la instala al reiniciar.
 

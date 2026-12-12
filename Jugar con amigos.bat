@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title Twilight Vigil - enlace para amigos
+title Viledepths - enlace para amigos
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
@@ -24,7 +24,7 @@ if errorlevel 1 (
 )
 move /y cloudflared.tmp cloudflared.exe >nul
 :listo
-start "Twilight Vigil - juego" cmd /k node server.js
+start "Viledepths - juego" cmd /k node server.js
 timeout /t 2 >nul
 start "" "http://localhost:8666"
 echo.
