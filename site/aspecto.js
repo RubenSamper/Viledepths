@@ -1,48 +1,69 @@
-// ---- aspecto del personaje: tono de piel y color de la ropa, elegidos en la pantalla de clase
-// Los modelos llevan el color pintado en cada vértice. La piel es el color dominante de la cara (y todo lo que se le parece:
-// manos, brazos); la ropa es el color con más color del torso. Metales y cueros oscuros no se tocan.
-const PIEL = [{ n: 'Original' }, { n: 'Clara', c: '#f0c9a8' }, { n: 'Tostada', c: '#d39a72' }, { n: 'Morena', c: '#a36846' }, { n: 'Oscura', c: '#6a4230' }, { n: 'Pálida', c: '#d8d2c0' }, { n: 'Ceniza', c: '#9a9a94' }];
-const ROPA = [{ n: 'Original' }, { n: 'Carmesí', h: .995, c: '#8a1c22' }, { n: 'Musgo', h: .27, c: '#4f6a2a' }, { n: 'Añil', h: .62, c: '#2a3f7a' }, { n: 'Púrpura', h: .78, c: '#5a2a78' }, { n: 'Ocre', h: .1, c: '#9a6a24' }, { n: 'Negro', dark: 1, c: '#1c1a1e' }, { n: 'Hueso', bone: 1, c: '#cfc6ad' }];
+// ---- aspecto del personaje: color de piel, pelo y ropa, elegidos libremente en la pantalla de clase
+// Los modelos llevan el color pintado en cada vértice. Para cada clase se indica a mano qué grupos de color son piel, pelo y ropa
+// (tono en 24 pasos / saturación en 5, y opcionalmente el hueso al que pertenece).
+const LOOK_P = {
+  templaria: { p: ['2/1@head'], r: ['gris'], rn: 'Armadura' },
+  cazador: { p: ['2/1@head', '1/2@head'], r: ['8/3', '8/2'] },
+  hereje: { p: ['2/3@head'], h: ['1/1@head'], r: ['0/4'] },
+  barbaro: { r: ['14/2@!head', '13/2@!head', '12/1@!head', '13/1@!head'], rn: 'Armadura' }, /* solo la armadura: piel y casco de oso se quedan como están */
+  nigromante: { p: ['3/1@head'], r: ['17/1', '17/4'] },
+};
+const LOOK_SW = {
+  p: ['#f3d2b8', '#e0ac85', '#c68a5e', '#9a6440', '#6b4128', '#3f2618', '#b8c4a0', '#9fa6b4'],
+  h: ['#e8d6a0', '#c08a3a', '#8a4a20', '#3a2414', '#151215', '#b02818', '#d8d8d0', '#4a6a9a'],
+  r: ['#7a1a1a', '#2c4a7a', '#3a5a2a', '#4a2a6a', '#8a6a2a', '#1c1a1e', '#d8d0c0', '#7a7a80'],
+};
+const LOOK_N = { p: 'Piel', h: 'Pelo', r: 'Ropa' };
 const LKI = {};
-const hueD = (a, b) => { const d = Math.abs(a - b) % 1; return Math.min(d, 1 - d); };
+const hexOk = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : '';
 function lookInfo(ch, geo) {
   if (LKI[ch]) return LKI[ch];
-  const c = geo.getAttribute('color'), si = geo.getAttribute('skinIndex'), sw = geo.getAttribute('skinWeight'), names = RIG.bones.map(b => b[0]), HEAD = names.indexOf('head'), BODY = ['spine', 'chest', 'hips'].map(n => names.indexOf(n));
-  const col = new THREE.Color(), t = {}, V = [];
-  for (let i = 0; i < c.count; i++) { col.setRGB(c.getX(i), c.getY(i), c.getZ(i)); col.getHSL(t); let b = si.getX(i), w = sw.getX(i); for (const [k, q] of [[si.getY(i), sw.getY(i)], [si.getZ(i), sw.getZ(i)], [si.getW(i), sw.getW(i)]]) if (q > w) { w = q; b = k; } V.push([t.h, t.s, t.l, b]); }
-  const mode = (list, key) => { const m = new Map(); for (const v of list) { const k = key(v); m.set(k, (m.get(k) || []).concat([v])); } let best = []; for (const g of m.values()) if (g.length > best.length) best = g; return best.length ? best.reduce((a, v) => [a[0] + v[0] / best.length, a[1] + v[1] / best.length, a[2] + v[2] / best.length], [0, 0, 0]) : null; };
-  // los colores de los vértices son muy oscuros (la textura los aclara): se comparan tono y saturación, y la luz solo en proporción
-  const sRef = mode(V.filter(v => v[3] === HEAD && v[0] > .03 && v[0] < .14 && v[1] > .12 && v[1] < .55), v => Math.round(v[0] * 36) + '|' + Math.round(v[1] * 10));
-  const isSkin = v => sRef && hueD(v[0], sRef[0]) < .03 && Math.abs(v[1] - sRef[1]) < .15 && v[2] > sRef[2] * .35 && v[2] < sRef[2] * 3;
-  const leather = v => v[0] > .02 && v[0] < .095; /* marrones y naranjas: cuero y correas, no se tiñen */
-  const cRef = mode(V.filter(v => BODY.includes(v[3]) && !isSkin(v) && !leather(v) && v[1] > .35), v => Math.round(v[0] * 24));
-  const skin = [], cloth = []; V.forEach((v, i) => { if (isSkin(v)) skin.push(i); else if (cRef && !leather(v) && hueD(v[0], cRef[0]) < .06 && v[1] > .25) cloth.push(i); });
-  return LKI[ch] = { V, sRef, cRef, skin, cloth };
+  const S = LOOK_P[ch] || {}, c = geo.getAttribute('color'), si = geo.getAttribute('skinIndex'), sw = geo.getAttribute('skinWeight'), names = RIG.bones.map(b => b[0]);
+  const col = new THREE.Color(), t = {}, V = [], parts = { p: [], h: [], r: [] };
+  const hit = (k, b, L, list) => list && list.some(e => { const [key, rest = ''] = e.split('@'), [bf, lf] = rest.split('#'), bn = names[b] || ''; return key === k && (!bf || (bf[0] === '!' ? !bn.includes(bf.slice(1)) : bn.includes(bf))) && (!lf || lf === L); });
+  for (let i = 0; i < c.count; i++) {
+    col.setRGB(c.getX(i), c.getY(i), c.getZ(i)); col.getHSL(t);
+    let b = si.getX(i), w = sw.getX(i); for (const [k, q] of [[si.getY(i), sw.getY(i)], [si.getZ(i), sw.getZ(i)], [si.getW(i), sw.getW(i)]]) if (q > w) { w = q; b = k; }
+    const key = t.s < .08 ? 'gris' : Math.round(t.h * 24) % 24 + '/' + Math.round(t.s * 5), L = t.l < .01 ? 'osc' : t.l < .04 ? 'med' : 'cla'; V.push(t.l);
+    if (hit(key, b, L, S.p)) parts.p.push(i); else if (hit(key, b, L, S.h)) parts.h.push(i); else if (hit(key, b, L, S.r)) parts.r.push(i);
+  }
+  const mean = {}; for (const k in parts) mean[k] = parts[k].length ? parts[k].reduce((a, i) => a + V[i], 0) / parts[k].length : 1;
+  return LKI[ch] = { V, parts, mean };
 }
-const myLook = (cls = opt.cls) => { const l = (opt.look || {})[cls]; return Array.isArray(l) ? [num(l[0], 0, PIEL.length - 1) | 0, num(l[1], 0, ROPA.length - 1) | 0] : [0, 0]; };
-const lookKey = lk => Array.isArray(lk) ? (lk[0] | 0) + '-' + (lk[1] | 0) : '0-0';
+// aspecto guardado: [piel, pelo, ropa] en hexadecimal; '' = color original
+const myLook = (cls = opt.cls) => { const l = (opt.look || {})[cls]; return Array.isArray(l) ? [0, 1, 2].map(i => hexOk(l[i])) : ['', '', '']; };
+const lookKey = lk => Array.isArray(lk) ? lk.slice(0, 3).map(hexOk).join(',') : ',,';
 // aplica el aspecto a un modelo de héroe ya creado (vista previa o compañero)
 function applyLook(m, lk) {
-  if (!m || !m.skin || !Array.isArray(lk)) return; const s = num(lk[0], 0, PIEL.length - 1) | 0, k = num(lk[1], 0, ROPA.length - 1) | 0; if (!s && !k) return;
+  if (!m || !m.skin || !Array.isArray(lk)) return; const L = { p: hexOk(lk[0]), h: hexOk(lk[1]), r: hexOk(lk[2]) }; if (!L.p && !L.h && !L.r) return;
   let mesh = null; m.g.traverse(o => { if (!mesh && o.isSkinnedMesh && o.castShadow) mesh = o; }); if (!mesh) return;
-  const info = lookInfo(m.skin.K.ch, mesh.geometry), geo = mesh.geometry.clone(), c = geo.getAttribute('color'), col = new THREE.Color(), t = {};
-  if (s && info.sRef) { new THREE.Color(PIEL[s].c).getHSL(t); const T = { ...t }; for (const i of info.skin) { const v = info.V[i]; col.setHSL(T.h, clamp(T.s * .8, 0, 1), clamp(v[2] * T.l / .62, 0, .95)); c.setXYZ(i, col.r, col.g, col.b); } } /* misma oscuridad relativa, otro tono */
-  if (k && info.cRef) { const R = ROPA[k]; for (const i of info.cloth) { const v = info.V[i]; if (R.dark) col.setHSL(v[0], v[1] * .2, v[2] * .4); else if (R.bone) col.setHSL(.11, .16, clamp(v[2] * 3 + .05, 0, .8)); else col.setHSL((R.h + (v[0] - info.cRef[0]) + 1) % 1, clamp(Math.max(v[1], .55), 0, .95), v[2]); c.setXYZ(i, col.r, col.g, col.b); } }
+  const info = lookInfo(m.skin.K.ch, mesh.geometry), geo = mesh.geometry.clone(), c = geo.getAttribute('color');
+  const G = { p: .5, h: .45, r: .45 };
+  for (const k of ['p', 'h', 'r']) { if (!L[k]) continue; const P = new THREE.Color(L[k]); for (const i of info.parts[k]) { const f = G[k] * clamp(info.V[i] / info.mean[k], .45, 1.7); c.setXYZ(i, P.r * f, P.g * f, P.b * f); } } /* el color elegido, conservando las sombras del modelo */
   c.needsUpdate = true; mesh.geometry = geo; mesh.userData.ownGeo = 1;
 }
+const CH_OF = ['templaria', 'cazador', 'hereje', 'barbaro', 'nigromante'];
+function setLook(idx, v) { opt.look = opt.look || {}; const l = myLook(); l[idx] = hexOk(v); opt.look[opt.cls] = l; store.set('opt', opt); }
 // selector en la pantalla de clase y en Multijugador
 function lookUI() {
+  const S = LOOK_P[CH_OF[opt.cls]] || {}, cur = myLook();
   for (const [sec, anchor] of [['#select', '#cwep'], ['#coop', '#cwep2']]) {
     const a = $(anchor); if (!a) continue; let box = $(sec + ' .look'); if (!box) { box = el('div', 'look'); a.after(box); }
-    const [s, k] = myLook(); box.innerHTML = '';
-    for (const [lab, list, cur, idx] of [['Piel', PIEL, s, 0], ['Ropa', ROPA, k, 1]]) {
-      const row = el('div', 'lkrow'); row.append(el('span', 'lkl', lab)); const g = el('div', 'lksw'); g.setAttribute('role', 'radiogroup'); g.setAttribute('aria-label', lab);
-      list.forEach((o, i) => { const b = el('button', 'sw' + (i === cur ? ' on' : '')); b.type = 'button'; b.title = o.n; b.setAttribute('aria-label', lab + ': ' + o.n); b.setAttribute('aria-checked', i === cur); b.setAttribute('role', 'radio'); b.style.setProperty('--c', o.c || 'transparent'); if (!o.c) b.classList.add('orig'); b.onclick = () => { opt.look = opt.look || {}; const l = myLook(); l[idx] = i; opt.look[opt.cls] = l; store.set('opt', opt); lookUI(); }; g.append(b); });
-      row.append(g, el('span', 'lkn', list[cur].n)); box.append(row);
-    }
+    box.innerHTML = '';
+    ['p', 'h', 'r'].forEach((k, idx) => {
+      if (!S[k]) return; const lab = k === 'r' && S.rn ? S.rn : LOOK_N[k];
+      const row = el('div', 'lkrow'); row.append(el('span', 'lkl', lab));
+      const g = el('div', 'lksw'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', lab);
+      const o = el('button', 'lkorig' + (cur[idx] ? '' : ' on'), 'Original'); o.type = 'button'; o.onclick = () => { setLook(idx, ''); lookUI(); };
+      const pick = document.createElement('input'); pick.type = 'color'; pick.className = 'lkpick'; pick.value = cur[idx] || LOOK_SW[k][2]; pick.setAttribute('aria-label', lab + ': elegir cualquier color'); pick.title = 'Elegir cualquier color';
+      if (cur[idx]) pick.classList.add('on');
+      pick.oninput = () => { setLook(idx, pick.value); g.querySelectorAll('.on').forEach(x => x.classList.remove('on')); pick.classList.add('on'); o.classList.remove('on'); };
+      g.append(pick);
+      g.append(o); row.append(g); box.append(row);
+    });
   }
 }
-{ const csK = charState; charState = function () { const o = csK(), l = myLook(); if (l[0] || l[1]) o.lk = l; return o; }; }
-lookUI(); setInterval(() => { const k = opt.cls + '|' + lookKey(myLook()); if (lookUI.k !== k) { lookUI.k = k; lookUI(); } }, 300);
+{ const csK = charState; charState = function () { const o = csK(), l = myLook(); if (l[0] || l[1] || l[2]) o.lk = l; return o; }; }
+lookUI(); setInterval(() => { if (lookUI.c !== opt.cls) { lookUI.c = opt.cls; lookUI(); } }, 300);
 // deslizadores: la parte rellena en dorado
 { const fill = r => r.style.setProperty('--v', ((r.value - (r.min || 0)) / ((r.max || 100) - (r.min || 0)) * 100) + '%'); document.querySelectorAll('input[type=range]').forEach(r => { fill(r); r.addEventListener('input', () => fill(r)); }); setInterval(() => document.querySelectorAll('.box input[type=range]').forEach(fill), 1000); }
