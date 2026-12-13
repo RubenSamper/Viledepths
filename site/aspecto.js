@@ -3,8 +3,8 @@
 // (tono en 24 pasos / saturación en 5, y opcionalmente el hueso al que pertenece).
 const LOOK_P = {
   templaria: { p: ['2/1@head'], r: ['gris'], rn: 'Armadura' },
-  cazador: { p: ['2/1@head', '1/2@head'], r: ['8/3', '8/2'] },
-  hereje: { p: ['2/3@head'], h: ['1/1@head'], r: ['0/4'] },
+  cazador: { p: ['2/1@head', '2/2@head', '1/3@head'], r: ['8/3', '8/2'] }, /* 1/2 en la cabeza es el flequillo: no es piel */
+  hereje: { p: ['2/3@head'], r: ['0/4'] },
   barbaro: { r: ['14/2@!head', '13/2@!head', '12/1@!head', '13/1@!head'], rn: 'Armadura' }, /* solo la armadura: piel y casco de oso se quedan como están */
   nigromante: { p: ['3/1@head'], r: ['17/1', '17/4'] },
 };

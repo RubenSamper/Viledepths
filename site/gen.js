@@ -25,7 +25,7 @@ const BIOMES = [
   { name: 'Fortaleza del tormento', kit: 1, fog: 0x0c0a10, dens: .03, amb: 0x8c86a0, ground: 0x3a3028, torch: 0xff9440, key: 0xc8c0e0, root: 37, stone: [92, 88, 96], moss: [60, 56, 50], furn: [['barril', .7], ['barriles', .9], ['cajas', 1.2], ['mesaL', 1.5], ['mesa', .8], ['tonel', .8], ['baul', .8], ['trofeo', .9], ['monedas', .5], ['escombro', 1.3], ['d_silla', .7], ['d_cepo', .75], ['d_jaula', .75], ['d_potro', 1.2]], webs: 1 },
 ];
 // 1 Camposanto, 2 Bosque, 3 Catacumbas (el Desollado), 4 Cisternas, 5 Páramo, 6 Abadía (la Madre Pálida), 7 Camposanto y 8 Bosque con otro tono, 9 Fortaleza (el Rey sin Vigilia)
-const BSEQ = [3, 4, 0, 1, 5, 2, 3, 4, 6], biomeOf = f => f <= 9 ? BSEQ[f - 1] : (f * 5 + (f / 4 | 0)) % 7;
+const BSEQ = [3, 4, 0, 1, 5, 2, 8, 7, 6], biomeOf = f => f <= 9 ? BSEQ[f - 1] : (f * 5 + (f / 4 | 0)) % BIOMES.length; /* 7 y 8: forja y ciénaga (peligros.js) */
 const DIFS = [{ n: 'Cruel', d: 'Ya duele', lv: 0, dm: .95, b: 1 }, { n: 'Pesadilla', d: 'Más enemigos, más fuertes', lv: 2, dm: 1.24, b: 1.24 }, { n: 'Infierno', d: 'Para quien busca sufrir', lv: 5, dm: 1.57, b: 1.49 }, { n: 'Tormento', d: 'Para grupos que ya lo dominan', lv: 8, dm: 1.95, b: 1.7 }, { n: 'Abismo', d: 'Nadie sale entero', lv: 12, dm: 2.4, b: 1.9 }];
 // a partir de la planta 9, cada planta pega más fuerte en cualquier dificultad
 const deepHp = () => 1.1 ** Math.max(0, (G.floor || 1) - 9), deepDm = () => 1.06 ** Math.max(0, (G.floor || 1) - 9);
@@ -42,6 +42,8 @@ const FN1 = [['Osario', 'Cripta sellada', 'Fosa común', 'Galería de huesos', '
 const FN2 = ['de los Mudos', 'de la Última Misa', 'de las Madres Ahorcadas', 'del Verdugo', 'sin Nombre', 'de los Ahogados', 'de la Cera Negra', 'de los Ciegos', 'de los Mil Dientes', 'del Juramento Roto', 'de los que Esperan', 'de los Niños Perdidos', 'de la Carne Viva', 'del Obispo Podrido', 'de los Enterrados Vivos', 'de la Lengua Cortada', 'de las Uñas', 'del Dios Hambriento', 'de la Misa Negra', 'donde Nadie Reza', 'de los Sin Ojos', 'de la Última Plegaria']
 
 // formas de sala. Las que más se repiten aquí salen más
+// altura aproximada de los objetos bajos (el salto llega a unos 1,3 m): se pueden saltar
+const LOWH = { costillas: .5, tumbaA: .8, tumbaB: .7, lapida: .9, barril: 1, barriles: 1.05, cajas: 1, baul: .6, monedas: .3, banco: .6, mesa: .95, mesaR: .95, mesaL: .95, tonel: 1.1, escombro: .7, d_silla: .95, d_silla2: .95, n_tocon: .5, n_tronco: .6, roca: .9, n_rocaM: .8, n_rocaN: .9, ataud: .7, bones: .5, sarc: 1, d_cepo: .8, d_cepo2: .8, trofeo: 1.1 };
 const SHAPES = ['recta', 'recta', 'corte', 'nave', 'salon', 'celda', 'octogono', 'redonda', 'rombo', 'cruz', 'cruz', 'ele', 'ele', 'te', 'ese', 'pilares', 'claustro'];
 function genFloor(seed, f) {
   const BM = BIOMES[biomeOf(f)], R = rng(hash2(seed, f)), boss = f % 3 === 0, n = 7 + Math.min(4, f / 3 | 0);
@@ -115,7 +117,7 @@ function genFloor(seed, f) {
     for (let t = 0; t < k * 6 && r.cols.filter(c => c.t !== 'col').length < k + 1; t++) {
       const x = R.r(r.x0 * T + 1.7, (r.x1 + 1) * T - 1.7), z = R.r(r.y0 * T + 1.7, (r.y1 + 1) * T - 1.7);
       const own = R() < (BM.out ? .85 : .6), q = own ? R.pick(BM.furn) : null, rad = q ? q[1] : 1; if (rad > .75 && ['claustro', 'nave', 'celda', 'pilares'].includes(r.shape)) continue; if (![[0, 0], [rad, rad], [-rad, rad], [rad, -rad], [-rad, -rad]].every(([a, b]) => at(Math.floor((x + a) / T), Math.floor((z + b) / T)) === r.id) || !free(x, z, rad) || Math.abs(x - r.x) < 1.5 + rad || Math.abs(z - r.z) < 1.5 + rad) continue;
-      r.cols.push(q ? { x, z, r: rad, t: 'mx', m: q[0], a: R() * TAU } : { x, z, r: 1, t: R.pick(BM.out ? ['statue', 'bones', 'stakes'] : ['sarc', 'statue', 'bones', 'bones', 'stakes']), a: R.i(0, 3) * Math.PI / 2 });
+      { const o = q ? { x, z, r: rad, t: 'mx', m: q[0], a: R() * TAU } : { x, z, r: 1, t: R.pick(BM.out ? ['statue', 'bones', 'stakes'] : ['sarc', 'statue', 'bones', 'bones', 'stakes']), a: R.i(0, 3) * Math.PI / 2 }; const hh = LOWH[q ? q[0] : o.t]; if (hh) o.h = hh; r.cols.push(o); } /* h: altura, para poder saltar lo bajo */
     }
     for (let j = r.y0; j <= r.y1; j++) for (let i = r.x0; i <= r.x1; i++) {
       if (at(i, j) !== r.id) continue;
@@ -139,7 +141,7 @@ function genFloor(seed, f) {
     r.traps = []; if (r.kind !== 'combat' && r.kind !== 'elite') continue; const cells = []; for (let j = r.y0; j <= r.y1; j++) for (let i = r.x0; i <= r.x1; i++) if (at(i, j) === r.id && i !== r.ci && j !== r.cj && (Math.abs(i - r.ci) > 1 || Math.abs(j - r.cj) > 1)) cells.push([i, j]);
     const clear = (x, z, m) => !r.cols.some(c => Math.hypot(c.x - x, c.z - z) < c.r + m) && !r.spikes.some(s => Math.abs(s.x - x) < 2.8 && Math.abs(s.z - z) < 2.8) && !r.traps.some(t => Math.hypot(t.x - x, t.z - z) < 3.2);
     const joined = () => { const seen = new Set([r.ci + ',' + r.cj]), q = [[r.ci, r.cj]]; while (q.length) { const [i, j] = q.pop(); for (const [a, b] of D) { const k = (i + a) + ',' + (j + b); if (at(i + a, j + b) === r.id && !pits.has((j + b) * W + i + a) && !seen.has(k)) { seen.add(k); q.push([i + a, j + b]); } } } let n = 0; for (let j = r.y0; j <= r.y1; j++) for (let i = r.x0; i <= r.x1; i++) if (at(i, j) === r.id && !pits.has(j * W + i)) n++; return n === seen.size; };
-    const want = RT() < (f === 1 ? .55 : .85) ? RT.i(1, Math.min(3, 1 + Math.floor(f / 2))) : 0, kinds = ['foso', 'foso', 'losa', 'losa', 'pendulo', 'fuego'].filter(k => !(k === 'foso' && biomeOf(f) === 1) && !(k === 'pendulo' && BM.out && RT() < .4));
+    const want = RT() < (f === 1 ? .55 : .85) ? RT.i(1, Math.min(4, 1 + Math.floor(f / 2))) : 0, kinds = ['foso', 'foso', 'losa', 'losa', 'pendulo', 'fuego', 'fuego'].filter(k => !(k === 'foso' && biomeOf(f) === 1) && !(k === 'pendulo' && BM.out && RT() < .4));
     for (let n = 0, g = 0; n < want && g < 24 && cells.length; g++) {
       const k = RT.pick(kinds), [i, j] = RT.pick(cells), x = (i + .5) * T, z = (j + .5) * T; if (!clear(x, z, k === 'foso' ? 1.9 : 1.2) || pits.has(j * W + i)) continue;
       if (k === 'foso') { const l = [[i, j]]; if (RT() < .5) { const [a, b] = RT.pick(D), X = i + a, Y = j + b; if (cells.some(c => c[0] === X && c[1] === Y) && clear((X + .5) * T, (Y + .5) * T, 1.9)) l.push([X, Y]); } for (const c of l) pits.add(c[1] * W + c[0]); if (!joined()) { for (const c of l) pits.delete(c[1] * W + c[0]); continue; } for (const c of l) r.traps.push({ k, x: (c[0] + .5) * T, z: (c[1] + .5) * T, i: c[0], j: c[1] }); n++; continue; }

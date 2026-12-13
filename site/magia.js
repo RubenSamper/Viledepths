@@ -25,7 +25,7 @@ function healFx(x, y, z) { fxHeal(x, y + .8, z); for (let i = 0; i < 22; i++) { 
 function selfHeal() { const c = 30, W = P.w[P.cur]; if (P.mp < c || P.hp >= S.hp) { sfx('no'); P.cd = P.cdMax = .35; if (P.mp < c) P.tired = G.time; return; } P.mp -= c; P.altFl = G.time + .25; P.cd = P.cdMax = 1.1; P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 }; const v = S.hp * Math.min(.4, .24 * S.heal * (1 + .03 * (W.lvl - 1))); /* un cuarto de la vida por 30 de maná */ P.hp = Math.min(S.hp, P.hp + v); sfx('heal'); healFx(P.x, P.y, P.z); GFX.heal = .5; Net.emit('ab', 5, +P.x.toFixed(1), +P.z.toFixed(1)); msg('+' + Math.round(v) + ' de vida', '#6dff8a'); }
 // ---------- ataque secundario de las armas sin escudo
 function altAtk(W, wd) {
-  if (P.altCd > 0 || P.spin > 0 || P.chg || P.swap > 0) return; if (P.st < ALT_ST) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } P.st -= ALT_ST; P.stDelay = .6; P.altCd = ALT_CD * (S.cdr || 1); P.atk = null; P.combo = 0; P.an++;
+  if (P.altCd > 0 || P.spin > 0 || P.chg || P.swap > 0) return; if (P.st < stC(ALT_ST)) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } P.st -= stC(ALT_ST); P.stDelay = .6; P.altCd = ALT_CD * (S.cdr || 1); P.atk = null; P.combo = 0; P.an++;
   const x = +P.x.toFixed(1), z = +P.z.toFixed(1), R = (wd.rng + .9) * S.reach;
   if (wd.alt === 'giro') { P.spin = SPIN_T; P.cd = P.cdMax = SPIN_T + .08; P.inv = Math.max(P.inv, .4); P.spinS = { hit: new Set(), yaw: P.yaw, R, k: wd.dual ? 1.9 : wd.heavy ? .95 : 1.35 }; sfx('heavy'); Net.emit('ab', 6, x, z); swoosh(P.x, P.y + 1.12, P.z, P.yaw, R, wd.col, SPIN_T, true, 0); fxSpin(P.x, P.y + 1.05, P.z, R, wd.col || 0xbcd4ff, SPIN_T, P); }
   else if (wd.alt === 'salto') { P.leapT = LEAP_T; P.cd = P.cdMax = LEAP_T + .35; P.inv = Math.max(P.inv, LEAP_T + .1); P.vy = 21 * LEAP_T / 2; P.y = .01; P.leap = { x: -Math.sin(P.yaw), z: -Math.cos(P.yaw), R: R + .8 }; P.spinS = { hit: new Set(), yaw: P.yaw, R, k: .5 }; sfx('heavy'); sfx('jump'); Net.emit('ab', 8, x, z); swoosh(P.x, P.y + 1.12, P.z, P.yaw, R, wd.col, LEAP_T * .72, true, 0); fxSpin(P.x, P.y + 1.05, P.z, R * .85, wd.col || 0xb070ff, LEAP_T * .72, P); }
@@ -89,18 +89,18 @@ Object.assign(SFX, { knife: SFX.swing, throw: SFX.swing, zap: () => { for (let i
 const AIM_ST = 18;
 function tickAim(dt, W, wd) {
   const held = !!(keys[B.alt] || inp.alt); inp.alt = false;
-  if (!P.aimC) { if (held && !P.aimH && P.altCd <= 0 && P.cd <= 0 && P.swap <= 0) { if (P.st < AIM_ST) { sfx('no'); P.tired = G.time; P.altCd = .4; } else { P.aimC = { t: 0 }; sfx('flip'); } } P.aimH = held; return; }
+  if (!P.aimC) { if (held && !P.aimH && P.altCd <= 0 && P.cd <= 0 && P.swap <= 0) { if (P.st < stC(AIM_ST)) { sfx('no'); P.tired = G.time; P.altCd = .4; } else { P.aimC = { t: 0 }; sfx('flip'); } } P.aimH = held; return; }
   P.aimH = held; const c = P.aimC, T = wd.chgT || 1;
   if (held && !P.down) { const was = c.t < T; c.t = Math.min(T, c.t + dt); if (was && c.t >= T) { sfx('pick'); fxCharge(P.x, P.z, 1, wd.col || 0xffd27a); } if (Math.random() < dt * 14) { const f = fwd(); fx('spark_05', P.x + f[0] * .8, P.y + 1.4, P.z + f[2] * .8, { s: .25 + c.t / T * .3, s1: .05, life: .25, c: 0xffd27a, a: .8 }); } return; }
-  const k = c.t / T; P.aimC = null; if (P.down) return; P.st -= AIM_ST; P.stDelay = .6; P.altCd = .9 * (S.cdr || 1) / (S.fast || 1); P.cd = P.cdMax = .45; P.an++;
+  const k = c.t / T; P.aimC = null; if (P.down) return; P.st -= stC(AIM_ST); P.stDelay = .6; P.altCd = .9 * (S.cdr || 1) / (S.fast || 1); P.cd = P.cdMax = .45; P.an++;
   const full = k >= .99, m = (wd.chgM || 2.4) * (.35 + .65 * k);
   const nb = 1 + (S.salva || 0); /* un virote más por cada nivel de la mejora de proyectiles */
   for (let i = 0; i < nb; i++) shoot({ k: W.b, dmg: wDmg(W) * m * (full ? 1.15 : 1), sp: wd.sp * 1.45, pr: wd.pr * 1.3, pierce: 2 + Math.round(k * 4) + S.pierce, kn: (wd.kn || 3) * (1 + k), W, life: 2.4, big: 1 + k * .8, yw: (i - (nb - 1) / 2) * .07 });
   sfx(wd.snd); sfx('heavy'); G.shake = Math.max(G.shake, .15 + k * .25); if (full) { const f = fwd(); fx('flare_01', P.x + f[0], P.y + 1.45, P.z + f[2], { s: .6, s1: 1.4, life: .15, c: 0xffe3a8 }); }
 }
 function fanAtk(W, wd) {
-  if (P.altCd > 0 || P.cd > 0 || P.swap > 0) return; if (P.st < ALT_ST * .8) { sfx('no'); P.tired = G.time; P.altCd = .3; return; }
-  P.st -= ALT_ST * .8; P.stDelay = .6; P.altCd = (wd.fanCd || 2.6) * (S.cdr || 1) / (S.fast || 1); P.cd = P.cdMax = .5; P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 };
+  if (P.altCd > 0 || P.cd > 0 || P.swap > 0) return; if (P.st < stC(ALT_ST) * .8) { sfx('no'); P.tired = G.time; P.altCd = .3; return; }
+  P.st -= stC(ALT_ST * .8); P.stDelay = .6; P.altCd = (wd.fanCd || 2.6) * (S.cdr || 1) / (S.fast || 1); P.cd = P.cdMax = .5; P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 };
   const n = (wd.fanN || 5) + (S.salva || 0), spr = wd.fanS || .11; /* la mejora de proyectiles también suma aquí */ sfx(wd.snd); setTimeout(() => sfx(wd.snd), 70);
   for (let i = 0; i < n; i++) shoot({ k: W.b, dmg: wDmg(W) * (wd.fanD || .9), sp: wd.sp, pr: wd.pr, pierce: (wd.pierce || 0) + S.pierce, kn: wd.kn, yw: (i - (n - 1) / 2) * spr, W, life: 2 });
 }

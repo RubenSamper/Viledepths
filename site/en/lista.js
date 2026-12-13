@@ -1,0 +1,1 @@
+window.EN_FILES = ["armas_nuevas.js","aspecto.js","caida.js","clases.js","data.js","equipo.js","escritorio.js","fases.js","game.js","gen.js","grupo.js","guia.js","historia.js","horda.js","logros.js","magia.js","mapa.js","movil.js","murcielagos.js","net.js","peligros.js","perfil.js","practica.js","sala.js","trampas.js"];

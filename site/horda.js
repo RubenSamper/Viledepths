@@ -1,7 +1,7 @@
 // Modo Horda: un mapa grande al aire libre (ríos, puentes, montañas, ruinas y trampas), oleadas que llegan
 // de todas partes, almas que se recogen al acabar cada oleada y un jefe cada cinco oleadas.
 const HZ_N = 20, HZ_BIO = [3, 4, 5], HZ_JEFE = { 5: 'sepulturero', 10: 'novia', 15: 'arbol', 20: 'rey' };
-const MODOS = [{ n: 'Vigilia', d: 'Bajas planta a planta, sala a sala.' }, { n: 'Horda', d: 'Un mapa abierto, veinte oleadas y cuatro jefes.' }];
+const MODOS = [{ n: 'Vigilia', d: 'Bajas planta a planta, sala a sala.' }, { n: 'Horda', d: 'Versión alpha: un mapa abierto, veinte oleadas y cuatro jefes. Aún está en pruebas y no es la prioridad del juego ahora mismo.' }];
 const hzFloor = w => Math.min(12, 1 + Math.floor((w - 1) / 2)), hzNew = w => ({ w: w || 1, s: 0, t: 14, left: 0, sp: 0, boss: false });
 const HZ_NAMES = ['Llanura de las Ánimas en Pena', 'Vega del Río de Sangre', 'Campo de los Mil Cirios Apagados', 'Valle de la Guardia Muerta', 'Páramo de los Ahorcados', 'Llano de las Fosas Abiertas', 'Ribera de los Ahogados', 'Tierra que Grita'];
 
