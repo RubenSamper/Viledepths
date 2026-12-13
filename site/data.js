@@ -29,15 +29,15 @@ const ELITE = [null, { n: 'Veloz', c: 0x0a2a30 }, { n: 'Acorazado', c: 0x2a2408 
 // dual: una en cada mano. thr: estocada. wave: onda al golpear. hand: hechizo de mano y su color. col: color de la estela
 const WP = {
   // Templaria
-  espada: { n: 'Espada y escudo', c: 0, t: 'melee', dmg: 25, rate: .5, rng: 2.9, arc: .95, kn: 4, hd: .14, st: 12, sh: 1, col: 0xffe2a0, e: 'Equilibrada' },
+  espada: { n: 'Espada y escudo', c: 0, t: 'melee', dmg: 25, rate: .5, rng: 2.9, arc: .95, kn: 4, hd: .14, st: 12, sh: 1, alt: 'embestida', altCd: 7, col: 0xffe2a0, e: 'Equilibrada. Clic derecho: Embestida heroica, cargas con el escudo, aturdes a lo que arrollas y te proteges 3 segundos' },
   estandarte: { n: 'Estandarte de la Vigilia', c: 0, t: 'melee', dmg: 30, rate: .72, rng: 4.3, arc: .32, kn: 5, hd: .18, st: 14, thr: 1, alt: 'plantar', altCd: 18, col: 0xffd27a, e: 'Estocada larga en línea recta' },
-  lanza: { n: 'Lanza y escudo', c: 0, t: 'melee', dmg: 31, rate: .64, rng: 4.5, arc: .3, kn: 5, hd: .16, st: 13, sh: 1, thr: 1, col: 0xffd070, e: 'Alcanza más lejos, en línea recta' },
-  mandoble: { n: 'Mandoble', c: 0, t: 'melee', dmg: 56, rate: .98, rng: 3.4, arc: 1.15, kn: 9, hd: .32, heavy: 1, st: 24, alt: 'giro', col: 0x9cc0ff, e: 'Lento, barre y aturde' },
-  maza: { n: 'Maza y escudo', c: 0, t: 'melee', dmg: 38, rate: .76, rng: 2.8, arc: .8, kn: 11, hd: .24, heavy: 1, st: 18, sh: 1, col: 0xffc850, e: 'Aturde y empuja' },
-  martillo: { n: 'Martillo de guerra', c: 0, t: 'melee', dmg: 54, rate: 1.12, rng: 3, arc: .9, kn: 12, hd: .4, heavy: 1, st: 26, wave: .55, alt: 'carga', col: 0xffd860, e: 'Cada golpe sacude el suelo alrededor' },
+  lanza: { n: 'Lanza y escudo', c: 0, t: 'melee', dmg: 31, rate: .64, rng: 4.5, arc: .3, kn: 5, hd: .16, st: 13, sh: 1, thr: 1, alt: 'egida', altCd: 5, col: 0xffd070, e: 'Alcanza más lejos, en línea recta. Clic derecho: Lanza de Égida, arrojas una lanza de luz que atraviesa y aturde' },
+  mandoble: { n: 'Mandoble', c: 0, t: 'melee', dmg: 56, rate: .98, rng: 3.4, arc: 1.15, kn: 9, hd: .32, heavy: 1, st: 24, alt: 'justicia', altCd: 9, col: 0x9cc0ff, e: 'Lento, barre y aturde. Clic derecho: Juicio, cae una espada de luz delante; a los que tienen poca vida los remata' },
+  maza: { n: 'Maza y escudo', c: 0, t: 'melee', dmg: 38, rate: .76, rng: 2.8, arc: .8, kn: 16, hd: .24, heavy: 1, st: 18, sh: 1, alt: 'eclipse', altCd: 10, col: 0xffc850, e: 'Aturde y empuja con fuerza. Clic derecho: Eclipse, 3 segundos recibiendo la mitad de daño y luego estallas en luz aturdiendo alrededor' },
+  martillo: { n: 'Martillo de guerra', c: 0, t: 'melee', dmg: 54, rate: 1.12, rng: 3, arc: .9, kn: 12, hd: .4, heavy: 1, st: 26, wave: .7, alt: 'cataclismo', altCd: 9, col: 0xffd860, e: 'Cada golpe sacude el suelo en un área grande. Clic derecho: Cataclismo, tres ondas sísmicas que derriban todo a su paso' },
   // Cazador
-  arco: { n: 'Ballesta ligera', c: 1, t: 'shot', dmg: 25, rate: .55, sp: 36, pierce: 0, pr: .12, st: 10, snd: 'shoot', alt: 'cargado', chgT: .7, chgM: 2.2, e: 'De repetición: dispara rápido. Clic derecho: mantén para cargar un virote que atraviesa a varios' },
-  ballesta: { n: 'Ballesta pesada', c: 1, t: 'shot', dmg: 52, rate: 1.15, sp: 40, pierce: 1, pr: .12, st: 14, slow: 1, kn: 5, snd: 'shoot', alt: 'cargado', chgT: 1.1, chgM: 2.6, e: 'Un virote que atraviesa. Clic derecho: mantén para cargar un disparo demoledor' },
+  jabalinas: { n: 'Jabalinas', c: 1, t: 'shot', dmg: 22, rate: .5, sp: 30, pierce: 0, pr: .2, st: 10, kn: 2, snd: 'throw', lanzar: 1, alt: 'desgarrar', altCd: 4, e: 'Se clavan en el enemigo y se acumulan. Clic derecho: Desgarrar, las arrancas todas de golpe; cuantas más, más daño, y si matas se recarga al momento' },
+  ballesta: { n: 'Ballesta', c: 1, t: 'shot', dmg: 37, rate: .8, sp: 38, pierce: 1, pr: .12, st: 12, kn: 3, snd: 'shoot', alt: 'cargado', chgT: .9, chgM: 2.4, e: 'Equilibrada: dispara a buen ritmo y el virote atraviesa. Clic derecho: mantén para cargar un disparo demoledor' },
   dagas: { n: 'Dagas dobles', c: 1, t: 'melee', dmg: 13, rate: .23, rng: 2.4, arc: .85, kn: 1, hd: .07, crit: .12, st: 6, dual: 1, alt: 'carga', snd: 'knife', col: 0x8affb0, e: 'Las más rápidas, con muchos críticos' },
   hoz: { n: 'Hoz', c: 1, t: 'melee', dmg: 21, rate: .38, rng: 2.7, arc: 1.15, kn: 2, hd: .11, crit: .06, st: 9, bleed: .3, alt: 'giro', snd: 'knife', col: 0xa0ffc0, e: 'Corta en abanico y hace sangrar' },
   disco: { n: 'Disco segador', c: 1, t: 'disco', dmg: 24, rate: .3, st: 9, pr: .3, kn: 3, snd: 'throw', alt: 'rebote', altCd: 5, col: 0xc8e8ff, e: 'Va y vuelve a tu mano' },
@@ -50,10 +50,10 @@ const WP = {
   luz: { n: 'Luz sanadora', c: 2, t: 'shot', dmg: 0, rate: .42, sp: 15, pr: .35, mana: 4.7, heal: 1, hand: 0x3dff6a, snd: 'heal', e: 'Lanza orbes de luz que buscan al compañero al que apuntas y le curan un 5 % de vida cada uno. Giran despacio: si apuntas mal o se mueve rápido, fallan. No hacen daño. Con el botón secundario te curas tú un cuarto de la vida' },
   baculo: { n: 'Báculo arcano', c: 2, t: 'shot', dmg: 46, rate: 1.05, sp: 18, splash: 2.9, mana: 13, pr: .34, slow: 1, snd: 'arcane', e: 'Orbe lento con una explosión enorme. El mejor contra grupos, pero gasta mucho maná. Clic derecho: Parpadeo, te teletransportas hacia delante y estallas al llegar (22 de maná)' },
   // Bárbaro
-  hachas: { n: 'Hachas gemelas', c: 3, t: 'melee', dmg: 20, rate: .36, rng: 2.6, arc: 1, kn: 3, hd: .11, st: 9, dual: 1, alt: 'giro', col: 0xffc080, e: 'Una en cada mano, sin descanso' },
+  hachas: { n: 'Hachas gemelas', c: 3, t: 'melee', dmg: 20, rate: .36, rng: 2.6, arc: 1, kn: 3, hd: .11, st: 9, dual: 1, alt: 'voladora', altCd: 6, col: 0xffc080, e: 'Una en cada mano, sin descanso. Clic derecho: Hacha voladora, la lanzas y frena a quien toca; si la recoges del suelo, se recarga' },
   ancla: { n: 'Ancla con cadena', c: 3, t: 'melee', dmg: 58, rate: 1.15, rng: 3.5, arc: 1.2, kn: 12, hd: .38, heavy: 1, st: 24, alt: 'garfio', altCd: 5, col: 0x9fb8d8, e: 'Barrido pesado que empuja' },
-  hachon: { n: 'Hacha de dos manos', c: 3, t: 'melee', dmg: 63, rate: 1.06, rng: 3.4, arc: 1.35, kn: 10, hd: .35, heavy: 1, st: 25, alt: 'tajo', altCd: 7, col: 0xffa070, e: 'Barre todo lo que tiene delante' },
-  alfanje: { n: 'Espada ancha', c: 3, t: 'melee', dmg: 27, rate: .47, rng: 2.9, arc: 1.15, kn: 4, hd: .14, st: 11, bleed: .2, alt: 'carga', col: 0xffd0a0, e: 'Tajos amplios que hacen sangrar' },
+  hachon: { n: 'Hacha de dos manos', c: 3, t: 'melee', dmg: 63, rate: 1.06, rng: 3.4, arc: 1.35, kn: 10, hd: .35, heavy: 1, st: 25, alt: 'diezmar', altCd: 7, col: 0xffa070, e: 'Barre todo lo que tiene delante. Clic derecho: Diezmar, giro amplio: el filo de fuera hace mucho más daño, sangra y te cura' },
+  alfanje: { n: 'Espada ancha', c: 3, t: 'melee', dmg: 27, rate: .47, rng: 2.9, arc: 1.15, kn: 4, hd: .14, st: 11, bleed: .2, alt: 'torbellino', altCd: 6, col: 0xffd0a0, e: 'Tajos amplios que hacen sangrar. Clic derecho: Tajo giratorio, atraviesas a los enemigos girando y sangran' },
   garrote: { n: 'Garrote de hueso', c: 3, t: 'melee', dmg: 46, rate: .86, rng: 2.9, arc: .85, kn: 17, hd: .29, heavy: 1, st: 19, alt: 'batazo', altCd: 6, col: 0xfff0c8, e: 'Aturde y manda a volar' },
   arrojadiza: { n: 'Hachas arrojadizas', c: 3, t: 'shot', dmg: 34, rate: .76, sp: 26, pierce: 1, pr: .26, st: 14, kn: 6, snd: 'throw', alt: 'abanico', fanN: 2, fanS: .12, fanD: 1, fanCd: 2.2, lanzar: 1, e: 'Giran y atraviesan' },
   // Nigromante
@@ -62,7 +62,7 @@ const WP = {
   calaveras: { n: 'Calaveras', c: 4, t: 'shot', dmg: 30, rate: .64, sp: 14, mana: 8, pr: .3, hom: 1, hand: 0x7dff5a, snd: 'dark', e: 'Calaveras lentas que giran solas hacia el enemigo más cercano. Casi no fallan. Clic derecho: Enjambre, 8 calaveras en todas direcciones (30 de maná)' },
   drenar: { n: 'Drenar vida', c: 4, t: 'ray', dmg: 6.6, rate: .2, rng: 10, mana: 2.6, drain: .13, cont: 1, slow: 1, hand: 0xb03cff, snd: 'drain', e: 'Mantén pulsado: haz continuo de corto alcance que daña y te devuelve parte en vida. Clic derecho: Sifón, un drenaje fuerte que te cura la mitad (24 de maná)' },
   colonia: { n: 'Bastón de murciélagos', c: 4, t: 'summon', dmg: 7, rate: 1.1, mana: 20, slow: 1, snd: 'bone', e: 'Hasta 2 nubes de murciélagos que muerden por ti 12 s' },
-  hueso: { n: 'Cayado de tumba', c: 4, t: 'shot', dmg: 37, rate: .86, sp: 30, pierce: 4, mana: 10, pr: .24, kn: 4, snd: 'bone', e: 'Lanza de hueso rápida que atraviesa hasta 5 enemigos en fila y los empuja. Clic derecho: Espinas de tumba, brotan huesos en línea recta (28 de maná)' },
+  hueso: { n: 'Cayado de tumba', c: 4, t: 'tumba', dmg: 34, rate: .62, rng: 16, mana: 9, alt: 'muro', altCd: 8, snd: 'bone', e: 'Tierra baldía: marcas un punto del suelo y, tras un instante, la tierra estalla; si solo pilla a un enemigo, hace casi el doble. Clic derecho: Muro de huesos, frena a los enemigos que lo cruzan y los deja expuestos (26 de maná)' },
 };
 // armas de versiones anteriores que cambiaron de nombre o de clase
 const oldW = (b, c) => b === 'cetro' ? 'hielo' : c === 2 && b === 'grimorio' ? 'rayo' : b;
@@ -75,10 +75,10 @@ for (const b in WP) if (WP[b].mana && (WP[b].c === 2 || WP[b].c === 4)) WP[b].ma
 for (const b in WP) { if (WP[b].mana) WP[b].mana = Math.round(WP[b].mana * 1.35 * 10) / 10; if (WP[b].st) WP[b].st = Math.round(WP[b].st * 1.35); }
 const RAR = [{ n: 'común', c: '#cfc6b2', m: 1 }, { n: 'raro', c: '#7fb3d9', m: 1.2 }, { n: 'maldito', c: '#c98adf', m: 1.45 }, { n: 'legendario', c: '#f0b04a', m: 1.8 }];
 const CLS = [
-  { n: 'Templaria', d: 'Cuerpo a cuerpo. Aguanta, bloquea y devuelve golpes.', hp: 125, st: 110, mp: 50, sp: 6, w: ['espada', 'mandoble'], col: '#f0c860', ab: { n: 'Juicio', cd: 16, c: 0xffe08a, d: 'Golpe de luz que aturde alrededor. Te cura un 10 % y te protege 5 segundos.' } },
-  { n: 'Cazador', d: 'Rápido y crítico, de lejos o con dagas. Frágil.', hp: 98, st: 125, mp: 60, sp: 6.7, w: ['arco', 'dagas'], col: '#7fd88a', ab: { n: 'Sombra', cd: 16, c: 0x6affa0, d: 'Durante 4 segundos los enemigos te pierden de vista, corres mucho más y todos tus golpes son críticos.' } },
+  { n: 'Templaria', d: 'Cuerpo a cuerpo. Embiste, aturde y se protege con la luz.', hp: 125, st: 110, mp: 50, nomp: 1, sp: 6, w: ['espada', 'mandoble'], col: '#f0c860', ab: { n: 'Juicio', cd: 16, c: 0xffe08a, d: 'Golpe de luz que aturde alrededor. Te cura un 10 % y te protege 5 segundos.' } },
+  { n: 'Cazador', d: 'Rápido y crítico, de lejos o con dagas. Frágil.', hp: 98, st: 125, mp: 60, nomp: 1, sp: 6.7, w: ['ballesta', 'dagas'], col: '#7fd88a', ab: { n: 'Sombra', cd: 16, c: 0x6affa0, d: 'Durante 4 segundos los enemigos te pierden de vista, corres mucho más y todos tus golpes son críticos.' } },
   { n: 'Hereje', d: 'Fuego, escarcha, rayos y luz que cura, con las manos.', hp: 92, st: 95, mp: 110, sp: 6.1, w: ['fuego', 'luz'], col: '#ff7a6a', ab: { n: 'Meteoro', cd: 15, c: 0xff5a1a, d: 'Cae fuego del cielo donde apuntas.' } },
-  { n: 'Bárbaro', d: 'Daño bruto. Cuanto más le duele, más pega.', hp: 138, st: 120, mp: 40, sp: 6.3, w: ['hachas', 'arrojadiza'], col: '#ffa050', ab: { n: 'Rugido', cd: 18, c: 0xff7a30, d: 'Aturde alrededor. Durante 7 segundos pegas más fuerte, más rápido y te duele menos.' } },
+  { n: 'Bárbaro', d: 'Furia y sangre: cada golpe le da furia (más velocidad y robo de vida). Cuanto más le duele, más pega.', hp: 138, st: 120, mp: 40, nomp: 1, sp: 6.3, w: ['hachas', 'arrojadiza'], col: '#ffa050', ab: { n: 'Rugido', cd: 18, c: 0xff7a30, d: 'Aturde alrededor. Durante 7 segundos pegas más fuerte y más rápido, te duele menos y gastas la mitad de aguante.' } },
   { n: 'Nigromante', d: 'Calaveras, hueso y vida robada al enemigo.', hp: 92, st: 100, mp: 105, sp: 6.1, w: ['calaveras', 'guadana'], col: '#c08aff', ab: { n: 'Siega de almas', cd: 16, c: 0xa050ff, d: 'Arranca el alma a los enemigos cercanos. Te cura por cada uno.' } },
 ];
 // Dones. c: clase (-1 = todas). g: grupo. mx: veces que se puede coger. v(n): valor con n niveles, para enseñar «ahora → después»
@@ -156,7 +156,13 @@ const BOONS = {
   n_ojo: { c: 4, g: 'Críticos', n: 'Mal de ojo', d: 'Más probabilidad de crítico (daño doble).', mx: 4, v: pc(.06) },
   n_siega: { c: 4, g: 'Habilidad', n: 'Segador', d: 'Tu habilidad Siega de almas pega más y vuelve antes.', mx: 3, v: n => '+' + 30 * n + ' % de potencia, −' + Math.round((1 - .88 ** n) * 100) + ' % de recarga' },
 };
-const META = { vida: ['Hueso de santa', '+10 de vida inicial', 5, 20], filo: ['Clavo oxidado', '+5 % de daño', 5, 25], frasco: ['Ampolla', '+1 frasco', 2, 50], cirio: ['Cirio pascual', '+1 cirio al empezar', 1, 120] };
+const META = { vida: ['Hueso de santa', '+10 de vida inicial', 5, 20], filo: ['Clavo oxidado', '+5 % de daño', 5, 25], frasco: ['Ampolla', '+1 frasco', 2, 50], cirio: ['Cirio pascual', '+1 cirio al empezar', 1, 120],
+  urna: ['Urna de polvo de hueso', '+5 % de huesos al acabar cada partida (hasta +25 %)', 5, 150], aguante: ['Correa del penitente', '+10 de aguante inicial', 5, 20], tinta: ['Tintero de hollín', '+10 de maná inicial (hereje y nigromante)', 5, 20],
+  ojo: ['Ojo de cuervo', '+2 % de probabilidad de crítico', 5, 30], botas: ['Sandalias del peregrino', '+2 % de velocidad al andar', 5, 25], diezmo: ['Bolsa del diezmo', '+20 de ceniza al empezar cada partida', 5, 30],
+  caliz: ['Cáliz agrietado', '+5 % de ceniza de los enemigos', 5, 35], libro: ['Libro de horas', '+5 % de experiencia', 5, 30], pozo: ['Agua del pozo santo', 'Los frascos curan un 5 % más de tu vida', 4, 30],
+  rosario: ['Rosario de ceniza', '−5 % de recarga de tu habilidad (R)', 4, 40], pluma: ['Pluma de lechuza', '−6 % de recarga de la esquiva', 3, 40], espinas: ['Corona de espinas', 'Devuelves 4 de daño cada vez que te golpean', 5, 30],
+  liebre: ['Pata de liebre', '+3 % de que el botín suba de rareza', 5, 45], vela: ['Vela de difuntos', 'En grupo, levantas a un compañero un 15 % más rápido', 3, 30] };
+const META_IC = { vida: 'hueso', filo: 'r_filo', frasco: 'frasco', cirio: 'cirio', urna: 'tumba', aguante: 's_st', tinta: 's_mp', ojo: 'c_ojo', botas: 's_vel', diezmo: 'ceniza', caliz: 'fundir', libro: 'don', pozo: 'cura', rosario: 'a0', pluma: 'dash', espinas: 't_puas', liebre: 'dado', vela: 'r_vida' };
 // Controles: acción → [nombre, tecla por defecto]
 const ACTIONS = { fwd: ['Avanzar', 'KeyW'], back: ['Retroceder', 'KeyS'], left: ['Izquierda', 'KeyA'], right: ['Derecha', 'KeyD'], fire: ['Atacar', 'Mouse0'], alt: ['Escudo / ataque secundario', 'Mouse2'], hab: ['Habilidad', 'KeyR'], dash: ['Esquivar', 'ShiftLeft'], jump: ['Saltar', 'Space'], swap: ['Cambiar de arma', 'KeyQ'], flask: ['Beber frasco', 'KeyF'], use: ['Usar', 'KeyE'], info: ['Estadísticas y equipo', 'KeyC'], map: ['Mapa', 'KeyM'], c1: ['Elegir carta 1', 'Digit1'], c2: ['Elegir carta 2', 'Digit2'], c3: ['Elegir carta 3', 'Digit3'], reroll: ['Cambiar las cartas', 'KeyT'], cards: ['Ocultar / ver las cartas', 'KeyV'], pause: ['Pausa', 'KeyP'] };
 const ST_SPAWN = 0, ST_MOVE = 1, ST_WIND = 2, ST_REC = 3, ST_STAG = 4, ST_RUSH = 5, ST_CAST = 6, ST_SUM = 7, ST_RAIN = 8;
@@ -164,3 +170,6 @@ const ST_SPAWN = 0, ST_MOVE = 1, ST_WIND = 2, ST_REC = 3, ST_STAG = 4, ST_RUSH =
 const hpMul = l => (1 + .12 * (l - 1) + .0065 * (l - 1) ** 2) * 1.04 ** Math.max(0, l - 20), dmMul = l => (1 + .08 * (l - 1)) * 1.035 ** Math.max(0, l - 20);
 const floorLv = f => 1 + Math.round((f - 1) * 1.7);
 const ENDTXT = ['El Rey cae de rodillas y, por primera vez en mil años, cierra los ojos.', 'Arriba, en la abadía, las campanas dejan de tocar solas.', 'Pero el pozo sigue abierto. Siempre hay algo más abajo.'];
+
+// coste de aguante: el bárbaro con el Rugido activo gasta la mitad
+const stC = x => x * (typeof P !== 'undefined' && P && P.cls === 3 && P.furia > 0 ? .5 : 1);

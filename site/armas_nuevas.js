@@ -20,7 +20,7 @@ const free3 = m => { scene.remove(m); m.traverse(o => { if (o.geometry) o.geomet
 // ---------- Estandarte de la Vigilia
 function flagMesh(x, z) { const g = new THREE.Group(), m = new THREE.Mesh(bannerGeo(new Geo()).build(), worldMat()); m.scale.setScalar(1.25); m.position.y = .85; g.add(m); const ring = new THREE.Mesh(new THREE.RingGeometry(BAN_R - .12, BAN_R, 48), new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -R90; ring.position.y = .04; g.add(ring); g.position.set(x, 0, z); scene.add(g); return g; }
 function plantFlag(W, wd) {
-  if (P.st < 26) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } P.st -= 26; P.stDelay = .6; P.altCd = (wd.altCd || 18) * (S.cdr || 1); P.an++; P.atk = { t: 0, dur: .45, hd: 9, done: true, alt: 0 };
+  if (P.st < stC(26)) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } P.st -= stC(26); P.stDelay = .6; P.altCd = (wd.altCd || 18) * (S.cdr || 1); P.an++; P.atk = { t: 0, dur: .45, hd: 9, done: true, alt: 0 };
   const f = fwd(), l = Math.hypot(f[0], f[2]) || 1, x = P.x + f[0] / l * 1.4, z = P.z + f[2] / l * 1.4; for (const o of G.flags) free3(o.m); G.flags = [];
   G.flags.push({ x, z, t: G.time + BAN_T, tick: 0, m: flagMesh(x, z), pw: 1 + .03 * ((W.lvl || 1) - 1) }); sfx('altar'); sfx('slam'); G.shake = Math.max(G.shake, .3); burst(x, .2, z, 30, 0xffd27a, 3, .1, .7, 4); novaFx(x, z, BAN_R, 1, 1);
 }
@@ -44,7 +44,7 @@ function throwDisc(W, wd, pw, rb, yo, alt) {
 }
 function discAtk(W, wd, pw) { throwDisc(W, wd, pw, 0); }
 // Tormenta de discos: tres discos en abanico que rebotan entre enemigos y vuelven; no bloquean el disco normal
-function discAlt(W, wd) { if (P.st < 30) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } P.st -= 30; P.stDelay = .6; P.altCd = (wd.altCd || 5) * (S.cdr || 1) / (S.fast || 1); P.an++; for (const yo of [-.22, 0, .22]) throwDisc(W, wd, 1.3, 3, yo, true); sfx('throw'); }
+function discAlt(W, wd) { if (P.st < stC(30)) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } P.st -= stC(30); P.stDelay = .6; P.altCd = (wd.altCd || 5) * (S.cdr || 1) / (S.fast || 1); P.an++; for (const yo of [-.22, 0, .22]) throwDisc(W, wd, 1.3, 3, yo, true); sfx('throw'); }
 function tickDiscs(dt) {
   for (let i = G.discs.length - 1; i >= 0; i--) { const d = G.discs[i]; d.life -= dt; d.spin += dt * 24;
     if (d.back || d.out <= 0) { if (!d.back) { d.back = true; d.hit.clear(); } const dx = P.x - d.x, dy = P.y + 1.3 - d.y, dz = P.z - d.z, l = Math.hypot(dx, dy, dz) || 1, v = (d.sp || DISC_SP) * 1.1; d.vx = dx / l * v; d.vy = dy / l * v; d.vz = dz / l * v; if (l < 1.1 || d.life <= 0) { free3(d.m); G.discs.splice(i, 1); sfx('pick'); continue; } }
@@ -84,8 +84,8 @@ SALT.vacio = { n: 'Colapso', i: 'colapso', c: '#c89aff', mp: 15, cd: 2, f: () =>
 
 // ---------- Ancla con cadena: garfio
 function hookAlt(W, wd) {
-  if (P.st < 28) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } const t = rayAim(16); if (!t || !t.e) { sfx('no'); P.altCd = .3; msg('Apunta a un enemigo para lanzar la cadena', '#d9cdb0'); return; }
-  P.st -= 28; P.stDelay = .6; P.altCd = (wd.altCd || 5) * (S.cdr || 1); P.an++; P.hook = { e: t.e, t: 0, W }; P.inv = Math.max(P.inv, .6); sfx('gate'); P.atk = null;
+  if (P.st < stC(28)) { sfx('no'); P.tired = G.time; P.altCd = .3; return; } const t = rayAim(16); if (!t || !t.e) { sfx('no'); P.altCd = .3; msg('Apunta a un enemigo para lanzar la cadena', '#d9cdb0'); return; }
+  P.st -= stC(28); P.stDelay = .6; P.altCd = (wd.altCd || 5) * (S.cdr || 1); P.an++; P.hook = { e: t.e, t: 0, W }; P.inv = Math.max(P.inv, .6); sfx('gate'); P.atk = null;
 }
 function tickHook(dt) {
   const h = P.hook; if (!h) return; h.t += dt; const e = h.e;
@@ -99,7 +99,7 @@ function tickHook(dt) {
 }
 
 // ---------- Hachón: Tajo sísmico. Garrote: Batazo
-function altPay(W, wd, st) { if (P.st < st) { sfx('no'); P.tired = G.time; P.altCd = .3; return false; } P.st -= st; P.stDelay = .6; P.altCd = (wd.altCd || 6) * (S.cdr || 1); P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 }; return true; }
+function altPay(W, wd, st) { if (P.st < stC(st)) { sfx('no'); P.tired = G.time; P.altCd = .3; return false; } P.st -= stC(st); P.stDelay = .6; P.altCd = (wd.altCd || 6) * (S.cdr || 1); P.an++; P.atk = { t: 0, dur: .5, hd: 9, done: true, alt: 0 }; return true; }
 function quakeAlt(W, wd) {
   if (!altPay(W, wd, 34)) return; const f = fwd(), l = Math.hypot(f[0], f[2]) || 1, dx = f[0] / l, dz = f[2] / l, L = 9, dmg = wDmg(W) * 1.1;
   sfx('slam'); sfx('heavy'); G.shake = Math.max(G.shake, .6);

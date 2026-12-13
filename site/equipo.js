@@ -34,9 +34,10 @@ const EQB = {
 };
 const EQM = [1, 1.35, 1.7, 2.2];
 function rollEq(best) {
-  const r = best ? (Math.random() < .35 ? 3 : 2) : rollRar(), uq = Object.keys(EQB).filter(k => EQB[k][3]), ks = r === 3 && Math.random() < .4 ? uq : Object.keys(EQB).filter(k => !EQB[k][3]), b = ks[Math.random() * ks.length | 0], main = EQB[b][2], m = [[main, +(EQS[main][0] * EQM[r]).toFixed(4)]];
+  const noMp = P && CLS[P.cls] && CLS[P.cls].nomp, okK = k => !(noMp && (k === 'mp' || k === 'mpR')); /* sin maná: nada de maná en el equipo */
+  const r = best ? (Math.random() < .35 ? 3 : 2) : rollRar(), uq = Object.keys(EQB).filter(k => EQB[k][3] && okK(EQB[k][2])), ks = r === 3 && Math.random() < .4 && uq.length ? uq : Object.keys(EQB).filter(k => !EQB[k][3] && okK(EQB[k][2])), b = ks[Math.random() * ks.length | 0], main = EQB[b][2], m = [[main, +(EQS[main][0] * EQM[r]).toFixed(4)]];
   // las mejoras clave (daño, crítico, velocidad de ataque y de movimiento, recarga) salen el doble
-  const KEY = ['dmg', 'crit', 'critD', 'fast', 'sp', 'cdr'], extra = Object.keys(EQS).filter(k => k !== main); for (let i = 0; i < r && extra.length; i++) { const wt = extra.map(k => KEY.includes(k) ? 2 : 1); let t = Math.random() * wt.reduce((a, b) => a + b, 0), j = 0; while ((t -= wt[j]) > 0) j++; const k = extra.splice(j, 1)[0]; m.push([k, +(EQS[k][0] * EQM[r] * .6).toFixed(4)]); }
+  const KEY = ['dmg', 'crit', 'critD', 'fast', 'sp', 'cdr'], extra = Object.keys(EQS).filter(k => k !== main && okK(k)); for (let i = 0; i < r && extra.length; i++) { const wt = extra.map(k => KEY.includes(k) ? 2 : 1); let t = Math.random() * wt.reduce((a, b) => a + b, 0), j = 0; while ((t -= wt[j]) > 0) j++; const k = extra.splice(j, 1)[0]; m.push([k, +(EQS[k][0] * EQM[r] * .6).toFixed(4)]); }
   return { b, r, m };
 }
 function rollRar() { const x = Math.random(), f = G.floor || 1; return x < .03 + f * .01 ? 3 : x < .14 + f * .025 ? 2 : x < .45 + f * .02 ? 1 : 0; }

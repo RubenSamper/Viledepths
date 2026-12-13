@@ -47,7 +47,7 @@ function createWindow() {
 function setFull(v) { if (!win) return; win.setFullScreen(!!v); saveCfg({ full: !!v }); send('full', !!v); }
 
 // solo se navega a tu propio juego o a la partida de un amigo
-const allowed = url => { try { const u = new URL(url); return (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || /^(192\.168|10|172\.(1[6-9]|2\d|3[01]))\./.test(u.hostname))) || (u.protocol === 'https:' && /\.trycloudflare\.com$/.test(u.hostname)); } catch (e) { return false; } };
+const allowed = url => { try { const u = new URL(url); return (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1' || /^(192\.168|10|172\.(1[6-9]|2\d|3[01]))\./.test(u.hostname))) || (u.protocol === 'https:' && /\.trycloudflare\.com$/.test(u.hostname) && u.hostname !== 'api.trycloudflare.com'); } catch (e) { return false; } };
 
 // ---------- enlace para amigos: túnel rápido de Cloudflare
 const CF = process.platform === 'win32' ? 'cloudflared-windows-amd64.exe' : process.platform === 'darwin' ? 'cloudflared-darwin-amd64.tgz' : 'cloudflared-linux-amd64';
@@ -70,7 +70,7 @@ async function openTunnel() {
     if (!fs.existsSync(cfPath())) { send('tunnel', { state: 'descargando', pct: 0 }); await download('https://github.com/cloudflare/cloudflared/releases/latest/download/' + CF, cfPath()); }
     send('tunnel', { state: 'abriendo' }); tunUrl = '';
     tun = spawn(cfPath(), ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { windowsHide: true });
-    const read = d => { const m = String(d).match(/https:\/\/[a-z0-9-]+\.trycloudflare\.com/); if (m && !tunUrl) { tunUrl = m[0]; send('tunnel', { state: 'listo', url: tunUrl }); } };
+    const read = d => { const m = String(d).match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/); if (m && !tunUrl) { /* «api.trycloudflare.com» sale en los mensajes de error: no es un enlace */ tunUrl = m[0]; send('tunnel', { state: 'listo', url: tunUrl }); } };
     tun.stdout.on('data', read); tun.stderr.on('data', read);
     tun.on('exit', () => { tun = null; tunUrl = ''; send('tunnel', { state: 'cerrado' }); });
     setTimeout(() => { if (tun && !tunUrl) send('tunnel', { state: 'lento' }); }, 25000);
@@ -100,10 +100,14 @@ function startUpdater() {
 ipcMain.handle('info', () => ({ version: app.getVersion(), home: HOME, tunnel: tunUrl, update: upd }));
 ipcMain.on('tunnel-open', () => openTunnel());
 ipcMain.on('tunnel-close', () => closeTunnel());
-ipcMain.handle('join', (e, url) => { url = String(url || '').trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url; if (!allowed(url)) return false; win.loadURL(url.replace(/\/?$/, '/')); return true; });
+ipcMain.handle('join', (e, url) => { url = String(url || '').trim(); if (!/^https?:\/\//.test(url)) url = 'https://' + url; if (!allowed(url)) return false; const u = new URL(url); win.loadURL(u.origin + '/' + (u.hash || '')); return true; }); /* conserva #sala-CODIGO para rellenar el código */
 ipcMain.handle('get-full', () => !!(win && win.isFullScreen()));
 ipcMain.on('set-full', (e, v) => setFull(v));
 ipcMain.on('home', () => { if (win) win.loadURL(HOME); });
+// tu progreso (reliquias, huesos, logros) también se guarda en TU ordenador aunque juegues en el de un amigo
+const PDIR = path.join(require('os').homedir(), 'Vigilia Negra', 'perfiles'), pfile = n => { n = String(n || '').trim().toLowerCase().slice(0, 16); return n ? path.join(PDIR, Buffer.from(n).toString('hex') + '.json') : null; };
+ipcMain.handle('prof-get', (e, n) => { const f = pfile(n); if (!f) return null; try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (x) { return null; } });
+ipcMain.handle('prof-put', (e, n, o) => { const f = pfile(n); if (!f || !o || typeof o !== 'object' || typeof o.meta !== 'object') return false; try { let old = null; try { old = JSON.parse(fs.readFileSync(f, 'utf8')); } catch (x) { } if (old && old.meta && (old.meta.sv || 0) > (o.meta.sv || 0)) return false; const s = JSON.stringify({ n: String(n).slice(0, 16), meta: o.meta, opt: o.opt && typeof o.opt === 'object' ? o.opt : {}, t: Date.now() }); if (s.length > 200000) return false; fs.mkdirSync(PDIR, { recursive: true }); fs.writeFileSync(f + '.tmp', s); fs.renameSync(f + '.tmp', f); return true; } catch (x) { return false; } });
 ipcMain.on('quit', () => { try { closeTunnel(); } catch (e) { } app.quit(); });
 ipcMain.on('restart', () => { try { closeTunnel(); require('electron-updater').autoUpdater.quitAndInstall(); } catch (e) { } });
 

@@ -38,10 +38,22 @@ function comeBack(fr, here) {
   GFX.flash = .35; GFX.fade = 0; sfx('altar'); healFx(P.x, P.y, P.z);
   msg((here ? 'Te han levantado. ' : 'Vuelves a la vigilia. ') + (lost ? 'Pierdes ' + lost + ' de ceniza' : 'No tenías ceniza que perder'), '#7fe8a8'); save();
 }
+// bajar de planta: mantener pulsado Usar 3 segundos junto al pozo (en grupo, te marca listo o no listo)
+const DESC_T = 3;
+function tickDescHold(dt) {
+  const a = G.act; if (!a || a.k !== 'down' || !keys[B.use]) { G.descT = 0; return; }
+  if (G.descT < 0) return; G.descT = (G.descT || 0) + dt; if (G.descT < DESC_T) return;
+  G.descT = -1; /* no se repite hasta soltar la tecla */
+  doDescend();
+}
+function doDescend() {
+  if (G.cards) closeCards(); if (!(G.downOK > G.time) && askLeftChests()) return; G.downOK = 0;
+  if (Net.on && G.allies.size) toggleReady(); else if (isHost()) hostDescend(); else Net.emit('dn', G.floor);
+}
 // mantener pulsado Usar junto a un caído
 function tickLift(dt) {
   const a = G.act; if (!a || a.k !== 'lift' || !keys[B.use]) { G.liftT = 0; return; }
-  G.liftT = (G.liftT || 0) + dt; if (G.liftT < LIFT_T) return;
+  G.liftT = (G.liftT || 0) + dt; if (G.liftT < LIFT_T * (1 - .15 * (meta.up.vela || 0))) return;
   G.liftT = 0; a.a.lifted = G.time + 3; Net.emit('up', a.id); logSum('levantar'); sfx('altar'); msg('Levantas a ' + a.a.name, '#7fe8a8');
 }
 function liftAct() {
@@ -56,6 +68,7 @@ function drawDown(w, h, mini) {
   for (const a of G.allies.values()) {
     if (!a.down) continue;
     const d = Math.round(Math.hypot(P.x - a.x, P.z - a.z)), s = a.gone ? 'Vuelve en la ' + (G.hz ? 'siguiente oleada' : 'siguiente planta') : 'Levántalo · ' + downLeft(a) + ' s · ' + d + ' m', c = a.gone ? '#b8ad93' : downLeft(a) <= 5 ? '#ff5a40' : '#ffb08a';
+    if (d > 20) continue; /* el aviso solo se ve si estás cerca */
     const p = proj(a.x, 1, a.z), m = 46;
     if (p && p[0] > m && p[0] < w - m && p[1] > m && p[1] < h - m) { ico('tumba', p[0], p[1] + 26, 22, c); txt(s, p[0], p[1] + 54, c, FNT(16, 600), 'center'); continue; }
     if (a.gone) continue;

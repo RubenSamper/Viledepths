@@ -11,6 +11,8 @@ contextBridge.exposeInMainWorld('twv', {
   onFull: f => ipcRenderer.on('full', (e, v) => f(v)),
   restart: () => ipcRenderer.send('restart'),
   quit: () => ipcRenderer.send('quit'),
+  profGet: n => ipcRenderer.invoke('prof-get', n),
+  profPut: (n, d) => ipcRenderer.invoke('prof-put', n, d),
   onTunnel: f => ipcRenderer.on('tunnel', (e, o) => f(o)),
   onUpdate: f => ipcRenderer.on('update', (e, o) => f(o))
 });
