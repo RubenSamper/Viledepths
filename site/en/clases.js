@@ -24,6 +24,21 @@ function tickEmb(dt) {
   const s = P.emb2; if (!s) return; s.t -= dt; if (s.t <= 0) { P.emb2 = null; return; }
   const W = P.w[P.cur]; for (const e of alive()) { if (s.hit.has(e.id) || dist(e, P) > 1.6 + ET[e.t].r * e.sc) continue; s.hit.add(e.id); strike(e, wDmg(W) * 1.3, W, 18, true); starsOn(e); G.shake = Math.max(G.shake, .45); sfx('block'); }
 }
+// Carga con escudo (maza): embiste cubierta, sin recibir daño, y remata con un mazazo
+function cargaAlt(W, wd) {
+  if (!altPay(W, wd, 24)) return; const [dx, dz] = fwdXZ(); P.dx = dx; P.dz = dz; P.dash = .38; P.cd = P.cdMax = .7; P.inv = Math.max(P.inv, .6);
+  P.mcar = { t: .38, hit: new Set() }; sfx('dash'); sfx('block'); fx('trace_03', P.x, 1, P.z, { s: 1.4, s1: 2.2, life: .3, c: 0xffd070 });
+}
+function tickCarga(dt) {
+  const s = P.mcar; if (!s) return; s.t -= dt; P.inv = Math.max(P.inv, .15); P.block = .5;
+  const W = P.w[P.cur];
+  for (const e of alive()) { if (s.hit.has(e.id) || dist(e, P) > 1.5 + ET[e.t].r * e.sc) continue; s.hit.add(e.id); strike(e, wDmg(W) * .4, W, 10); sfx('block'); }
+  if (s.t > 0 && !P.down) return;
+  P.mcar = null; P.block = 0; P.dash = 0; if (P.down) return;
+  const [fx0, fz0] = fwdXZ(), cx = P.x + fx0 * 1.6, cz = P.z + fz0 * 1.6; P.inv = Math.max(P.inv, .25); P.atk = { t: 0, dur: .45, hd: 9, done: true, alt: 0 };
+  for (const e of alive()) if (Math.hypot(e.x - cx, e.z - cz) < 2.4 + ET[e.t].r * e.sc) { strike(e, wDmg(W) * 2, W, 16, true); starsOn(e); }
+  sfx('heavy'); sfx('hit'); G.shake = Math.max(G.shake, .6); burst(cx, .3, cz, 26, 0xffd070, 5, .09, .5, 6); fx('circle_05', cx, .15, cz, { s: .8, s1: 3.2, life: .4, c: 0xffe08a });
+}
 // Lanza de Égida (Pantheon): lanza de luz que atraviesa y aturde
 function egidaAlt(W, wd) { if (!altPay(W, wd, 22)) return; sfx('throw'); sfx('holy'); shoot({ k: 'egida', dmg: wDmg(W) * 1.9, sp: 34, pr: .25, pierce: 3, kn: 8, W, life: 1.2, stun: 1 }); }
 // Eclipse (Leona): 3 s con la mitad de daño y luego estalla en luz y aturde alrededor
@@ -102,9 +117,9 @@ function desgAlt(W, wd) {
 G.axes = []; G.walls = [];
 TATK.tumba = tumbaAtk;
 {
-  const ALTS = { embestida: embAlt, egida: egidaAlt, eclipse: eclAlt, justicia: justAlt, cataclismo: cataAlt, voladora: volAlt, diezmar: dieAlt, torbellino: torAlt, muro: muroAlt, desgarrar: desgAlt };
+  const ALTS = { escudazo: cargaAlt, embestida: embAlt, egida: egidaAlt, eclipse: eclAlt, justicia: justAlt, cataclismo: cataAlt, voladora: volAlt, diezmar: dieAlt, torbellino: torAlt, muro: muroAlt, desgarrar: desgAlt };
   const aa0 = altAtk; altAtk = function (W, wd) { if (P.altCd > 0 || P.swap > 0 || P.down) return; const f = ALTS[wd.alt]; if (f) return f(W, wd); return aa0(W, wd); };
-  const tp0 = tickPlayer; tickPlayer = function (dt) { tp0(dt); if (!P) return; tickEmb(dt); tickEcl(); tickTor(dt); tickAxes(dt); tickWalls(dt); if (P.rage && G.time > P.rageT) { P.rage = Math.max(0, P.rage - 1); P.rageT = G.time + .6; } };
+  const tp0 = tickPlayer; tickPlayer = function (dt) { tp0(dt); if (!P) return; tickEmb(dt); tickCarga(dt); tickEcl(); tickTor(dt); tickAxes(dt); tickWalls(dt); if (P.rage && G.time > P.rageT) { P.rage = Math.max(0, P.rage - 1); P.rageT = G.time + .6; } };
   // daño recibido: protección de la templaria
   const h0 = hurt; hurt = function (d, src, pure) { if (P && P.prot > G.time && typeof d === 'number') d *= P.protK || .5; return h0.call(this, d, src, pure); };
   // golpes: expuestos por el muro, jabalinas clavadas, aturdimiento de la lanza de luz, furia del bárbaro
