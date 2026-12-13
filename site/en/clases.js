@@ -1,7 +1,9 @@
 // ---- Tanda C: clics derechos nuevos (inspirados en campeones de League of Legends), furia del bárbaro,
 // cayado de tumba rehecho y las jabalinas del cazador.
 // Modelos, empuñadura e icono del arma nueva: las jabalinas usan la lanza, más pequeña.
-HOLD.jabalinas = { r: ST.lanza, s: .66, h: .05, gy: 0, k: .75, y: 1.1, thr: 1 };
+HOLD.jabalinas = { r: ST.lanza, s: .66, h: .05, gy: 0, k: .75, y: 1.1, thr: 1, thrw: 1 };
+/* lanzamiento: echa el brazo atrás y arriba, lanza hacia delante y coge otra */
+{ const iv0 = initVM; initVM = function () { const v = iv0.apply(this, arguments), r = HOLD.jabalinas.r, bk = { ...r, p: [r.p[0] + .1, r.p[1] + .2, r.p[2] + .34] }, f = { ...r, p: [r.p[0] - .06, r.p[1] + .04, r.p[2] - .7] }; HOLD.jabalinas.atk = [[[0, r], [.32, bk, 'out'], [.48, f, 'in'], [.6, f], [1, r]]]; return v; }; }
 WMODEL.jabalinas = g => g.mx('w_lanza', 0, 0, 0, 0, .78); RAWM.jabalinas = 'w_lanza';
 ATKC.jabalinas = 'throw';
 PK.jabalinas = { c: 0xe8d8a0, g: .15, m: 'w_lanza', s: .62, rx: Math.PI / 2 };
