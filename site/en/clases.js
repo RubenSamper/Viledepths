@@ -110,7 +110,6 @@ function desgAlt(W, wd) {
   const L = alive().filter(e => e.jav > 0 && dist(e, P) < 24); if (!L.length) { sfx('no'); P.altCd = .3; return; }
   P.altCd = (wd.altCd || 4) * (S.cdr || 1); P.an++; sfx('hit'); sfx('heavy'); let kill = false;
   for (const e of L) { const n = e.jav; e.jav = 0; const dmg = wDmg(W) * .9 * (1 + (n - 1) * .75); if (e.hp - dmg * S.dmg <= 0) kill = true; strike(e, dmg, W, 2, n >= 4); burst(e.x, T_h(e) * .7, e.z, 6 + n * 2, 0xa01010, 3, .08, .5, 6); fx('slash_02', e.x, T_h(e) * .6, e.z, { s: .8, s1: 1.4, life: .2, c: 0xffd0a0 }); }
-  if (kill) { P.altCd = 0; msg('Rend recharged!', '#ffd0a0'); }
 }
 
 // ---------- enganches
