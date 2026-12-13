@@ -1073,7 +1073,6 @@
   "Muro de huesos: frena y deja expuestos a los que lo cruzan": "Bone wall: slows and exposes those who cross it",
   "Enemigos más listos y la Plañidera": "Smarter enemies and the Mourner",
   "Juego completo en inglés: la primera vez se elige el idioma, y se puede cambiar en Opciones.": "The whole game in English: you pick the language the first time, and you can change it in Options.",
-  "Enemigo nuevo, la Plañidera: no ataca, se esconde detrás de los suyos y los cura con un haz verde. Mátala primero.": "New enemy, the Mourner: it does not attack, hides behind its allies and heals them with a green beam. Kill it first.",
   "Los enemigos te rodean: cada uno busca un hueco a tu alrededor en vez de ir todos en fila.": "Enemies surround you: each one looks for its own spot around you instead of all coming in a line.",
   "Esperan su turno: si ya te están pegando varios, los demás aguardan cerca, moviéndose de lado, hasta que hay hueco.": "They wait their turn: if several are already hitting you, the rest wait nearby, moving sideways, until there is room.",
   "Se mueven con inercia, sin temblar, buscan mejor el camino y los rápidos van a donde vas a estar.": "They move with inertia, without jittering, find their way better, and the fast ones head to where you are going to be.",
@@ -1093,7 +1092,15 @@
   "Corregido": "Fixed",
   "Entendido": "Got it",
   "Novedades": "What's new",
-  "Novedades · versión ": "What's new · version "
+  "Novedades · versión ": "What's new · version ",
+  "Enemigo nuevo, la Plañidera: se esconde detrás de los suyos, dispara almas y, cada pocos segundos, canaliza una curación que devuelve mucha vida a todos los heridos de alrededor. Si la golpeas mientras canaliza, la interrumpes.": "New enemy, the Mourner: it hides behind its allies, shoots souls and, every few seconds, channels a heal that restores a lot of health to every wounded enemy nearby. Hit it while it channels to interrupt it.",
+  "Enemigos más agresivos": "More aggressive enemies",
+  "Ataques en área: los enemigos marcan zonas rojas en el suelo que estallan al poco. Muévete.": "Area attacks: enemies mark red zones on the ground that burst shortly after. Keep moving.",
+  "Los de cuerpo a cuerpo a veces golpean el suelo donde estás o lanzan un tajo en abanico.": "Melee enemies sometimes strike the ground where you stand or sweep a fan-shaped slash.",
+  "Los de distancia a veces hacen llover golpes donde estás, donde vas a estar y alrededor.": "Ranged enemies sometimes rain blows where you are, where you are going to be and around you.",
+  "El Matarife suelta una onda que avanza, la Bestia sacude el suelo alrededor al caer y el Hinchado salpica al reventar.": "The Slaughterer sends out a travelling shockwave, the Beast shakes the ground around it when it lands and the Bloated splatters when it bursts.",
+  "La Plañidera también ataca y su curación llega a todos los heridos de alrededor; si la aturdes mientras canaliza, la interrumpes.": "The Mourner also attacks and its heal reaches every wounded enemy nearby; stun it while it channels to interrupt it.",
+  "Los enemigos atacan más a menudo, se mueven algo más rápido y te rodean hasta cuatro a la vez.": "Enemies attack more often, move a bit faster and up to four surround you at once."
  },
  "html": {
   "(licencia BSD). Decorados, héroes y esqueletos de Kay Lousberg, KayKit (CC0). Armas, altar, portal y tienda de Quaternius, Kenney, Daniel74 y HippoDevelopment (CC0 o dominio público). Sonidos de magia y acero de StarNinjas, rubberduck, Kenney, Someoneman, JaggedStone, IgnasD y otros, en OpenGameArt (CC0). Iconos de": "(BSD license). Scenery, heroes and skeletons by Kay Lousberg, KayKit (CC0). Weapons, altar, portal and shop by Quaternius, Kenney, Daniel74 and HippoDevelopment (CC0 or public domain). Magic and steel sounds by StarNinjas, rubberduck, Kenney, Someoneman, JaggedStone, IgnasD and others, on OpenGameArt (CC0). Icons from",

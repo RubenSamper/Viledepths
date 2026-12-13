@@ -20,7 +20,7 @@ const ET = [
   { k: 'guerrero', md: 'saqueador', n: 'Looter', hp: 90, sp: 3.8, r: .5, dmg: 28, rng: 2.2, wind: .5, rec: .5, cd: .7, xp: 18, cost: 2.1, min: 2, ai: 'melee', arc: 1.3, charge: 1, lsp: 13, lt: .6, bony: 1, sc0: 1.15 },
   { k: 'nigromante', n: 'Necromancer', hp: 70, sp: 2.4, r: .45, dmg: 18, rng: 16, wind: .9, rec: .6, cd: 1.8, xp: 26, cost: 2.6, min: 2, ai: 'ranged', pk: 'alma', ps: 10, multi: 1, raise: 1, bony: 1 },
   { k: 'arbol', md: 'arbol', n: 'The Tree of Flesh', hp: 1060, sp: 0, r: 1.3, dmg: 30, rng: 5.2, wind: .9, rec: .5, cd: .7, xp: 450, boss: 1, sc: 1.9, ai: 'boss', rad: 5.4, off: 0, pat: [8, 6, 7, 8], lsp: 0, lt: .5, add: 13, lore: 'No one planted it. It grew from whatever came down the well.' },
-  { k: 'planidera', n: 'Mourner', hp: 46, sp: 3.3, r: .45, dmg: 0, rng: 12, wind: .5, rec: .5, cd: 1, xp: 18, cost: 1.9, min: 2, ai: 'heal' },
+  { k: 'planidera', n: 'Mourner', hp: 52, sp: 3.3, r: .45, dmg: 15, rng: 14, wind: .75, rec: .5, cd: 1.9, xp: 20, cost: 2, min: 2, ai: 'heal', pk: 'alma', ps: 10 },
 ];
 const BOSSK = ['sepulturero', 'novia', 'rey', 'arbol'], bossOf = f => ET.findIndex(t => t.k === BOSSK[(Math.floor(f / 3) - 1) % 4]);
 const ELITE = [null, { n: 'Swift', c: 0x0a2a30 }, { n: 'Armored', c: 0x2a2408 }, { n: 'Volatile', c: 0x3a1004 }, { n: 'Immortal', c: 0x2a0a30 }];

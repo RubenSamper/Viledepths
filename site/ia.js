@@ -19,7 +19,7 @@ function iaPrep(pl, dt) {
     if (!tg || bd > 40) { e.slot = null; continue; }
     if (!byP.has(tg)) byP.set(tg, []); byP.get(tg).push([e, bd]);
   }
-  const maxA = 3 + (G.dif >= 3 ? 1 : 0);
+  const maxA = AGR.ata + (G.dif >= 3 ? 1 : 0);
   for (const [p, L] of byP) {
     L.sort((a, b) => a[1] - b[1]);
     const place = (arr, ring) => {
@@ -31,40 +31,47 @@ function iaPrep(pl, dt) {
   }
 }
 
-// ---- la Plañidera: no ataca; se queda detrás de los suyos y les devuelve la vida con un haz
-function healTgt(e) {
-  let best = null, bs = 1e9;
-  for (const o of G.en.values()) {
-    if (o === e || o.room !== e.room || o.st === ST_SPAWN || ET[o.t].ai === 'heal') continue;
-    const f = o.f ?? 1, d = Math.hypot(o.x - e.x, o.z - e.z); if (f > .985 || d > 13) continue;
-    const s = f + d * .015; if (s < bs) { bs = s; best = o; }
-  }
-  return best;
+// ---- la Plañidera: se queda detrás de los suyos, dispara almas y, cada pocos segundos,
+// canaliza una curación fuerte que devuelve vida a todos los heridos de alrededor (y a ella misma)
+const HEAL_T = 1.1, HEAL_R = 11;
+function healList(e) { const l = []; for (const o of G.en.values()) if (o !== e && o.room === e.room && o.st !== ST_SPAWN && ET[o.t].ai !== 'heal' && (o.f ?? 1) < .9 && Math.hypot(o.x - e.x, o.z - e.z) < HEAL_R) l.push(o); return l; }
+function healTgt(e) { let best = null; for (const o of healList(e)) if (!best || (o.f ?? 1) < (best.f ?? 1)) best = o; return best; }
+function healCast(e, dt) {
+  const h = healTgt(e), tg = h || e.tg; if (tg) e.yaw += clamp(angDiff(Math.atan2(tg.x - e.x, tg.z - e.z), e.yaw), -4 * dt, 4 * dt);
+  if (e.stT < HEAL_T) return;
+  const k = e.elite ? 1.4 : 1; for (const o of healList(e)) { o.hp = Math.min(o.max, o.hp + o.max * (ET[o.t].boss ? .06 : .35) * k); o.f = o.hp / o.max; }
+  e.hp = Math.min(e.max, e.hp + e.max * .25 * k); e.f = e.hp / e.max; setSt(e, ST_REC);
+}
+function healShot(e, want, d) {
+  const T = ET[e.t], v = T.ps * (1 + Math.min(.4, G.floor * .03)), n = e.elite ? 3 : 1;
+  for (let i = 0; i < n; i++) { const a = want + (i - (n - 1) / 2) * .2; foeShot(T.pk, e.x + Math.sin(a) * .7, 1.5, e.z + Math.cos(a) * .7, Math.sin(a) * v, -.4 / d * v, Math.cos(a) * v, eDmg(e)); }
 }
 function healAI(e, dt, tg, d, k) {
-  const T = ET[e.t], h = healTgt(e), spd = T.sp * k;
-  if (h) { const rate = ET[h.t].boss ? .007 : .05; h.hp = Math.min(h.max, h.hp + h.max * rate * dt * (e.elite ? 1.5 : 1)); h.f = h.hp / h.max; }
-  else if (e.hp < e.max) { e.hp = Math.min(e.max, e.hp + e.max * .02 * dt); e.f = e.hp / e.max; }
-  // dónde ponerse: cerca de a quien cura (o del grupo), por el lado contrario al jugador, y lejos de él
+  const T = ET[e.t], spd = T.sp * k, inR = roomOf(tg.x, tg.z) === e.room;
+  // qué hace: curar si hay heridos (o ella va mal), si no, atacar
+  e.hc = (e.hc ?? 1.5) - dt;
+  if (e.hc <= 0 && (healList(e).length || e.f < .6)) { e.hc = 5.5; e.vx = e.vz = 0; setSt(e, ST_CAST); return; }
+  if (e.cd <= 0 && inR && d < T.rng && seeLine(e, tg, .3, true)) { e.yaw = Math.atan2(tg.x - e.x, tg.z - e.z); setSt(e, ST_WIND); return; }
+  // dónde ponerse: detrás de los suyos, lejos del jugador; sola, a media distancia para disparar
   let ax = 0, az = 0, n = 0; for (const o of G.en.values()) if (o !== e && o.room === e.room && ET[o.t].ai !== 'heal') { ax += o.x; az += o.z; n++; }
-  const c = h || (n ? { x: ax / n, z: az / n } : null), fx = e.x - tg.x, fz = e.z - tg.z, fl = Math.hypot(fx, fz) || 1;
-  let gx, gz; if (c) { const ux = c.x - tg.x, uz = c.z - tg.z, ul = Math.hypot(ux, uz) || 1, R = Math.max(7, ul + 3.5); gx = tg.x + ux / ul * R; gz = tg.z + uz / ul * R; } else { gx = tg.x + fx / fl * 10; gz = tg.z + fz / fl * 10; }
+  const c = n ? { x: ax / n, z: az / n } : null, fx = e.x - tg.x, fz = e.z - tg.z, fl = Math.hypot(fx, fz) || 1;
+  let gx, gz; if (c) { const ux = c.x - tg.x, uz = c.z - tg.z, ul = Math.hypot(ux, uz) || 1, R = Math.max(7, ul + 3.5); gx = tg.x + ux / ul * R; gz = tg.z + uz / ul * R; } else { e.sdT = (e.sdT || 0) - dt; if (e.sdT <= 0) { e.sdT = 1.5 + Math.random() * 1.5; if (Math.random() < .5) e.sd *= -1; } gx = tg.x + fx / fl * 8 - fz / fl * e.sd * 3; gz = tg.z + fz / fl * 8 + fx / fl * e.sd * 3; }
   if (d < 5.5) { gx = e.x + fx / fl * 4; gz = e.z + fz / fl * 4; } /* huye si te acercas */
   if (roomOf(gx, gz) !== e.room) { const w = navTo(e, c && roomOf(c.x, c.z) === e.room ? c : tg); gx = w[0]; gz = w[1]; }
   let mx = gx - e.x, mz = gz - e.z; const l0 = Math.hypot(mx, mz); if (l0 < .6) mx = mz = 0; else { const s = Math.min(1, l0 / 1.5) / l0; mx *= s; mz *= s; }
   for (const o of G.en.values()) if (o !== e && o.room === e.room) { const q = dist(e, o), m = (T.r * e.sc + ET[o.t].r * o.sc) * 1.1; if (q < m && q > .01) { mx += (e.x - o.x) / q; mz += (e.z - o.z) / q; } }
   const l = Math.hypot(mx, mz), v = l > .05 ? spd * Math.min(1, l) / l : 0, a = 1 - Math.exp(-dt * 7); e.vx = (e.vx || 0) + (mx * v - (e.vx || 0)) * a; e.vz = (e.vz || 0) + (mz * v - (e.vz || 0)) * a;
   if (Math.abs(e.vx) + Math.abs(e.vz) > .04 && slide(e, e.vx * dt, e.vz * dt, T.r * .85, e.room)) { e.vx *= .5; e.vz *= .5; }
-  const look = h || tg, want = Math.atan2(look.x - e.x, look.z - e.z); e.yaw += clamp(angDiff(want, e.yaw), -6 * dt, 6 * dt);
+  e.yaw += clamp(angDiff(Math.atan2(tg.x - e.x, tg.z - e.z), e.yaw), -6 * dt, 6 * dt);
 }
 
-// ---- lo que se ve en todas las pantallas: el haz de curación y una luz verde
+// ---- lo que se ve en todas las pantallas: mientras canaliza, luz verde que sube; al soltarla, haces a cada herido
 { const te0 = tickEnemy; tickEnemy = function (e, dt) {
-  te0(e, dt); if (ET[e.t].ai !== 'heal' || e.st === ST_SPAWN) return;
-  e.bT = (e.bT || 0) - dt; if (e.bT > 0) return; e.bT = .22;
-  const h = healTgt(e); if (!h) return; const y0 = T_h(e) * .75, y1 = T_h(h) * .6;
-  beam('luz', [e.x + Math.sin(e.yaw) * .35, y0, e.z + Math.cos(e.yaw) * .35], [h.x, y1, h.z], .26);
-  if (Math.random() < .6) part(h.x + (Math.random() - .5) * .8, y1 * (.5 + Math.random()), h.z + (Math.random() - .5) * .8, 0, 1.4, 0, 0x6dff8a, .16, .6);
+  te0(e, dt); if (ET[e.t].ai !== 'heal') return; const was = e.pst; e.pst = e.st;
+  if (e.st === ST_CAST) { if (Math.random() < dt * 30) { const a = Math.random() * TAU, r = .4 + Math.random() * .5; part(e.x + Math.sin(a) * r, .2 + Math.random() * .6, e.z + Math.cos(a) * r, 0, 2 + Math.random() * 1.5, 0, 0x6dff8a, .14, .7); } e.m.mat.emissive.g += .35; e.m.mat.emissive.r += .05; }
+  if (was === ST_CAST && e.st !== ST_CAST && e.st !== ST_STAG) { const y0 = T_h(e) * .8; ringFx(e.x, e.z, HEAL_R * .8, 0x58ff88); burst(e.x, y0, e.z, 30, 0x6dff8a, 3, .12, .6);
+    for (const o of healList(e).concat([...G.en.values()].filter(o => o !== e && o.room === e.room && ET[o.t].ai !== 'heal' && Math.hypot(o.x - e.x, o.z - e.z) < HEAL_R).slice(0, 8))) { const y1 = T_h(o) * .6; beam('luz', [e.x, y0, e.z], [o.x, y1, o.z], .45); burst(o.x, y1, o.z, 10, 0x6dff8a, 1.6, .1, .6); }
+    if (typeof sfx === 'function') sfx('heal'); }
 }; }
 
 // ---- el enemigo nuevo: modelo, voz
