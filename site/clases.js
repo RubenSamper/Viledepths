@@ -3,7 +3,7 @@
 // Modelos, empuñadura e icono del arma nueva: las jabalinas usan la lanza, más pequeña.
 HOLD.jabalinas = { r: ST.lanza, s: .66, h: .05, gy: 0, k: .75, y: 1.1, thr: 1, thrw: 1 };
 /* lanzamiento: echa el brazo atrás y arriba, lanza hacia delante y coge otra */
-{ const iv0 = initVM; initVM = function () { const v = iv0.apply(this, arguments), r = HOLD.jabalinas.r, bk = { ...r, p: [r.p[0] + .1, r.p[1] + .2, r.p[2] + .34] }, f = { ...r, p: [r.p[0] - .06, r.p[1] + .04, r.p[2] - .7] }; HOLD.jabalinas.atk = [[[0, r], [.32, bk, 'out'], [.48, f, 'in'], [.6, f], [1, r]]]; return v; }; }
+{ const iv0 = initVM; initVM = function () { const v = iv0.apply(this, arguments), r = HOLD.jabalinas.r, bk = { ...r, p: [r.p[0] + .1, r.p[1] + .2, r.p[2] + .34] }, f = { ...r, p: [r.p[0] - .06, r.p[1] + .04, r.p[2] - .7] }; HOLD.jabalinas.atk = [[[0, r], [.32, bk, 'out'], [.48, f, 'in'], [.6, f], [1, r]]]; HOLD.hachas.dbl = chop(HOLD.hachas.r); return v; }; }
 WMODEL.jabalinas = g => g.mx('w_lanza', 0, 0, 0, 0, .78); RAWM.jabalinas = 'w_lanza';
 ATKC.jabalinas = 'throw';
 PK.jabalinas = { c: 0xe8d8a0, g: .15, m: 'w_lanza', s: .62, rx: Math.PI / 2 };
@@ -65,6 +65,18 @@ function cataAlt(W, wd) {
 }
 
 // ---------- BÁRBARO
+Object.assign(ALTD, { egida: 'Lanza de Égida: arrojas una lanza de luz que atraviesa y aturde', escudazo: 'Carga con escudo: embistes cubierto, sin recibir daño, y rematas con un mazazo', cataclismo: 'Cataclismo: tres ondas sísmicas que derriban todo a su paso', desgarrar: 'Desgarrar: arrancas de golpe todas las jabalinas clavadas', doble: 'Golpe doble: las dos hachas a la vez, mucho daño y aturde', diezmar: 'Diezmar: giro amplio; el filo de fuera hace más daño, sangra y te cura', torbellino: 'Tajo giratorio: atraviesas a los enemigos girando y sangran', muro: 'Muro de huesos: frena y deja expuestos a los que lo cruzan' });
+// Golpe doble (hachas gemelas): las dos hachas caen a la vez sobre lo que tienes delante
+function dobleAlt(W, wd) {
+  if (!altPay(W, wd, 20)) return; P.atk = { t: 0, dur: .55, hd: .22, done: true, alt: 0, both: 1 }; P.cd = P.cdMax = .55; P.dbl = { t: .2 }; sfx('swing');
+}
+function tickDoble(dt) {
+  const s = P.dbl; if (!s) return; s.t -= dt; if (s.t > 0) return; P.dbl = null; if (P.down) return;
+  const W = P.w[P.cur], [fx0, fz0] = fwdXZ(); let n = 0;
+  for (const e of alive()) { const dx = e.x - P.x, dz = e.z - P.z, d = Math.hypot(dx, dz), r = ET[e.t].r * e.sc; if (d > 3 + r || (dx * fx0 + dz * fz0) / (d || 1) < .35) continue; strike(e, wDmg(W) * 2.6, W, 13, true); starsOn(e); n++; }
+  const cx = P.x + fx0 * 1.8, cz = P.z + fz0 * 1.8; sfx(n ? 'heavy' : 'swing'); if (n) sfx('hit'); G.shake = Math.max(G.shake, n ? .55 : .25);
+  burst(cx, .4, cz, 22, 0xffc080, 4.5, .08, .45, 6); fx('circle_05', cx, .15, cz, { s: .6, s1: 2.4, life: .32, c: 0xffb070 });
+}
 // Hacha voladora (Olaf): frena a quien toca; si la recoges, se recarga
 function volAlt(W, wd) { if (!altPay(W, wd, 18)) return; sfx('throw'); shoot({ k: 'hacha_v', dmg: wDmg(W) * 2.2, sp: 24, pr: .2, pierce: 4, kn: 3, W: withA(W, 'hielo'), life: .55, axe: 1 }); }
 function tickAxes(dt) {
@@ -118,9 +130,9 @@ function desgAlt(W, wd) {
 G.axes = []; G.walls = [];
 TATK.tumba = tumbaAtk;
 {
-  const ALTS = { escudazo: cargaAlt, embestida: embAlt, egida: egidaAlt, eclipse: eclAlt, justicia: justAlt, cataclismo: cataAlt, voladora: volAlt, diezmar: dieAlt, torbellino: torAlt, muro: muroAlt, desgarrar: desgAlt };
+  const ALTS = { doble: dobleAlt, escudazo: cargaAlt, embestida: embAlt, egida: egidaAlt, eclipse: eclAlt, justicia: justAlt, cataclismo: cataAlt, voladora: volAlt, diezmar: dieAlt, torbellino: torAlt, muro: muroAlt, desgarrar: desgAlt };
   const aa0 = altAtk; altAtk = function (W, wd) { if (P.altCd > 0 || P.swap > 0 || P.down) return; const f = ALTS[wd.alt]; if (f) return f(W, wd); return aa0(W, wd); };
-  const tp0 = tickPlayer; tickPlayer = function (dt) { tp0(dt); if (!P) return; tickEmb(dt); tickCarga(dt); tickEcl(); tickTor(dt); tickAxes(dt); tickWalls(dt); if (P.rage && G.time > P.rageT) { P.rage = Math.max(0, P.rage - 1); P.rageT = G.time + .6; } };
+  const tp0 = tickPlayer; tickPlayer = function (dt) { tp0(dt); if (!P) return; tickEmb(dt); tickCarga(dt); tickDoble(dt); tickEcl(); tickTor(dt); tickAxes(dt); tickWalls(dt); if (P.rage && G.time > P.rageT) { P.rage = Math.max(0, P.rage - 1); P.rageT = G.time + .6; } };
   // daño recibido: protección de la templaria
   const h0 = hurt; hurt = function (d, src, pure) { if (P && P.prot > G.time && typeof d === 'number') d *= P.protK || .5; return h0.call(this, d, src, pure); };
   // golpes: expuestos por el muro, jabalinas clavadas, aturdimiento de la lanza de luz, furia del bárbaro
