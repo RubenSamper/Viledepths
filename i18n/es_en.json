@@ -1047,7 +1047,14 @@
   ". Sigues en solitario": ". You carry on alone",
   ". Quien vuelva con el mismo nombre recupera su personaje. Una partida nueva la sustituye.": ". Whoever comes back with the same name gets their character back. A new game replaces it.",
   ". Los enemigos tienen ×": ". Enemies have ×",
-  "nueva": "the update"
+  "nueva": "the update",
+  " niveles a los enemigos": " enemy levels",
+  "Enemigos de tu nivel": "Enemies at your level",
+  " % de daño enemigo": " % enemy damage",
+  " % de enemigos": " % more enemies",
+  "Cantidad normal de enemigos": "Normal number of enemies",
+  "Equilibrada. Clic derecho: bloqueas con el escudo; si bloqueas justo a tiempo, devuelves el golpe": "Balanced. Right click: block with the shield; block just in time to strike back",
+  "Aturde y empuja con fuerza. Clic derecho: Carga con escudo, embistes hacia delante cubierto, sin recibir daño, y al final golpeas con la maza y aturdes a lo que tengas delante": "Stuns and pushes hard. Right click: Shield charge, you rush forward behind your shield, taking no damage, and finish with a mace blow that stuns whatever is in front of you"
  },
  "html": {
   "(licencia BSD). Decorados, héroes y esqueletos de Kay Lousberg, KayKit (CC0). Armas, altar, portal y tienda de Quaternius, Kenney, Daniel74 y HippoDevelopment (CC0 o dominio público). Sonidos de magia y acero de StarNinjas, rubberduck, Kenney, Someoneman, JaggedStone, IgnasD y otros, en OpenGameArt (CC0). Iconos de": "(BSD license). Scenery, heroes and skeletons by Kay Lousberg, KayKit (CC0). Weapons, altar, portal and shop by Quaternius, Kenney, Daniel74 and HippoDevelopment (CC0 or public domain). Magic and steel sounds by StarNinjas, rubberduck, Kenney, Someoneman, JaggedStone, IgnasD and others, on OpenGameArt (CC0). Icons from",
@@ -1071,7 +1078,6 @@
   "Cine antiguo": "Old film",
   "Cofres": "Chests",
   "Compañeros": "Allies",
-  "Cada arma tiene su propio clic derecho, con recarga: la templaria embiste, arroja una lanza de luz, estalla en luz o hace temblar el suelo; el bárbaro lanza su hacha, gira o arrastra con la cadena; las ballestas cargan un disparo que atraviesa; las jabalinas se arrancan de golpe; y cada hechizo tiene el suyo (llamarada, ventisca, tormenta, parpadeo, égida de huesos, enjambre, sifón o muro de huesos). Lo pone en la descripción de cada arma.": "Every weapon has its own right click, with a cooldown: the templar charges, throws a spear of light, bursts into light or shakes the ground; the barbarian throws his axe, spins or drags with the chain; crossbows charge a piercing shot; javelins are ripped out all at once; and every spell has its own (flare, blizzard, storm, blink, bone aegis, swarm, siphon or bone wall). It's in the description of each weapon.",
   "Copia el enlace y envíaselo": "Copy the link and send it",
   "Copiar enlace": "Copy link",
   "Crear partida": "Create game",
@@ -1180,6 +1186,7 @@
   "Viledepths en GitHub": "Viledepths on GitHub",
   "https://…trycloudflare.com": "https://…trycloudflare.com",
   "No": "No",
-  "Sí": "Yes"
+  "Sí": "Yes",
+  "Cada arma tiene su propio clic derecho, con recarga: la templaria bloquea con el escudo (espada), carga cubierta y remata con la maza, arroja una lanza de luz, hace caer una espada de luz o hace temblar el suelo; el bárbaro lanza su hacha, gira o arrastra con la cadena; las ballestas cargan un disparo que atraviesa; las jabalinas se arrancan de golpe; y cada hechizo tiene el suyo (llamarada, ventisca, tormenta, parpadeo, égida de huesos, enjambre, sifón o muro de huesos). Lo pone en la descripción de cada arma.": "Every weapon has its own right click, with a cooldown: the templar blocks with the shield (sword), charges behind it and finishes with the mace, throws a spear of light, drops a sword of light or shakes the ground; the barbarian throws his axe, spins or drags with the chain; crossbows charge a piercing shot; javelins are ripped out all at once; and every spell has its own (flare, blizzard, storm, blink, bone aegis, swarm, siphon or bone wall). It's in the description of each weapon."
  }
 }
