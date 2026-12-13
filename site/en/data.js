@@ -20,6 +20,7 @@ const ET = [
   { k: 'guerrero', md: 'saqueador', n: 'Looter', hp: 90, sp: 3.8, r: .5, dmg: 28, rng: 2.2, wind: .5, rec: .5, cd: .7, xp: 18, cost: 2.1, min: 2, ai: 'melee', arc: 1.3, charge: 1, lsp: 13, lt: .6, bony: 1, sc0: 1.15 },
   { k: 'nigromante', n: 'Necromancer', hp: 70, sp: 2.4, r: .45, dmg: 18, rng: 16, wind: .9, rec: .6, cd: 1.8, xp: 26, cost: 2.6, min: 2, ai: 'ranged', pk: 'alma', ps: 10, multi: 1, raise: 1, bony: 1 },
   { k: 'arbol', md: 'arbol', n: 'The Tree of Flesh', hp: 1060, sp: 0, r: 1.3, dmg: 30, rng: 5.2, wind: .9, rec: .5, cd: .7, xp: 450, boss: 1, sc: 1.9, ai: 'boss', rad: 5.4, off: 0, pat: [8, 6, 7, 8], lsp: 0, lt: .5, add: 13, lore: 'No one planted it. It grew from whatever came down the well.' },
+  { k: 'planidera', n: 'Mourner', hp: 46, sp: 3.3, r: .45, dmg: 0, rng: 12, wind: .5, rec: .5, cd: 1, xp: 18, cost: 1.9, min: 2, ai: 'heal' },
 ];
 const BOSSK = ['sepulturero', 'novia', 'rey', 'arbol'], bossOf = f => ET.findIndex(t => t.k === BOSSK[(Math.floor(f / 3) - 1) % 4]);
 const ELITE = [null, { n: 'Swift', c: 0x0a2a30 }, { n: 'Armored', c: 0x2a2408 }, { n: 'Volatile', c: 0x3a1004 }, { n: 'Immortal', c: 0x2a0a30 }];
@@ -50,7 +51,7 @@ const WP = {
   luz: { n: 'Healing light', c: 2, t: 'shot', dmg: 0, rate: .42, sp: 15, pr: .35, mana: 4.7, heal: 1, hand: 0x3dff6a, snd: 'heal', e: 'Throws orbs of light that seek the ally you aim at and heal them 5 % health each. They turn slowly: if you aim badly or they move fast, they miss. They deal no damage. With the secondary button you heal yourself a quarter of your health' },
   baculo: { n: 'Arcane staff', c: 2, t: 'shot', dmg: 46, rate: 1.05, sp: 18, splash: 2.9, mana: 13, pr: .34, slow: 1, snd: 'arcane', e: 'Slow orb with a huge explosion. The best against groups, but it costs a lot of mana. Right click: Blink, you teleport forward and explode on arrival (22 mana)' },
   // Bárbaro
-  hachas: { n: 'Twin axes', c: 3, t: 'melee', dmg: 20, rate: .36, rng: 2.6, arc: 1, kn: 3, hd: .11, st: 9, dual: 1, alt: 'voladora', altCd: 6, col: 0xffc080, e: 'One in each hand, nonstop. Right click: Flying axe, you throw it and it slows whoever it hits; if you pick it up from the ground, it recharges' },
+  hachas: { n: 'Twin axes', c: 3, t: 'melee', dmg: 20, rate: .36, rng: 2.6, arc: 1, kn: 3, hd: .11, st: 9, dual: 1, alt: 'doble', altCd: 6, col: 0xffc080, e: 'One in each hand, nonstop. Right click: Double strike, you bring both axes down at once on whatever is in front of you, dealing heavy damage and stunning it' },
   ancla: { n: 'Chained anchor', c: 3, t: 'melee', dmg: 58, rate: 1.15, rng: 3.5, arc: 1.2, kn: 12, hd: .38, heavy: 1, st: 24, alt: 'garfio', altCd: 5, col: 0x9fb8d8, e: 'Heavy sweep that pushes' },
   hachon: { n: 'Two-handed axe', c: 3, t: 'melee', dmg: 63, rate: 1.06, rng: 3.4, arc: 1.35, kn: 10, hd: .35, heavy: 1, st: 25, alt: 'diezmar', altCd: 7, col: 0xffa070, e: 'Sweeps everything in front of it. Right click: Decimate, a wide spin: the outer edge deals much more damage, bleeds and heals you' },
   alfanje: { n: 'Broadsword', c: 3, t: 'melee', dmg: 27, rate: .47, rng: 2.9, arc: 1.15, kn: 4, hd: .14, st: 11, bleed: .2, alt: 'torbellino', altCd: 6, col: 0xffd0a0, e: 'Wide slashes that cause bleeding. Right click: Spinning slash, you go through enemies spinning and they bleed' },

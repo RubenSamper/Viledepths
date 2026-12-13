@@ -20,6 +20,7 @@ const ET = [
   { k: 'guerrero', md: 'saqueador', n: 'Saqueador', hp: 90, sp: 3.8, r: .5, dmg: 28, rng: 2.2, wind: .5, rec: .5, cd: .7, xp: 18, cost: 2.1, min: 2, ai: 'melee', arc: 1.3, charge: 1, lsp: 13, lt: .6, bony: 1, sc0: 1.15 },
   { k: 'nigromante', n: 'Nigromante', hp: 70, sp: 2.4, r: .45, dmg: 18, rng: 16, wind: .9, rec: .6, cd: 1.8, xp: 26, cost: 2.6, min: 2, ai: 'ranged', pk: 'alma', ps: 10, multi: 1, raise: 1, bony: 1 },
   { k: 'arbol', md: 'arbol', n: 'El Árbol de Carne', hp: 1060, sp: 0, r: 1.3, dmg: 30, rng: 5.2, wind: .9, rec: .5, cd: .7, xp: 450, boss: 1, sc: 1.9, ai: 'boss', rad: 5.4, off: 0, pat: [8, 6, 7, 8], lsp: 0, lt: .5, add: 13, lore: 'Nadie lo plantó. Creció con lo que bajaba por el pozo.' },
+  { k: 'planidera', n: 'Plañidera', hp: 46, sp: 3.3, r: .45, dmg: 0, rng: 12, wind: .5, rec: .5, cd: 1, xp: 18, cost: 1.9, min: 2, ai: 'heal' },
 ];
 const BOSSK = ['sepulturero', 'novia', 'rey', 'arbol'], bossOf = f => ET.findIndex(t => t.k === BOSSK[(Math.floor(f / 3) - 1) % 4]);
 const ELITE = [null, { n: 'Veloz', c: 0x0a2a30 }, { n: 'Acorazado', c: 0x2a2408 }, { n: 'Volátil', c: 0x3a1004 }, { n: 'Inmortal', c: 0x2a0a30 }];
@@ -50,7 +51,7 @@ const WP = {
   luz: { n: 'Luz sanadora', c: 2, t: 'shot', dmg: 0, rate: .42, sp: 15, pr: .35, mana: 4.7, heal: 1, hand: 0x3dff6a, snd: 'heal', e: 'Lanza orbes de luz que buscan al compañero al que apuntas y le curan un 5 % de vida cada uno. Giran despacio: si apuntas mal o se mueve rápido, fallan. No hacen daño. Con el botón secundario te curas tú un cuarto de la vida' },
   baculo: { n: 'Báculo arcano', c: 2, t: 'shot', dmg: 46, rate: 1.05, sp: 18, splash: 2.9, mana: 13, pr: .34, slow: 1, snd: 'arcane', e: 'Orbe lento con una explosión enorme. El mejor contra grupos, pero gasta mucho maná. Clic derecho: Parpadeo, te teletransportas hacia delante y estallas al llegar (22 de maná)' },
   // Bárbaro
-  hachas: { n: 'Hachas gemelas', c: 3, t: 'melee', dmg: 20, rate: .36, rng: 2.6, arc: 1, kn: 3, hd: .11, st: 9, dual: 1, alt: 'voladora', altCd: 6, col: 0xffc080, e: 'Una en cada mano, sin descanso. Clic derecho: Hacha voladora, la lanzas y frena a quien toca; si la recoges del suelo, se recarga' },
+  hachas: { n: 'Hachas gemelas', c: 3, t: 'melee', dmg: 20, rate: .36, rng: 2.6, arc: 1, kn: 3, hd: .11, st: 9, dual: 1, alt: 'doble', altCd: 6, col: 0xffc080, e: 'Una en cada mano, sin descanso. Clic derecho: Golpe doble, descargas las dos hachas a la vez sobre lo que tienes delante, con mucho daño, y lo aturdes' },
   ancla: { n: 'Ancla con cadena', c: 3, t: 'melee', dmg: 58, rate: 1.15, rng: 3.5, arc: 1.2, kn: 12, hd: .38, heavy: 1, st: 24, alt: 'garfio', altCd: 5, col: 0x9fb8d8, e: 'Barrido pesado que empuja' },
   hachon: { n: 'Hacha de dos manos', c: 3, t: 'melee', dmg: 63, rate: 1.06, rng: 3.4, arc: 1.35, kn: 10, hd: .35, heavy: 1, st: 25, alt: 'diezmar', altCd: 7, col: 0xffa070, e: 'Barre todo lo que tiene delante. Clic derecho: Diezmar, giro amplio: el filo de fuera hace mucho más daño, sangra y te cura' },
   alfanje: { n: 'Espada ancha', c: 3, t: 'melee', dmg: 27, rate: .47, rng: 2.9, arc: 1.15, kn: 4, hd: .14, st: 11, bleed: .2, alt: 'torbellino', altCd: 6, col: 0xffd0a0, e: 'Tajos amplios que hacen sangrar. Clic derecho: Tajo giratorio, atraviesas a los enemigos girando y sangran' },
