@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "instalador": "electron-builder --win --publish never",
-    "publicar": "npm version patch && git push --follow-tags"
+    "publicar": "npm version patch && git push --follow-tags",
+    "instalador-linux": "electron-builder --linux --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
@@ -60,6 +61,23 @@
         "repo": "Viledepths",
         "releaseType": "release"
       }
-    ]
-  }
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "Game",
+      "synopsis": "Roguelite de mazmorras en primera persona",
+      "artifactName": "Viledepths-${version}.${ext}",
+      "syncDesktopName": true,
+      "executableName": "viledepths"
+    }
+  },
+  "desktopName": "viledepths.desktop"
 }
