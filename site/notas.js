@@ -1,6 +1,15 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-14b', f: '2026-12-14', t: 'Cinemáticas de jefes, panel de personaje y ancla cargable',
+    add: [
+      'Panel de personaje (C) con pestañas: Personaje, Equipo, Estadísticas, Dones y Grupo. Al abrirlo se suelta el ratón para poder pulsarlas.',
+      'En la pestaña Personaje sale arriba tu habilidad, con su tecla y lo que hace, y debajo tus dos armas con lo que hace su clic derecho.',
+      'Pestaña Grupo: eliges a un amigo y ves su habilidad, armas, equipo y dones.',
+      'Cursor propio del juego en los menús.',
+      'Cinemáticas de los jefes: al entrar en su sala, la cámara lo presenta con su nombre; al vencerlo, cámara lenta y «Vencido». Se saltan con cualquier tecla y, tras la primera vez, son más cortas.',
+      'Ancla con cadena: el clic derecho se carga. Mantén para echar el ancla atrás y suelta para lanzarla; cuanto más cargada, más lejos llega (hasta 20 m). Si da a un enemigo, la cadena te lleva hasta él.',
+    ] },
   { id: '2026-12-14', t: 'Enemigos más agresivos',
     add: [
       'Ataques en área: los enemigos marcan zonas rojas en el suelo que estallan al poco. Muévete.',
@@ -47,7 +56,7 @@ function notasShow() {
   const ver = $n('.nver'); ver.textContent = 'Novedades'; if (window.twv && window.twv.info) window.twv.info().then(i => { if (i && i.version) ver.textContent = 'Novedades · versión ' + i.version; }).catch(() => { });
   const draw = () => {
     const n = NOTAS[pg]; $n('h2').textContent = n.t; $n('.nlist').innerHTML = sec('Añadido', n.add) + sec('Cambiado', n.cam) + sec('Corregido', n.fix); $n('.nlist').scrollTop = 0;
-    let f = n.id; try { f = new Date(n.id + 'T12:00:00').toLocaleDateString(window.LANG === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { }
+    let f = n.f || n.id; try { f = new Date((n.f || n.id) + 'T12:00:00').toLocaleDateString(window.LANG === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { }
     $n('.nfecha').textContent = (pg ? '' : 'Última actualización · ') + f; $n('.npag').textContent = (pg + 1) + ' / ' + NOTAS.length;
     $n('.nant').disabled = pg >= NOTAS.length - 1; $n('.nsig').disabled = pg === 0; /* «Anterior» va a la actualización de antes */
   };

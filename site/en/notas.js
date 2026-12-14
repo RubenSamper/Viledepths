@@ -1,6 +1,15 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-14b', f: '2026-12-14', t: 'Boss cinematics, character panel and charged anchor',
+    add: [
+      'Character panel (C) with tabs: Character, Gear, Stats, Boons and Group. The mouse is released when it opens so you can click them.',
+      'The Character tab shows your ability at the top, with its key and what it does, and below it your two weapons with what their right click does.',
+      'Group tab: pick a friend and see their ability, weapons, gear and boons.',
+      'The game now has its own cursor in menus.',
+      'Boss cinematics: when you enter its room, the camera introduces the boss with its name; when you defeat it, slow motion and "Vanquished". Skip them with any key; after the first time they are shorter.',
+      'Anchor and chain: the right click charges. Hold to pull the anchor back and release to throw it; the more you charge, the farther it goes (up to 20 m). If it hits an enemy, the chain pulls you to it.',
+    ] },
   { id: '2026-12-14', t: 'More aggressive enemies',
     add: [
       'Area attacks: enemies mark red zones on the ground that burst shortly after. Keep moving.',
@@ -47,7 +56,7 @@ function notasShow() {
   const ver = $n('.nver'); ver.textContent = 'What\'s new'; if (window.twv && window.twv.info) window.twv.info().then(i => { if (i && i.version) ver.textContent = 'What\'s new · version ' + i.version; }).catch(() => { });
   const draw = () => {
     const n = NOTAS[pg]; $n('h2').textContent = n.t; $n('.nlist').innerHTML = sec('Added', n.add) + sec('Changed', n.cam) + sec('Fixed', n.fix); $n('.nlist').scrollTop = 0;
-    let f = n.id; try { f = new Date(n.id + 'T12:00:00').toLocaleDateString(window.LANG === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { }
+    let f = n.f || n.id; try { f = new Date((n.f || n.id) + 'T12:00:00').toLocaleDateString(window.LANG === 'en' ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { }
     $n('.nfecha').textContent = (pg ? '' : 'Latest update · ') + f; $n('.npag').textContent = (pg + 1) + ' / ' + NOTAS.length;
     $n('.nant').disabled = pg >= NOTAS.length - 1; $n('.nsig').disabled = pg === 0; /* «Anterior» va a la actualización de antes */
   };
