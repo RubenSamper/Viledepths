@@ -5,7 +5,42 @@ function pTabs() {
   const allies = [...G.allies.values()].filter(a => a.gear);
   return [['pj', 'Personaje'], ['eq', 'Equipo'], ['st', 'Estadísticas'], ['do', 'Dones']].concat(allies.length ? [['gr', 'Grupo']] : []);
 }
-// un personaje (tú o un amigo): habilidad arriba, luego las dos armas con su clic derecho
+{
+  const drawTitle0 = drawTitle;
+  drawTitle = function (...a) {
+    const r = drawTitle0.apply(this, a), cw = $('#cwep2');
+    if (!cw) return r;
+    const ws = [...cw.children].filter(d => d.querySelector('small')), dd = el('p');
+    dd.id = 'cwepd2';
+    const set = d => { dd.textContent = d.querySelector('small').textContent; ws.forEach(x => x.classList.toggle('cur', x === d)); };
+    ws.forEach(d => { d.tabIndex = 0; d.title = ''; d.onmouseenter = d.onfocus = d.onclick = () => set(d); });
+    cw.append(dd); if (ws[0]) set(ws[0]);
+    return r;
+  };
+}
+function pWeaponLeft(w) {
+  const d = WP[w.b], e = (d.e || '').replace(/\s*(?:Clic derecho:|Right click:|Right-click:|Con el botón secundario\b|With the secondary button\b|With right click\b).*$/i, '').trim();
+  return e || (d.heal ? 'Lanza orbes que curan a un compañero al apuntar.' : d.t === 'melee' ? 'Ataque cuerpo a cuerpo.' : d.t === 'summon' ? 'Invoca criaturas que atacan al enemigo.' : 'Dispara un proyectil hacia donde apuntas.');
+}
+function pWeaponAlt(w) {
+  const d = WP[w.b], m = (d.e || '').match(/(?:Clic derecho|Right click|Right-click):\s*(.*)$/i);
+  return m ? m[1] : altDescW(w.b);
+}
+function pWeaponPowers(w) {
+  const d = WP[w.b], p = [], pct = n => (Math.round(n * 1000) / 10).toString().replace('.', ',') + ' %';
+  if (d.leech) p.push('Robo de vida base: ' + pct(d.leech) + ' del daño causado.');
+  if (d.drain) p.push('Drenaje: devuelve hasta ' + pct(d.drain) + ' del daño como vida.');
+  if (d.crit) p.push('Crítico propio: +' + pct(d.crit));
+  if (d.bleed) p.push(({ 0: 'Puede quemar al golpear.', 1: 'Puede envenenar al golpear.', 2: 'Puede quemar al golpear.', 3: 'Puede hacer sangrar al golpear.', 4: 'Puede pudrir al golpear.' })[d.c]);
+  if (d.ice) p.push('Ralentiza a los enemigos al golpear.');
+  if (d.chain) p.push('El rayo salta a ' + d.chain + ' objetivos adicionales.');
+  if (d.hom) p.push('Los proyectiles persiguen a los enemigos cercanos.');
+  if (d.pierce) p.push('Sus proyectiles atraviesan enemigos.');
+  if (d.splash) p.push('Explota en área al impactar.');
+  if (Array.isArray(w.a)) p.push(...w.a.map(a => AFX[a] && AFX[a].d).filter(Boolean));
+  return p.filter(Boolean).join(' · ');
+}
+// Un personaje (tú o un amigo): cada arma muestra por separado sus dos ataques.
 function pChar(o) {
   const box = el('div', 'ppj'), C = CLS[o.cls], A = C.ab, col = '#' + new THREE.Color(A.c).getHexString();
   const ab = el('div', 'pab'), t = el('div', 'pabt'); ab.style.setProperty('--ac', col);
@@ -14,11 +49,15 @@ function pChar(o) {
   box.append(el('h4', '', o.me ? 'Tu habilidad' : 'Habilidad'), ab, el('h4', '', o.me ? 'Tus armas' : 'Armas'));
   const ws = el('div', 'pws');
   o.w.forEach((q, i) => {
-    const dw = WP[q.b]; if (!dw) return; const r = el('div', 'pw' + (i === o.cur ? ' cur' : '')), e = (dw.e || '').replace(/\.? ?(Clic derecho:|Right click:|Con el botón secundario).*$/, ''), n = el('b', '', wName(q)); n.style.color = RAR[q.r].c;
+    const dw = WP[q.b]; if (!dw) return; const r = el('div', 'pw' + (i === o.cur ? ' cur' : '')), n = el('b', '', wName(q)); n.style.color = RAR[q.r].c;
     const st = (dw.heal ? 'Cura, sin daño' : Math.round(wDmg(q)) + ' de daño') + ' · ' + (dw.mana ? String(dw.mana).replace('.', ',') + ' de maná' : dw.st + ' de aguante');
-    const al = el('div', 'palt'); al.append(el('kbd', '', o.me ? keyName(B.alt) : 'Clic derecho'), el('span', '', altDescW(q.b)));
+    const attack = (label, key, text) => { const d = el('div', 'pmove'), h = el('div', 'pmoveh'), k = keyName(key); h.append(el('b', '', label)); if (o.me && !/^(?:clic\s|left click\b|right click\b)/i.test(k)) h.append(el('kbd', '', k)); d.append(h, el('span', '', text)); return d; };
+    const attacks = el('div', 'pattacks');
+    attacks.append(attack('Clic izquierdo', keyName(B.fire), pWeaponLeft(q)), attack('Clic derecho', keyName(B.alt), pWeaponAlt(q)));
     const h = el('div', 'pwh'); h.append(icon('w_' + q.b, RAR[q.r].c), n, el('em', '', i === o.cur ? 'En la mano' : 'A la espalda' + (o.me ? ' · ' + keyName(B.swap) : '')));
-    r.append(h, el('p', 'pwq', RAR[q.r].n + ' · ' + st), el('p', '', e), al); ws.append(r);
+    r.append(h, el('p', 'pwq', RAR[q.r].n + ' · ' + st), attacks);
+    const powers = pWeaponPowers(q); if (powers) r.append(el('p', 'pwextra', 'Poder adicional · ' + powers));
+    ws.append(r);
   });
   box.append(ws);
   if (o.me) box.append(el('p', 'phint', 'Atacar: ' + keyName(B.fire) + ' · Esquivar: ' + keyName(B.dash) + ' · Frasco: ' + keyName(B.flask) + ' · Usar: ' + keyName(B.use) + ' · Mapa: ' + keyName(B.map)));

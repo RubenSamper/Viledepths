@@ -56,6 +56,20 @@ function fxDeath(x, z, h, big, bony, col) { const sc = big ? 2.2 : 1, sh = col |
 function fxBoom(x, y, z, c, big) { fx('star_09', x, y, z, { s: big ? 2 : .9, s1: big ? 3.5 : 1.4, life: big ? .25 : .14, c }); if (big) { fx('scorch_02', x, y, z, { s: 2.2, s1: 3.4, life: .3, c, a: .8 }); for (let i = 0; i < 4; i++) fx('smoke_04', x, y, z, { s: 1, s1: 2.4, life: 1, c: 0x2a2420, add: false, a: .45, vy: rnd(.5, 1.2), vx: rnd(-1, 1), vz: rnd(-1, 1) }); } }
 // anillos (habilidades, golpes de suelo de los enemigos): aro brillante y runa en el suelo
 function fxRing(x, z, max, c, dmg) { fx('circle_03', x, .1, z, { flat: true, s: .8, s1: max * 2.1, life: Math.min(1.2, max / 13 + .25), c, fin: .35, a: .9 }); if (!dmg) fx('magic_02', x, .09, z, { flat: true, s: max * .9, s1: max * 1.4, life: .7, c, vr: 2, a: .7 }); else fx('smoke_10', x, .1, z, { flat: true, s: 1, s1: max * 1.8, life: .9, c: 0x6a5a48, add: false, a: .4 }); }
+function fxTele(x, z, R, d) {
+  const life = Math.max(.4, d);
+  fx('scorch_02', x, .035, z, { flat: true, s: R * 1.25, s1: R * 1.45, life, c: 0x260907, add: false, a: .55, fin: .9 });
+  fx('circle_02', x, .055, z, { flat: true, s: R * 1.65, s1: R * 2.05, life, c: 0xd12618, a: .5, fin: .9 });
+  fx('magic_02', x, .075, z, { flat: true, s: R * .8, s1: R * 1.2, life, c: 0xff4a20, a: .65, vr: 1.8, fin: .85 });
+  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; fx('star_04', x + Math.sin(a) * R * .78, .12, z + Math.cos(a) * R * .78, { s: .3, s1: .12, life, c: 0xff6a30, a: .75, vr: i % 2 ? 2 : -2, fin: .85 }); }
+}
+function fxAreaHit(x, z, R, c = 0xff4a24) {
+  fx('star_09', x, .3, z, { s: 1.1, s1: 2.6, life: .2, c });
+  fx('circle_03', x, .07, z, { flat: true, s: R * .8, s1: R * 2.3, life: .55, c, a: .85, fin: .25 });
+  fx('scorch_02', x, .035, z, { flat: true, s: R * 1.2, s1: R * 1.5, life: 2.4, c: 0x210806, add: false, a: .6, fin: .72 });
+  fx('smoke_10', x, .09, z, { flat: true, s: R * .65, s1: R * 1.35, life: .8, c: 0x3a2925, add: false, a: .5, vr: .7, fin: .65 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; fx('dirt_02', x + Math.sin(a) * R * .35, .18, z + Math.cos(a) * R * .35, { s: rnd(.35, .6), s1: .1, life: .7, c: 0x5a2a1c, add: false, vx: Math.sin(a) * rnd(2, 4), vz: Math.cos(a) * rnd(2, 4), vy: rnd(2, 4), g: 8, vr: rnd(-5, 5) }); }
+}
 // subir de nivel y curarse
 function fxLevel(x, y, z) { fx('magic_03', x, y, z, { s: 1, s1: 4, life: .6, c: 0xffd27a }); for (let i = 0; i < 6; i++) fx('star_04', x + rnd(-.8, .8), y - .8, z + rnd(-.8, .8), { s: .5, life: 1.2, c: 0xffe0a0, vy: rnd(1, 2.2) }); }
 function fxHeal(x, y, z) { for (let i = 0; i < 5; i++) fx('light_02', x + rnd(-.6, .6), y + rnd(-.4, .2), z + rnd(-.6, .6), { s: .6, s1: .2, life: 1.1, c: 0x7dff9a, vy: rnd(1, 1.8) }); fx('circle_05', x, y, z, { s: 1, s1: 2.6, life: .4, c: 0x7dff9a, a: .5 }); }
