@@ -47,6 +47,7 @@ Iconos: game-icons.net, por Lorc, Delapouite y colaboradores. CC BY 3.0, https:/
 Sonidos de interfaz: Kenney, www.kenney.nl. CC0 1.0.
 three.js: licencia MIT, Copyright 2010-2023 Three.js Authors.
 Tipografías Grenze y Grenze Gotisch: SIL Open Font License 1.1.
+Modelo animado Bat de Quaternius, https://poly.pizza/m/hNO9XvjlKa. CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
 
 ------------------------------------------------------------
 AÑADIDO EN LA VERSIÓN 7 (todo CC0 o dominio público, no exige citar; se cita por cortesía)

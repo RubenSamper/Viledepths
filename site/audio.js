@@ -66,6 +66,8 @@ const SFX = {
   boom: () => { nz(AU.t, .8, .6, 'lowpass', 900, 60); tone(AU.t, 85, .7, 'sine', .6, { f2: 26, out: AU.fx, rev: AU.fr }); },
   gate: () => { for (let i = 0; i < 8; i++) nz(AU.t + i * .06, .05, .25, 'bandpass', 700 + i * 60, 0, { q: 5 }); tone(AU.t + .5, 70, .6, 'sine', .6, { f2: 32, out: AU.fx, rev: AU.fr }); nz(AU.t + .5, .3, .45, 'lowpass', 1400, 150); },
   roar: () => { for (const f of [58, 61, 87]) tone(AU.t, f * 1.5, 1.7, 'sawtooth', .28, { f2: f * .7, a: .15, lp: 700, q: 5, vib: .06, out: AU.fx, rev: AU.fr }); nz(AU.t, 1.5, .3, 'bandpass', 420, 180, { q: 2, a: .2 }); },
+  batScreech: () => { const f = 760 + Math.random() * 180; tone(AU.t, f, .5, 'sawtooth', .14, { f2: f * 1.65, a: .015, lp: 2600, q: 5, vib: .07, out: AU.fx, rev: AU.fr }); nz(AU.t, .28, .09, 'bandpass', 1100, 3200, { q: 4 }); },
+  batWings: () => { for (let i = 0; i < 4; i++) nz(AU.t + i * .05, .065, .08, 'bandpass', 900 + i * 220, 320 + i * 90, { q: 2.5 }); tone(AU.t, 120, .25, 'triangle', .12, { f2: 55, a: .01, lp: 450, out: AU.fx, rev: AU.fr }); },
   moan: () => { const f = 90 + Math.random() * 70; tone(AU.t, f, 1, 'sawtooth', .1, { f2: f * .72, a: .2, lp: 600, q: 6, vib: .03, out: AU.fx, rev: AU.fr }); },
   die: () => { for (let i = 0; i < 7; i++) nz(AU.t + i * .045 + Math.random() * .03, .04, .32, 'bandpass', 900 + Math.random() * 1800, 0, { q: 9 }); tone(AU.t, 130, .6, 'sawtooth', .16, { f2: 40, lp: 500, out: AU.fx, rev: AU.fr }); },
   chest: () => { nz(AU.t, .6, .2, 'bandpass', 300, 700, { q: 8, a: .2 }); [0, 3, 7, 12].forEach((n, i) => tone(AU.t + .35 + i * .09, mtof(62 + n), .9, 'triangle', .11, { out: AU.fx, rev: AU.fr })); },

@@ -21,6 +21,7 @@ const ET = [
   { k: 'nigromante', n: 'Nigromante', hp: 70, sp: 2.4, r: .45, dmg: 18, rng: 16, wind: .9, rec: .6, cd: 1.8, xp: 26, cost: 2.6, min: 2, ai: 'ranged', pk: 'alma', ps: 10, multi: 1, raise: 1, bony: 1 },
   { k: 'arbol', md: 'arbol', n: 'El Árbol de Carne', hp: 1060, sp: 0, r: 1.3, dmg: 30, rng: 5.2, wind: .9, rec: .5, cd: .7, xp: 450, boss: 1, sc: 1.9, ai: 'boss', rad: 5.4, off: 0, pat: [8, 6, 7, 8], lsp: 0, lt: .5, add: 13, lore: 'Nadie lo plantó. Creció con lo que bajaba por el pozo.' },
   { k: 'planidera', n: 'Plañidera', hp: 52, sp: 3.3, r: .45, dmg: 15, rng: 14, wind: .75, rec: .5, cd: 1.9, xp: 20, cost: 2, min: 2, ai: 'heal', pk: 'alma', ps: 10 },
+  { k: 'murcielago', md: 'murcielago', n: 'Murciélago umbrío', hp: 38, sp: 4.5, r: .38, dmg: 18, rng: 6.5, wind: .52, rec: .5, cd: 1.5, xp: 11, cost: 1.4, min: 2, ai: 'pounce', rad: 1.35, off: 0, lsp: 14, lt: .58 },
 ];
 const BOSSK = ['sepulturero', 'novia', 'rey', 'arbol'], bossOf = f => ET.findIndex(t => t.k === BOSSK[(Math.floor(f / 3) - 1) % 4]);
 const ELITE = [null, { n: 'Veloz', c: 0x0a2a30 }, { n: 'Acorazado', c: 0x2a2408 }, { n: 'Volátil', c: 0x3a1004 }, { n: 'Inmortal', c: 0x2a0a30 }];
