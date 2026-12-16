@@ -34,7 +34,7 @@ function setRockModel(geo) {
   if (VM.core) { VM.core.geometry = geo; VM.core.material = ROCK_MAT; }
   for (const p of G.projs || []) if (p.k === 'geoda' && p.m) { p.m.geometry = ROCK_GEO; p.m.material = ROCK_MAT; }
 }
-fetch('quaternius_rock.obj').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(parseRockOBJ).then(setRockModel).catch(e => console.error('No se pudo cargar el modelo CC0 de Quaternius (Rock_1):', e));
+fetch('quaternius_rock.txt').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(parseRockOBJ).then(setRockModel).catch(e => console.error('No se pudo cargar el modelo CC0 de Quaternius (Rock_1):', e));
 new THREE.TextureLoader().load('quaternius_rocks.png', t => { t.colorSpace = THREE.SRGBColorSpace; ROCK_MAT.map = t; ROCK_MAT.needsUpdate = true; }, undefined, e => console.error('No se pudo cargar la textura CC0 de Quaternius (Rocks):', e));
 HOLD.geoda = { r: ST.vara, s: .55, h: 0, gy: 0 };
 CGEO.geoda = g => g.sph(.075, ROCK_C);
