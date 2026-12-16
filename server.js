@@ -1,5 +1,5 @@
 // Viledepths (Rubén Samper): servidor sin dependencias. Uso: node server.js [puerto]
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os'), zlib = require('zlib');
 const PORT = +process.argv[2] || 8666, ROOT = fs.existsSync(path.join(__dirname, 'site')) ? path.join(__dirname, 'site') : __dirname;
 // sirve la página y sus recursos planos permitidos; no otras carpetas
 const fileOf = u => { u = u.split('?')[0]; if (u === '/' || u === '/index.html') return 'index.html'; const m = /^\/((?:en\/)?[\w-]+(?:\.[\w-]+)*\.(?:js|css|txt|png|json|obj))$/.exec(u); return m && m[1] !== 'server.js' && fs.existsSync(path.join(ROOT, m[1])) ? m[1] : null; };
@@ -14,11 +14,15 @@ function perfil(q, r) {
   let b = ''; q.on('data', d => { b += d; if (b.length > 200000) q.destroy(); }); q.on('end', () => { let o; try { o = JSON.parse(b); } catch (e) { return out(400, {}); } if (!o || typeof o !== 'object' || typeof o.meta !== 'object') return out(400, {});
     try { fs.mkdirSync(PDIR, { recursive: true }); fs.writeFileSync(f + '.tmp', JSON.stringify({ n: String(n).slice(0, 16), meta: o.meta, opt: o.opt && typeof o.opt === 'object' ? o.opt : {}, t: Date.now() })); fs.renameSync(f + '.tmp', f); out(200, { ok: 1 }); } catch (e) { out(500, {}); } });
 }
+const CACHE = new Map();
 const srv = http.createServer((q, r) => {
   if (q.url.startsWith('/perfil?')) return perfil(q, r);
   const f = fileOf(q.url); if (!f) { r.writeHead(404); return r.end(); }
-  let b = fs.readFileSync(path.join(ROOT, f)); if (f === 'index.html') b = b.toString().replace('</head>', '<script>window.VIGILIA_WS=1</script></head>');
-  r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript; charset=utf-8' : f.endsWith('.css') ? 'text/css' : f.endsWith('.txt') || f.endsWith('.obj') ? 'text/plain; charset=utf-8' : f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/manifest+json' : 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); r.end(b);
+  const fp = path.join(ROOT, f), st = fs.statSync(fp), key = f + '|' + st.mtimeMs + '|' + st.size; let c = CACHE.get(f);
+  if (!c || c.key !== key) { let b = fs.readFileSync(fp); if (f === 'index.html') b = Buffer.from(b.toString().replace('</head>', '<script>window.VIGILIA_WS=1</script></head>')); c = { key, raw: b, gz: f.endsWith('.png') ? null : zlib.gzipSync(b, { level: 6 }), etag: '"' + crypto.createHash('md5').update(b).digest('hex').slice(0, 16) + '"' }; CACHE.set(f, c); }
+  if (q.headers['if-none-match'] === c.etag) { r.writeHead(304, { etag: c.etag, 'cache-control': 'no-cache' }); return r.end(); }
+  const gz = c.gz && /\bgzip\b/.test(q.headers['accept-encoding'] || ''), h = { 'content-type': f.endsWith('.js') ? 'text/javascript; charset=utf-8' : f.endsWith('.css') ? 'text/css' : f.endsWith('.txt') || f.endsWith('.obj') ? 'text/plain; charset=utf-8' : f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/manifest+json' : 'text/html; charset=utf-8', 'cache-control': 'no-cache', etag: c.etag, vary: 'accept-encoding' };
+  if (gz) h['content-encoding'] = 'gzip'; r.writeHead(200, h); r.end(gz ? c.gz : c.raw); /* comprimido y con ETag: quien entra por el enlace de un amigo descarga menos y, la segunda vez, casi nada */
 });
 const rooms = new Map();
 function frame(s) { const d = Buffer.from(s), n = d.length; let h; if (n < 126) h = Buffer.from([0x81, n]); else if (n < 65536) { h = Buffer.alloc(4); h[0] = 0x81; h[1] = 126; h.writeUInt16BE(n, 2); } else { h = Buffer.alloc(10); h[0] = 0x81; h[1] = 127; h.writeBigUInt64BE(BigInt(n), 2); } return Buffer.concat([h, d]); }

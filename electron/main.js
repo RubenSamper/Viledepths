@@ -77,11 +77,41 @@ async function openTunnel() {
   try {
     if (!fs.existsSync(cfPath())) { send('tunnel', { state: 'descargando', pct: 0 }); await download('https://github.com/cloudflare/cloudflared/releases/latest/download/' + CF, cfPath()); }
     send('tunnel', { state: 'abriendo' }); tunUrl = '';
-    tun = spawn(cfPath(), ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { windowsHide: true });
-    const read = d => { const m = String(d).match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/); if (m && !tunUrl) { /* «api.trycloudflare.com» sale en los mensajes de error: no es un enlace */ tunUrl = m[0]; send('tunnel', { state: 'listo', url: tunUrl }); } };
-    tun.stdout.on('data', read); tun.stderr.on('data', read);
-    tun.on('exit', () => { tun = null; tunUrl = ''; send('tunnel', { state: 'cerrado' }); });
-    setTimeout(() => { if (tun && !tunUrl) send('tunnel', { state: 'lento' }); }, 25000);
+    const child = spawn(cfPath(), ['tunnel', '--no-autoupdate', '--url', `http://localhost:${PORT}`], { windowsHide: true });
+    tun = child; let candidate = '', checking = false, slowTimer, failTimer, retryTimer;
+    const clearTimers = () => { clearTimeout(slowTimer); clearTimeout(failTimer); clearTimeout(retryTimer); };
+    const retry = () => { if (tun === child && !tunUrl && !retryTimer) retryTimer = setTimeout(() => { retryTimer = null; probe(); }, 1500); };
+    const probe = () => {
+      if (tun !== child || !candidate || tunUrl || checking) return;
+      checking = true;
+      const req = https.get(candidate + '/', { timeout: 5000 }, r => {
+        r.resume(); checking = false;
+        if (tun === child && r.statusCode === 200) { tunUrl = candidate; clearTimers(); send('tunnel', { state: 'listo', url: tunUrl }); }
+        else retry();
+      });
+      req.on('timeout', () => req.destroy(new Error('timeout')));
+      req.on('error', () => { checking = false; retry(); });
+    };
+    const read = d => {
+      const m = String(d).match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);
+      if (m && !candidate) { candidate = m[0]; probe(); }
+    };
+    child.stdout.on('data', read); child.stderr.on('data', read);
+    child.on('error', e => {
+      if (tun !== child) return;
+      clearTimers(); tun = null; tunUrl = ''; console.error('No se pudo iniciar cloudflared:', e);
+      send('tunnel', { state: 'error', msg: 'No se pudo iniciar el túnel de Cloudflare. Comprueba la instalación y la conexión a Internet.' });
+    });
+    child.on('exit', () => {
+      if (tun !== child) return;
+      clearTimers(); tun = null; tunUrl = ''; send('tunnel', { state: 'cerrado' });
+    });
+    slowTimer = setTimeout(() => { if (tun === child && !tunUrl) send('tunnel', { state: 'lento' }); }, 25000);
+    failTimer = setTimeout(() => {
+      if (tun !== child || tunUrl) return;
+      tun = null; tunUrl = ''; child.kill();
+      send('tunnel', { state: 'error', msg: 'Cloudflare no ha conseguido hacer accesible el enlace. Comprueba la conexión del anfitrión y vuelve a intentarlo.' });
+    }, 60000);
   } catch (e) { tun = null; send('tunnel', { state: 'error', msg: 'No se ha podido descargar el programa del enlace. Comprueba tu conexión y prueba otra vez.' }); }
 }
 const closeTunnel = () => { if (tun) { try { tun.kill(); } catch (e) { } } tun = null; tunUrl = ''; };
