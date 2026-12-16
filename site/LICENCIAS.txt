@@ -79,6 +79,7 @@ AÑADIDO EN LA VERSIÓN 9 (todo CC0)
 Modelos (arms.js)
   para: FPS Arms Rigged (manos y antebrazos)
   Quaternius: Low Poly Nature Pack y Modular Dungeon Pack (plantas, árboles, trampas)
+  Quaternius: Rock_1.fbx y Rocks_Desert.png, del Ultimate Stylized Nature Pack, https://quaternius.com/packs/ultimatestylizednature.html (CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/)
   Kenney: Nature Kit
   iPoly3D: Lowpoly Medieval Torture Devices (guillotina, horca, jaula)
   Keith at Fertile Soil: Modular Temple

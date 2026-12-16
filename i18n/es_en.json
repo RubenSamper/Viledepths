@@ -1,5 +1,14 @@
 {
  "js": {
+  "Núcleo pétreo": "Stone Core",
+  "Lanza rocas compactas que golpean y empujan a los enemigos. Clic derecho: te envuelve en rocas durante 1,2 s y regenera maná; después te protege durante 10 s mientras las piedras se desvanecen. Al terminar la canalización, una onda daña y aparta a los enemigos cercanos (22 de maná)": "Fires compact rocks that strike and knock enemies back. Right click: surrounds you with rocks for 1.2 s and regenerates mana; then protects you for 10 s as the stones fade away. At the end of the channel, a shockwave damages and pushes nearby enemies away (22 mana).",
+  "Canalización pétrea: te recubre de roca durante 1,2 s y regenera maná; después, las piedras te protegen durante 10 s mientras se desvanecen. Al terminar la canalización, daña y aparta a los enemigos cercanos (22 de maná)": "Stone Channeling: surrounds you with rocks for 1.2 s and regenerates mana; then the stones protect you for 10 s as they fade away. At the end of the channel, damages and pushes nearby enemies away (22 mana).",
+  "Armadura pétrea": "Stone Armor",
+  "Canalización pétrea": "Stone Channeling",
+  "Índice de vértice no válido en el modelo de roca": "Invalid vertex index in rock model",
+  "El modelo de roca no contiene caras": "The rock model has no faces",
+  "No se pudo cargar el modelo CC0 de Quaternius (Rock_1):": "Could not load Quaternius CC0 model (Rock_1):",
+  "No se pudo cargar la textura CC0 de Quaternius (Rocks):": "Could not load Quaternius CC0 texture (Rocks):",
   "  Estadísticas": " Stats",
   " % daño": "% damage",
   " % de alcance y +": "% reach and +",

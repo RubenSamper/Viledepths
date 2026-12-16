@@ -1,8 +1,8 @@
 // Viledepths (Rubén Samper): servidor sin dependencias. Uso: node server.js [puerto]
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), os = require('os');
 const PORT = +process.argv[2] || 8666, ROOT = fs.existsSync(path.join(__dirname, 'site')) ? path.join(__dirname, 'site') : __dirname;
-// sirve solo la página y sus archivos .js, .css y .txt; nada de otras carpetas
-const fileOf = u => { u = u.split('?')[0]; if (u === '/' || u === '/index.html') return 'index.html'; const m = /^\/((?:en\/)?[\w-]+(?:\.[\w-]+)*\.(?:js|css|txt|png|json))$/.exec(u); return m && m[1] !== 'server.js' && fs.existsSync(path.join(ROOT, m[1])) ? m[1] : null; };
+// sirve la página y sus recursos planos permitidos; no otras carpetas
+const fileOf = u => { u = u.split('?')[0]; if (u === '/' || u === '/index.html') return 'index.html'; const m = /^\/((?:en\/)?[\w-]+(?:\.[\w-]+)*\.(?:js|css|txt|png|json|obj))$/.exec(u); return m && m[1] !== 'server.js' && fs.existsSync(path.join(ROOT, m[1])) ? m[1] : null; };
 // perfiles: el progreso permanente de cada jugador (huesos, reliquias, logros, opciones), guardado aquí por nombre,
 // para que quien entra por un enlace que cambia cada vez (trycloudflare) no lo pierda
 const PDIR = path.join(os.homedir(), 'Vigilia Negra', 'perfiles'), /* fuera de la carpeta del juego: no se borra al actualizar */ pfile = n => { n = String(n || '').trim().toLowerCase().slice(0, 16); return n ? path.join(PDIR, Buffer.from(n).toString('hex') + '.json') : null; };
@@ -18,7 +18,7 @@ const srv = http.createServer((q, r) => {
   if (q.url.startsWith('/perfil?')) return perfil(q, r);
   const f = fileOf(q.url); if (!f) { r.writeHead(404); return r.end(); }
   let b = fs.readFileSync(path.join(ROOT, f)); if (f === 'index.html') b = b.toString().replace('</head>', '<script>window.VIGILIA_WS=1</script></head>');
-  r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript; charset=utf-8' : f.endsWith('.css') ? 'text/css' : f.endsWith('.txt') ? 'text/plain; charset=utf-8' : f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/manifest+json' : 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); r.end(b);
+  r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript; charset=utf-8' : f.endsWith('.css') ? 'text/css' : f.endsWith('.txt') || f.endsWith('.obj') ? 'text/plain; charset=utf-8' : f.endsWith('.png') ? 'image/png' : f.endsWith('.json') ? 'application/manifest+json' : 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); r.end(b);
 });
 const rooms = new Map();
 function frame(s) { const d = Buffer.from(s), n = d.length; let h; if (n < 126) h = Buffer.from([0x81, n]); else if (n < 65536) { h = Buffer.alloc(4); h[0] = 0x81; h[1] = 126; h.writeUInt16BE(n, 2); } else { h = Buffer.alloc(10); h[0] = 0x81; h[1] = 127; h.writeBigUInt64BE(BigInt(n), 2); } return Buffer.concat([h, d]); }
