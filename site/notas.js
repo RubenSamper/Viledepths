@@ -1,6 +1,10 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-16b', f: '2026-12-16', t: 'Enlaces de invitación más fiables',
+    fix: [
+      'Si el enlace de invitación deja de funcionar, se te avisa para que el anfitrión genere uno nuevo.',
+    ] },
   { id: '2026-12-16', f: '2026-12-16', t: 'Núcleo pétreo y combos más claros',
     add: [
       'Los proyectiles del Núcleo pétreo apuntan al centro de la mira.',

@@ -62,6 +62,7 @@
     else if (o.state === 'lento') setLink('Tarda más de lo normal, espera un poco…', false);
     else if (o.state === 'listo') { if (info) info.tunnel = o.url; setLink(o.url.replace(/\/?$/, '/') + '#sala-' + G.preCode, true); }
     else if (o.state === 'error') { setLink('No se pudo crear el enlace', false); say(o.msg, '#ffb080'); }
+    else if (o.state === 'cerrado') { if (info) info.tunnel = ''; setLink('Enlace desconectado', false); say('El enlace se ha cerrado. Vuelve a crear la partida para generar uno nuevo.', '#ffb080'); }
   });
   // al llegar con un enlace de sala (o al estar en el juego de un amigo): directo al paso de elegir personaje y código
   function arrive() {
