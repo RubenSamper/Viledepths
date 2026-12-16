@@ -37,6 +37,14 @@ function createWindow() {
   // los enlaces externos (GitHub, licencias) se abren en el navegador, no en el juego
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:\/\//.test(url)) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e, url) => { if (!allowed(url)) { e.preventDefault(); if (/^https?:\/\//.test(url)) shell.openExternal(url); } });
+  win.webContents.on('did-fail-load', (e, code, description, url, mainFrame) => {
+    let host = '';
+    try { host = new URL(url).hostname; } catch (x) { return; }
+    if (!mainFrame || code === -3 || !host.endsWith('.trycloudflare.com')) return;
+    dialog.showMessageBox(win, { type: 'warning', title: 'Enlace no disponible', message: 'No se pudo abrir la partida.', detail: 'El enlace de invitación ya no responde o la partida del anfitrión está cerrada. Pídele que genere un enlace nuevo.' })
+      .then(() => { if (win && !win.isDestroyed()) return win.loadURL(HOME); })
+      .catch(x => console.error('No se pudo mostrar el error del enlace:', x));
+  });
   // F11: pantalla completa
   win.webContents.on('before-input-event', (e, i) => { if (i.type === 'keyDown' && i.key === 'F11') { setFull(!win.isFullScreen()); e.preventDefault(); } });
   win.on('enter-full-screen', () => { saveCfg({ full: true }); send('full', true); }); win.on('leave-full-screen', () => { saveCfg({ full: false }); send('full', false); });
