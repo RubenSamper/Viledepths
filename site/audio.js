@@ -56,6 +56,8 @@ function auSched() {
 }
 const SFX = {
   swing: () => nz(AU.t, .2, .22, 'bandpass', 700, 2200, { q: 1.6, a: .04 }), heavy: () => nz(AU.t, .38, .32, 'bandpass', 300, 1200, { q: 1.4, a: .1 }),
+  rock: () => { nz(AU.t, .24, .32, 'lowpass', 900, 180, { a: .015 }); tone(AU.t, 105, .28, 'triangle', .24, { f2: 58, out: AU.fx, rev: AU.fr }); nz(AU.t + .035, .09, .2, 'bandpass', 1300, 420, { q: 2 }); },
+  stoneRise: () => { nz(AU.t, .5, .28, 'lowpass', 520, 120, { a: .04 }); tone(AU.t, 92, .5, 'triangle', .18, { f2: 170, out: AU.fx, rev: AU.fr }); nz(AU.t + .12, .18, .18, 'bandpass', 360, 1100, { q: 2 }); },
   hit: () => { nz(AU.t, .13, .5, 'lowpass', 2400, 300); tone(AU.t, 150, .16, 'triangle', .4, { f2: 50, out: AU.fx, rev: AU.fr }); for (let i = 0; i < 3; i++) nz(AU.t + i * .022, .03, .25, 'bandpass', 1800 + Math.random() * 1600, 0, { q: 8 }); },
   crit: () => { SFX.hit(); tone(AU.t, 880, .5, 'triangle', .12, { out: AU.fx, rev: AU.fr }); tone(AU.t, 1330, .4, 'sine', .09, { out: AU.fx, rev: AU.fr }); },
   hurt: () => { tone(AU.t, 190, .32, 'sawtooth', .3, { f2: 80, lp: 800, out: AU.fx, rev: AU.fr }); nz(AU.t, .2, .4, 'lowpass', 900, 200); },

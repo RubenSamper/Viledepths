@@ -578,7 +578,7 @@ const WMODEL = {
   espada: g => g.mx('w_espada'), lanza: g => g.mx('w_lanza'), mandoble: g => g.mx('w_mandoble'), maza: g => g.mx('w_maza'), martillo: g => g.mx('w_martillo'),
   arco: g => g.mx('w_ballestaL', 0, -.06, -.12, Math.PI),
   ballesta: g => g.mx('w_ballesta', 0, -.06, -.12, Math.PI), dagas: g => g.mx('w_dagas'), hoz: g => g.mx('w_hoz', 0, 0, 0, Math.PI), cuchillos(g) { for (const s of [-1, 0, 1]) g.mx('w_cuchillo', s * .05, 0, s * .012, 0, 1, null, 0, -s * .34); },
-  fuego: g => g.sph(.045, 0xffffff), hielo: g => g.mx('cristal', 0, 0, 0, 0, .12), rayo: g => g.sph(.04, 0xffffff), luz: g => g.sph(.048, 0xffffff), baculo: g => g.mx('w_baculo', 0, .22, 0, .6),
+  fuego: g => g.sph(.045, 0xffffff), hielo: g => g.mx('cristal', 0, 0, 0, 0, .12), geoda: g => g.sph(.09, 0x9b8a70), rayo: g => g.sph(.04, 0xffffff), luz: g => g.sph(.048, 0xffffff), baculo: g => g.mx('w_baculo', 0, .22, 0, .6),
   hachas: g => g.mx('w_hachaA', 0, 0, 0, Math.PI, 1.08), hachon: g => g.mx('w_hachon'), alfanje: g => g.mx('w_alfanje'), garrote: g => g.mx('w_garrote'), arrojadiza: g => g.mx('w_hachaA', 0, 0, 0, Math.PI, 1.25),
   guadana: g => g.mx('w_guadana', 0, 0, 0, Math.PI), grimorio: g => g.mx('w_libro', 0, .2, 0, 0, 1.15), calaveras: g => g.mx('craneoQ', 0, 0, 0, Math.PI, .8), drenar: g => g.sph(.05, 0xffffff), hueso: g => g.mx('w_hueso', 0, .22, 0, -1.3), colonia: g => batStaff(g, .22), estandarte: g => bannerGeo(g), ancla: g => anchorGeo(g), disco: g => chakramGeo(g), vacio: g => g.sph(.05, 0xffffff),
 };
