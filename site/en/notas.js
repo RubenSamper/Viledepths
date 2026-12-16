@@ -1,6 +1,12 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-16', f: '2026-12-16', t: 'Stone Core and clearer combo feedback',
+    add: [
+      'Stone Core projectiles now aim at the center of the crosshair.',
+      'Stone Core\'s right-click ability now has a 15-second cooldown.',
+      'The combo displays all three pips and resets after the third hit.',
+    ] },
   { id: '2026-12-14b', f: '2026-12-14', t: 'Boss cinematics, character panel and charged anchor',
     add: [
       'Character panel (C) with tabs: Character, Gear, Stats, Boons and Group. The mouse is released when it opens so you can click them.',
