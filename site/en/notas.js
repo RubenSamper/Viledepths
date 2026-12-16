@@ -1,6 +1,10 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-16d', f: '2026-12-16', t: 'The invite link shows up right away',
+    fix: [
+      'The invite link appears as soon as it is created, without waiting to check it. Cloudflare is currently taking up to 15 minutes to activate links: the game warns you to take it easy.',
+    ] },
   { id: '2026-12-16c', f: '2026-12-16', t: 'Faster loading',
     add: [
       'Loading bar when you open the game: you can see how much is left and, if it takes too long, it tells you what to do.',

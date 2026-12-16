@@ -59,8 +59,8 @@
     if (step !== 'L') return;
     if (o.state === 'descargando') setLink('Getting ready (only the first time)… ' + (o.pct || 0) + ' %', false);
     else if (o.state === 'abriendo') setLink('Creating the link…', false);
-    else if (o.state === 'lento') setLink('It is taking longer than usual, wait a bit…', false);
-    else if (o.state === 'listo') { if (info) info.tunnel = o.url; setLink(o.url.replace(/\/?$/, '/') + '#sala-' + G.preCode, true); }
+    else if (o.state === 'lento') { setLink('Esperando a que Cloudflare active el enlace…', false); if (o.msg) say(o.msg, '#ffb080'); }
+    else if (o.state === 'listo') { if (info) info.tunnel = o.url; setLink(o.url.replace(/\/?$/, '/') + '#sala-' + G.preCode, true); if (o.nota) say('Cloudflare can take up to 15 minutes to activate the link. If it does not open for whoever gets it, they should wait a while and try again.', '#ffb080'); }
     else if (o.state === 'error') { setLink('Couldn\'t create the link', false); say(o.msg, '#ffb080'); }
     else if (o.state === 'cerrado') { if (info) info.tunnel = ''; setLink('Enlace desconectado', false); say('El enlace se ha cerrado. Vuelve a crear la partida para generar uno nuevo.', '#ffb080'); }
   });

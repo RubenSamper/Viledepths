@@ -1,6 +1,9 @@
 {
  "js": {
   "Núcleo pétreo": "Stone Core",
+  "El enlace de invitación sale al momento": "The invite link shows up right away",
+  "El enlace de invitación vuelve a aparecer en cuanto se crea, sin esperar a comprobarlo. Hoy Cloudflare tarda hasta 15 minutos en activarlos: el juego te avisa de que lo pases con calma.": "The invite link appears as soon as it is created, without waiting to check it. Cloudflare is currently taking up to 15 minutes to activate links: the game warns you to take it easy.",
+  "Cloudflare puede tardar hasta 15 minutos en activar el enlace. Si a quien lo recibe no le abre, que espere un rato y lo pruebe otra vez.": "Cloudflare can take up to 15 minutes to activate the link. If it does not open for whoever gets it, they should wait a while and try again.",
   "Carga más rápida": "Faster loading",
   "Barra de carga al abrir el juego: ves cuánto falta y, si tarda de más, te dice qué hacer.": "Loading bar when you open the game: you can see how much is left and, if it takes too long, it tells you what to do.",
   "Entrar en la partida de un amigo carga más rápido: el juego se descarga comprimido y, la segunda vez, casi no descarga nada.": "Joining a friend's game loads faster: the game downloads compressed and, the second time, barely downloads anything.",
