@@ -1,8 +1,12 @@
 {
  "js": {
   "Núcleo pétreo": "Stone Core",
-  "Lanza rocas compactas que golpean y empujan a los enemigos. Clic derecho: te envuelve en rocas durante 1,2 s y regenera maná; después te protege durante 10 s mientras las piedras se desvanecen. Al terminar la canalización, una onda daña y aparta a los enemigos cercanos (22 de maná)": "Fires compact rocks that strike and knock enemies back. Right click: surrounds you with rocks for 1.2 s and regenerates mana; then protects you for 10 s as the stones fade away. At the end of the channel, a shockwave damages and pushes nearby enemies away (22 mana).",
-  "Canalización pétrea: te recubre de roca durante 1,2 s y regenera maná; después, las piedras te protegen durante 10 s mientras se desvanecen. Al terminar la canalización, daña y aparta a los enemigos cercanos (22 de maná)": "Stone Channeling: surrounds you with rocks for 1.2 s and regenerates mana; then the stones protect you for 10 s as they fade away. At the end of the channel, damages and pushes nearby enemies away (22 mana).",
+  "Núcleo pétreo y combos más claros": "Stone Core and clearer combo feedback",
+  "Los proyectiles del Núcleo pétreo apuntan al centro de la mira.": "Stone Core projectiles now aim at the center of the crosshair.",
+  "La habilidad de clic derecho del Núcleo pétreo tiene 15 s de recarga.": "Stone Core's right-click ability now has a 15-second cooldown.",
+  "El combo muestra sus tres puntos y se reinicia tras el tercer golpe.": "The combo displays all three pips and resets after the third hit.",
+  "Lanza rocas compactas que golpean y empujan a los enemigos. Clic derecho: te envuelve en rocas durante 1,2 s y regenera maná; después te protege durante 10 s mientras las piedras se desvanecen. Al terminar la canalización, una onda daña y aparta a los enemigos cercanos. Recarga: 15 s (22 de maná)": "Fires compact rocks that strike and knock enemies back. Right click: surrounds you with rocks for 1.2 s and regenerates mana; then protects you for 10 s as the stones fade away. At the end of the channel, a shockwave damages and pushes nearby enemies away. Cooldown: 15 s (22 mana).",
+  "Canalización pétrea: te recubre de roca durante 1,2 s y regenera maná; después, las piedras te protegen durante 10 s mientras se desvanecen. Al terminar la canalización, daña y aparta a los enemigos cercanos. Recarga: 15 s (22 de maná)": "Stone Channeling: surrounds you with rocks for 1.2 s and regenerates mana; then the stones protect you for 10 s as they fade away. At the end of the channel, damages and pushes nearby enemies away. Cooldown: 15 s (22 mana).",
   "Armadura pétrea": "Stone Armor",
   "Canalización pétrea": "Stone Channeling",
   "Índice de vértice no válido en el modelo de roca": "Invalid vertex index in rock model",

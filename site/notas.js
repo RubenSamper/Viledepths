@@ -1,6 +1,12 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-16', f: '2026-12-16', t: 'Núcleo pétreo y combos más claros',
+    add: [
+      'Los proyectiles del Núcleo pétreo apuntan al centro de la mira.',
+      'La habilidad de clic derecho del Núcleo pétreo tiene 15 s de recarga.',
+      'El combo muestra sus tres puntos y se reinicia tras el tercer golpe.',
+    ] },
   { id: '2026-12-14b', f: '2026-12-14', t: 'Cinemáticas de jefes, panel de personaje y ancla cargable',
     add: [
       'Panel de personaje (C) con pestañas: Personaje, Equipo, Estadísticas, Dones y Grupo. Al abrirlo se suelta el ratón para poder pulsarlas.',

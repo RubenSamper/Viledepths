@@ -6,7 +6,7 @@ const ALTI = { plantar: 'plantar', rebote: 'rebote', garfio: 'garfio', tajo: 'ta
 const GEODA_ICON = '<path fill="currentColor" d="M253 18 80 112 31 294l136 174 200 3 114-174-54-185zm-7 80 87 68-76 21-74-48zm-129 43 94 60-25 101-96-41zm267 8 23 107-99 47-27-99zm-181 182 88-38 87 37-54 70-89-1zm-68 31 49 17 10 54-63-78zm239-2 48-23-54 85-10-49z"/>';
 Object.assign(ICONS, { geoda: GEODA_ICON, w_geoda: GEODA_ICON });
 ALTI.canalroca = 'geoda';
-ALTD.canalroca = 'Canalización pétrea: te recubre de roca durante 1,2 s y regenera maná; después, las piedras te protegen durante 10 s mientras se desvanecen. Al terminar la canalización, daña y aparta a los enemigos cercanos (22 de maná)';
+ALTD.canalroca = 'Canalización pétrea: te recubre de roca durante 1,2 s y regenera maná; después, las piedras te protegen durante 10 s mientras se desvanecen. Al terminar la canalización, daña y aparta a los enemigos cercanos. Recarga: 15 s (22 de maná)';
 const ROCK_C = 0x9b8a70, ROCK_MAT = new THREE.MeshStandardMaterial({ color: 0x91877a, roughness: .96, flatShading: true });
 let ROCK_GEO = new THREE.DodecahedronGeometry(.17, 0), ROCK_MODEL_GEO = null;
 function parseRockOBJ(src) {
