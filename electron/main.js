@@ -94,7 +94,7 @@ async function openTunnel() {
     };
     const read = d => {
       const m = String(d).match(/https:\/\/(?!api\.)[a-z0-9-]+\.trycloudflare\.com/);
-      if (m && !candidate) { candidate = m[0]; probe(); }
+      if (m && !candidate) { candidate = tunUrl = m[0]; clearTimers(); send('tunnel', { state: 'listo', url: tunUrl, nota: 1 }); } /* se enseña en cuanto Cloudflare lo da; sin comprobarlo antes */
     };
     child.stdout.on('data', read); child.stderr.on('data', read);
     child.on('error', e => {
@@ -110,8 +110,8 @@ async function openTunnel() {
     failTimer = setTimeout(() => {
       if (tun !== child || tunUrl) return;
       tun = null; tunUrl = ''; child.kill();
-      send('tunnel', { state: 'error', msg: 'Cloudflare no ha conseguido hacer accesible el enlace. Comprueba la conexión del anfitrión y vuelve a intentarlo.' });
-    }, 60000);
+      send('tunnel', { state: 'error', msg: 'Cloudflare no ha dado ningún enlace. Pulsa Atrás y vuelve a crear la partida.' });
+    }, 120000);
   } catch (e) { tun = null; send('tunnel', { state: 'error', msg: 'No se ha podido descargar el programa del enlace. Comprueba tu conexión y prueba otra vez.' }); }
 }
 const closeTunnel = () => { if (tun) { try { tun.kill(); } catch (e) { } } tun = null; tunUrl = ''; };
