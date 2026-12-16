@@ -1,6 +1,13 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-16c', f: '2026-12-16', t: 'Carga más rápida',
+    add: [
+      'Barra de carga al abrir el juego: ves cuánto falta y, si tarda de más, te dice qué hacer.',
+    ],
+    fix: [
+      'Entrar en la partida de un amigo carga más rápido: el juego se descarga comprimido y, la segunda vez, casi no descarga nada.',
+    ] },
   { id: '2026-12-16b', f: '2026-12-16', t: 'Enlaces de invitación más fiables',
     fix: [
       'Si el enlace de invitación deja de funcionar, se te avisa para que el anfitrión genere uno nuevo.',

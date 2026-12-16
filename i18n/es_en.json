@@ -1,6 +1,9 @@
 {
  "js": {
   "Núcleo pétreo": "Stone Core",
+  "Carga más rápida": "Faster loading",
+  "Barra de carga al abrir el juego: ves cuánto falta y, si tarda de más, te dice qué hacer.": "Loading bar when you open the game: you can see how much is left and, if it takes too long, it tells you what to do.",
+  "Entrar en la partida de un amigo carga más rápido: el juego se descarga comprimido y, la segunda vez, casi no descarga nada.": "Joining a friend's game loads faster: the game downloads compressed and, the second time, barely downloads anything.",
   "Enlaces de invitación más fiables": "More reliable invite links",
   "Núcleo pétreo y combos más claros": "Stone Core and clearer combo feedback",
   "Los proyectiles del Núcleo pétreo apuntan al centro de la mira.": "Stone Core projectiles now aim at the center of the crosshair.",
