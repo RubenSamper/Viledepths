@@ -1,6 +1,14 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-17', f: '2026-12-17', t: 'Armas a la altura de tu progreso',
+    add: [
+      'Las armas del mercader y los cofres ahora salen con un nivel acorde a tu nivel y a las armas que llevas.',
+      'Las armas con propiedades muestran sus efectos; el mercader puede ofrecer todas las pasivas existentes.',
+    ],
+    cam: [
+      'El precio de las armas del mercader tiene en cuenta su nivel.',
+    ] },
   { id: '2026-12-16d', f: '2026-12-16', t: 'El enlace de invitación sale al momento',
     fix: [
       'El enlace de invitación vuelve a aparecer en cuanto se crea, sin esperar a comprobarlo. Hoy Cloudflare tarda hasta 15 minutos en activarlos: el juego te avisa de que lo pases con calma.',

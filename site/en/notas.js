@@ -1,6 +1,14 @@
 // Notas del parche: al abrir el juego después de actualizar, sale una ventana con lo nuevo.
 // Para cada actualización, añade una entrada nueva ARRIBA de la lista con un id distinto.
 const NOTAS = [
+  { id: '2026-12-17', f: '2026-12-17', t: 'Weapons that match your progress',
+    add: [
+      'Weapons from the merchant and chests now have a level that matches your level and the weapons you carry.',
+      'Weapons with properties now show their effects; the merchant can offer every existing passive.',
+    ],
+    cam: [
+      'Merchant weapon prices now account for their level.',
+    ] },
   { id: '2026-12-16d', f: '2026-12-16', t: 'The invite link shows up right away',
     fix: [
       'The invite link appears as soon as it is created, without waiting to check it. Cloudflare is currently taking up to 15 minutes to activate links: the game warns you to take it easy.',
