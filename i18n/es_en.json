@@ -1,6 +1,8 @@
 {
  "js": {
   "Núcleo pétreo": "Stone Core",
+  "Arma del cofre": "Chest weapon",
+  "¿Qué arma sueltas para quedártela?": "Which weapon do you drop to keep it?",
   "Ceniza ganada en el cofre: +": "Ash gained from the chest: +",
   ". Ceniza ganada en el cofre: +": ". Ash gained from the chest: +",
   " de ceniza. ": " ash. ",
