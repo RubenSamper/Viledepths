@@ -1,113 +1,385 @@
 // Caídas en grupo. Si te derriban y queda alguien en pie, sale un aviso, tu cuerpo brilla en rojo y tus compañeros
 // tienen 15 s para llegar y mantener pulsado Usar 2 s para levantarte. Si no llegan, vuelves en la siguiente planta
 // (en Horda, al acabar la oleada). Revivir no quita estadísticas: quita una parte de la ceniza del que vuelve.
-const DOWN_T = 15, LIFT_T = 2, ASH_LIFT = .15, ASH_LATE = .2, DMK = new Map();
+const DOWN_T = 15,
+  LIFT_T = 2,
+  ASH_LIFT = 0.15,
+  ASH_LATE = 0.2,
+  DMK = new Map();
 let dmGeo = null;
 function downMark() {
-  if (!dmGeo) dmGeo = { beam: new THREE.CylinderGeometry(.14, .32, 16, 14, 1, true), ring: new THREE.RingGeometry(.85, 1.15, 40) };
-  const mk = o => new THREE.MeshBasicMaterial({ color: 0xff4a30, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide });
-  const g = new THREE.Group(), b = new THREE.Mesh(dmGeo.beam, mk(.3)), r = new THREE.Mesh(dmGeo.ring, mk(.9));
-  b.position.y = 8; r.rotation.x = -Math.PI / 2; r.position.y = .08; b.renderOrder = r.renderOrder = 999; b.frustumCulled = r.frustumCulled = false; g.add(b, r); g.b = b; g.r = r; scene.add(g); return g;
+  if (!dmGeo)
+    dmGeo = {
+      beam: new THREE.CylinderGeometry(0.14, 0.32, 16, 14, 1, true),
+      ring: new THREE.RingGeometry(0.85, 1.15, 40),
+    };
+  const mk = (o) =>
+    new THREE.MeshBasicMaterial({
+      color: 0xff4a30,
+      transparent: true,
+      opacity: o,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      depthTest: false,
+      side: THREE.DoubleSide,
+    });
+  const g = new THREE.Group(),
+    b = new THREE.Mesh(dmGeo.beam, mk(0.3)),
+    r = new THREE.Mesh(dmGeo.ring, mk(0.9));
+  b.position.y = 8;
+  r.rotation.x = -Math.PI / 2;
+  r.position.y = 0.08;
+  b.renderOrder = r.renderOrder = 999;
+  b.frustumCulled = r.frustumCulled = false;
+  g.add(b, r);
+  g.b = b;
+  g.r = r;
+  scene.add(g);
+  return g;
 }
-const downLeft = a => Math.max(0, Math.ceil(DOWN_T - (G.time - (a.downAt || G.time))));
-function downAlert(a) { a.downAt = G.time; G.alarm = 1.6; sfx('death'); msg(a.name + ' is down. Lift them before ' + DOWN_T + ' s!', '#ff6a50'); }
+const downLeft = (a) =>
+  Math.max(0, Math.ceil(DOWN_T - (G.time - (a.downAt || G.time))));
+function downAlert(a) {
+  a.downAt = G.time;
+  G.alarm = 1.6;
+  sfx("death");
+  msg(a.name + " is down. Lift them before " + DOWN_T + " s!", "#ff6a50");
+}
 // cada fotograma: marca roja sobre los caídos, tu cuenta atrás y la vuelta en Horda
 function tickDown(dt, time) {
   G.alarm = Math.max(0, (G.alarm || 0) - dt);
   for (const [id, a] of G.allies) {
-    let m = DMK.get(id); const on = G.mode === 'play' && a.down && !a.gone;
-    if (on) { if (!m) DMK.set(id, m = downMark()); const fast = downLeft(a) <= 5, p = .5 + .5 * Math.sin(time * (fast ? 10 : 4)); m.visible = true; m.position.set(a.x, 0, a.z); const near = clamp((Math.hypot(P.x - a.x, P.z - a.z) - 1.5) / 5, .12, 1); m.b.material.opacity = (.16 + .18 * p) * near; m.r.material.opacity = .45 + .5 * p; m.r.scale.setScalar(1 + .3 * p); }
-    else if (m) m.visible = false;
+    let m = DMK.get(id);
+    const on = G.mode === "play" && a.down && !a.gone;
+    if (on) {
+      if (!m) DMK.set(id, (m = downMark()));
+      const fast = downLeft(a) <= 5,
+        p = 0.5 + 0.5 * Math.sin(time * (fast ? 10 : 4));
+      m.visible = true;
+      m.position.set(a.x, 0, a.z);
+      const near = clamp((Math.hypot(P.x - a.x, P.z - a.z) - 1.5) / 5, 0.12, 1);
+      m.b.material.opacity = (0.16 + 0.18 * p) * near;
+      m.r.material.opacity = 0.45 + 0.5 * p;
+      m.r.scale.setScalar(1 + 0.3 * p);
+    } else if (m) m.visible = false;
   }
-  for (const [id, m] of DMK) if (!G.allies.has(id)) { scene.remove(m); DMK.delete(id); }
+  for (const [id, m] of DMK)
+    if (!G.allies.has(id)) {
+      scene.remove(m);
+      DMK.delete(id);
+    }
 }
 // lógica (va con el juego, no con el dibujo): avisos, cuenta atrás propia y vuelta en Horda
 function tickDownLogic(dt) {
-  for (const a of G.allies.values()) { if (a.down && !a.wasDown) downAlert(a); a.wasDown = a.down; }
+  for (const a of G.allies.values()) {
+    if (a.down && !a.wasDown) downAlert(a);
+    a.wasDown = a.down;
+  }
   // mientras alguien levanta a un caído, su cuenta atrás se para (en todas las pantallas)
-  for (const [id, a] of G.allies) if (a.down && !a.gone && a.downAt && (beingLifted(id) || (G.act && G.act.k === 'lift' && G.act.id === id && G.liftT > 0))) a.downAt += dt;
+  for (const [id, a] of G.allies)
+    if (
+      a.down &&
+      !a.gone &&
+      a.downAt &&
+      (beingLifted(id) ||
+        (G.act && G.act.k === "lift" && G.act.id === id && G.liftT > 0))
+    )
+      a.downAt += dt;
   if (P && P.down && !P.gone && G.dead && beingLifted(Net.me)) G.dead += dt;
-  if (!P || !P.down || G.mode !== 'play') return;
+  if (!P || !P.down || G.mode !== "play") return;
   const up = someoneUp();
-  if (!P.gone && up && G.time - G.dead > DOWN_T) { P.gone = true; msg('No one made it in time. ' + (G.hz ? 'You come back when the wave ends' : 'You come back on the next floor'), '#ff8a6a'); save(); }
-  if (G.hz && G.hz.s !== 1 && up && G.time - G.dead > 1) comeBack(P.gone ? ASH_LATE : ASH_LIFT, true);
+  if (!P.gone && up && G.time - G.dead > DOWN_T) {
+    P.gone = true;
+    msg(
+      "No one made it in time. " +
+        (G.hz
+          ? "You come back when the wave ends"
+          : "You come back on the next floor"),
+      "#ff8a6a",
+    );
+    save();
+  }
+  if (G.hz && G.hz.s !== 1 && up && G.time - G.dead > 1)
+    comeBack(P.gone ? ASH_LATE : ASH_LIFT, true);
 }
 // volver: aquí mismo (levantado) o al empezar la planta siguiente
 function comeBack(fr, here) {
-  const lost = Math.round(P.ash * fr); P.ash -= lost; P.down = false; P.gone = false; P.atk = null; P.hp = Math.round(S.hp * (here ? .4 : .6)); P.st = S.st; P.mp = Math.max(P.mp, S.mp * .5); P.inv = 2.5; G.dead = 0;
-  GFX.flash = .35; GFX.fade = 0; sfx('altar'); healFx(P.x, P.y, P.z);
-  msg((here ? 'You were lifted. ' : 'You return to the vigil. ') + (lost ? 'You lose ' + lost + ' ash' : 'You had no ash to lose'), '#7fe8a8'); save();
+  const lost = Math.round(P.ash * fr);
+  P.ash -= lost;
+  P.down = false;
+  P.gone = false;
+  P.atk = null;
+  P.hp = Math.round(S.hp * (here ? 0.4 : 0.6));
+  P.st = S.st;
+  P.mp = Math.max(P.mp, S.mp * 0.5);
+  P.inv = 2.5;
+  G.dead = 0;
+  GFX.flash = 0.35;
+  GFX.fade = 0;
+  sfx("altar");
+  healFx(P.x, P.y, P.z);
+  msg(
+    (here ? "You were lifted. " : "You return to the vigil. ") +
+      (lost ? "You lose " + lost + " ash" : "You had no ash to lose"),
+    "#7fe8a8",
+  );
+  save();
 }
 // bajar de planta: mantener pulsado Usar 3 segundos junto al pozo (en grupo, te marca listo o no listo)
 const DESC_T = 3;
 function tickDescHold(dt) {
-  const a = G.act; if (!a || a.k !== 'down' || !keys[B.use]) { G.descT = 0; return; }
-  if (G.descT < 0) return; G.descT = (G.descT || 0) + dt; if (G.descT < DESC_T) return;
+  const a = G.act;
+  if (!a || a.k !== "down" || !keys[B.use]) {
+    G.descT = 0;
+    return;
+  }
+  if (G.descT < 0) return;
+  G.descT = (G.descT || 0) + dt;
+  if (G.descT < DESC_T) return;
   G.descT = -1; /* no se repite hasta soltar la tecla */
   doDescend();
 }
 function doDescend() {
-  if (G.cards) closeCards(); if (!(G.downOK > G.time) && askLeftChests()) return; G.downOK = 0;
-  if (Net.on && G.allies.size) toggleReady(); else if (isHost()) hostDescend(); else Net.emit('dn', G.floor);
+  if (G.cards) closeCards();
+  if (!(G.downOK > G.time) && askLeftChests()) return;
+  G.downOK = 0;
+  if (Net.on && G.allies.size) toggleReady();
+  else if (isHost()) hostDescend();
+  else Net.emit("dn", G.floor);
 }
 // mantener pulsado Usar junto a un caído
 function tickLift(dt) {
-  const a = G.act; if (!a || a.k !== 'lift' || !keys[B.use]) { G.liftT = 0; return; }
-  G.liftT = (G.liftT || 0) + dt; if (G.liftT < LIFT_T * (1 - .15 * (meta.up.vela || 0))) return;
-  G.liftT = 0; a.a.lifted = G.time + 3; Net.emit('up', a.id); logSum('levantar'); sfx('altar'); msg('You lift ' + a.a.name, '#7fe8a8');
+  const a = G.act;
+  if (!a || a.k !== "lift" || !keys[B.use]) {
+    G.liftT = 0;
+    return;
+  }
+  G.liftT = (G.liftT || 0) + dt;
+  if (G.liftT < LIFT_T * (1 - 0.15 * (meta.up.vela || 0))) return;
+  G.liftT = 0;
+  a.a.lifted = G.time + 3;
+  Net.emit("up", a.id);
+  logSum("levantar");
+  sfx("altar");
+  msg("You lift " + a.a.name, "#7fe8a8");
 }
 function liftAct() {
-  for (const [id, a] of G.allies) if (a.down && !a.gone && !(a.lifted > G.time) && Math.hypot(P.x - a.x, P.z - a.z) < 2.4) return { k: 'lift', id, a, t: 'Hold to lift ' + a.name };
+  for (const [id, a] of G.allies)
+    if (
+      a.down &&
+      !a.gone &&
+      !(a.lifted > G.time) &&
+      Math.hypot(P.x - a.x, P.z - a.z) < 2.4
+    )
+      return { k: "lift", id, a, t: "Hold to lift " + a.name };
   return null;
 }
 // pantalla: borde rojo al avisar, cuenta atrás sobre cada caído y flecha si está fuera de la vista
 function drawDown(w, h, mini) {
   drawReady(w, h);
-  if (G.alarm > 0) { const k = Math.min(1, G.alarm) * (.55 + .45 * Math.sin(G.time * 14)), g = hx.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .7); g.addColorStop(0, 'rgba(200,30,20,0)'); g.addColorStop(1, 'rgba(200,30,20,' + (.45 * k).toFixed(3) + ')'); hx.fillStyle = g; hx.fillRect(0, 0, w, h); }
+  if (G.alarm > 0) {
+    const k = Math.min(1, G.alarm) * (0.55 + 0.45 * Math.sin(G.time * 14)),
+      g = hx.createRadialGradient(
+        w / 2,
+        h / 2,
+        Math.min(w, h) * 0.3,
+        w / 2,
+        h / 2,
+        Math.max(w, h) * 0.7,
+      );
+    g.addColorStop(0, "rgba(200,30,20,0)");
+    g.addColorStop(1, "rgba(200,30,20," + (0.45 * k).toFixed(3) + ")");
+    hx.fillStyle = g;
+    hx.fillRect(0, 0, w, h);
+  }
   if (P.down) return;
   for (const a of G.allies.values()) {
     if (!a.down) continue;
-    const d = Math.round(Math.hypot(P.x - a.x, P.z - a.z)), s = a.gone ? 'Comes back on the ' + (G.hz ? 'next wave' : 'next floor') : 'Lift them · ' + downLeft(a) + ' s · ' + d + ' m', c = a.gone ? '#b8ad93' : downLeft(a) <= 5 ? '#ff5a40' : '#ffb08a';
+    const d = Math.round(Math.hypot(P.x - a.x, P.z - a.z)),
+      s = a.gone
+        ? "Comes back on the " + (G.hz ? "next wave" : "next floor")
+        : "Lift them · " + downLeft(a) + " s · " + d + " m",
+      c = a.gone ? "#b8ad93" : downLeft(a) <= 5 ? "#ff5a40" : "#ffb08a";
     if (d > 20) continue; /* el aviso solo se ve si estás cerca */
-    const p = proj(a.x, 1, a.z), m = 46;
-    if (p && p[0] > m && p[0] < w - m && p[1] > m && p[1] < h - m) { ico('tumba', p[0], p[1] + 26, 22, c); txt(s, p[0], p[1] + 54, c, FNT(16, 600), 'center'); continue; }
+    const p = proj(a.x, 1, a.z),
+      m = 46;
+    if (p && p[0] > m && p[0] < w - m && p[1] > m && p[1] < h - m) {
+      ico("tumba", p[0], p[1] + 26, 22, c);
+      txt(s, p[0], p[1] + 54, c, FNT(16, 600), "center");
+      continue;
+    }
     if (a.gone) continue;
-    const dx = a.x - P.x, dz = a.z - P.z, cy = Math.cos(P.yaw), sny = Math.sin(P.yaw), qx = dx * cy - dz * sny, qy = dx * sny + dz * cy, ql = Math.hypot(qx, qy) || 1, sx = qx / ql, sy = qy / ql; // derecha / delante en pantalla
-    const k = Math.min((w / 2 - m) / Math.max(.01, Math.abs(sx)), (h / 2 - m) / Math.max(.01, Math.abs(sy))), x = w / 2 + sx * k, y = clamp(h / 2 + sy * k, h * .16, h * .72);
-    hx.save(); hx.translate(x, y); hx.rotate(Math.atan2(sy, sx)); hx.fillStyle = c; hx.strokeStyle = '#000'; hx.lineWidth = 2; hx.beginPath(); hx.moveTo(18, 0); hx.lineTo(-8, -12); hx.lineTo(-3, 0); hx.lineTo(-8, 12); hx.closePath(); hx.fill(); hx.stroke(); hx.restore();
-    txt(a.name + ' · ' + downLeft(a) + ' s', clamp(x, 90, w - 90), clamp(y + (y > h / 2 ? -24 : 30), 30, h - 20), c, FNT(15, 600), 'center');
+    const dx = a.x - P.x,
+      dz = a.z - P.z,
+      cy = Math.cos(P.yaw),
+      sny = Math.sin(P.yaw),
+      qx = dx * cy - dz * sny,
+      qy = dx * sny + dz * cy,
+      ql = Math.hypot(qx, qy) || 1,
+      sx = qx / ql,
+      sy = qy / ql; // derecha / delante en pantalla
+    const k = Math.min(
+        (w / 2 - m) / Math.max(0.01, Math.abs(sx)),
+        (h / 2 - m) / Math.max(0.01, Math.abs(sy)),
+      ),
+      x = w / 2 + sx * k,
+      y = clamp(h / 2 + sy * k, h * 0.16, h * 0.72);
+    hx.save();
+    hx.translate(x, y);
+    hx.rotate(Math.atan2(sy, sx));
+    hx.fillStyle = c;
+    hx.strokeStyle = "#000";
+    hx.lineWidth = 2;
+    hx.beginPath();
+    hx.moveTo(18, 0);
+    hx.lineTo(-8, -12);
+    hx.lineTo(-3, 0);
+    hx.lineTo(-8, 12);
+    hx.closePath();
+    hx.fill();
+    hx.stroke();
+    hx.restore();
+    txt(
+      a.name + " · " + downLeft(a) + " s",
+      clamp(x, 90, w - 90),
+      clamp(y + (y > h / 2 ? -24 : 30), 30, h - 20),
+      c,
+      FNT(15, 600),
+      "center",
+    );
   }
 }
 // tu propio aviso mientras estás en el suelo
 function downLine() {
-  if (!G.allies.size || !someoneUp()) return '';
-  return P.gone ? (G.hz ? 'You come back when the wave ends' : 'You come back on the next floor') + ' and you lose ' + Math.round(ASH_LATE * 100) + '% of your ash' : 'An ally can lift you: remaining ' + downLeft({ downAt: G.dead }) + ' s (you lose ' + Math.round(ASH_LIFT * 100) + '% of your ash)';
+  if (!G.allies.size || !someoneUp()) return "";
+  return P.gone
+    ? (G.hz
+        ? "You come back when the wave ends"
+        : "You come back on the next floor") +
+        " and you lose " +
+        Math.round(ASH_LATE * 100) +
+        "% of your ash"
+    : "An ally can lift you: remaining " +
+        downLeft({ downAt: G.dead }) +
+        " s (you lose " +
+        Math.round(ASH_LIFT * 100) +
+        "% of your ash)";
 }
 // minimapa: medallón con borde y símbolo, para que se lea bien sobre cualquier sala
 function mapIco(k, x, y, r, c, dim) {
-  hx.beginPath(); hx.arc(x, y, r, 0, TAU); hx.fillStyle = dim ? 'rgba(20,14,10,.75)' : '#140e0a'; hx.fill(); hx.lineWidth = 1.6; hx.strokeStyle = dim ? 'rgba(160,140,100,.5)' : c; hx.stroke();
-  ico(k, x, y, r * 1.25, dim ? 'rgba(200,180,140,.55)' : c);
+  hx.beginPath();
+  hx.arc(x, y, r, 0, TAU);
+  hx.fillStyle = dim ? "rgba(20,14,10,.75)" : "#140e0a";
+  hx.fill();
+  hx.lineWidth = 1.6;
+  hx.strokeStyle = dim ? "rgba(160,140,100,.5)" : c;
+  hx.stroke();
+  ico(k, x, y, r * 1.25, dim ? "rgba(200,180,140,.55)" : c);
 }
 
 // quién está levantando a quién: viaja en la presencia (lf = id del caído)
-const beingLifted = id => { for (const pid of G.allies.keys()) { const q = Net.peers.get(pid); if (q && q.p && q.p.lf === id) return true; } return false; };
-{ const csL = charState; charState = function () { const o = csL(); if (G.act && G.act.k === 'lift' && keys[B.use] && G.liftT > 0) o.lf = G.act.id; return o; }; }
+const beingLifted = (id) => {
+  for (const pid of G.allies.keys()) {
+    const q = Net.peers.get(pid);
+    if (q && q.p && q.p.lf === id) return true;
+  }
+  return false;
+};
+{
+  const csL = charState;
+  charState = function () {
+    const o = csL();
+    if (G.act && G.act.k === "lift" && keys[B.use] && G.liftT > 0)
+      o.lf = G.act.id;
+    return o;
+  };
+}
 
 // ---- listos para bajar: en grupo, todos tienen que pasar por el portal antes de cambiar de planta
 function readyState() {
-  const miss = []; let n = 1, r = 0; if (P.rdy === G.floor || P.down) r++; else miss.push('you');
-  for (const [id, a] of G.allies) { n++; const q = Net.peers.get(id); if (a.down || a.gone || (q && q.p && q.p.rdy === G.floor)) r++; else miss.push(a.name); }
+  const miss = [];
+  let n = 1,
+    r = 0;
+  if (P.rdy === G.floor || P.down) r++;
+  else miss.push("you");
+  for (const [id, a] of G.allies) {
+    n++;
+    const q = Net.peers.get(id);
+    if (a.down || a.gone || (q && q.p && q.p.rdy === G.floor)) r++;
+    else miss.push(a.name);
+  }
   return { n, r, miss };
 }
 function toggleReady() {
-  if (P.rdy === G.floor) { P.rdy = 0; sfx('no'); msg('You\'re no longer ready to go down', '#d9cdb0'); return; }
-  P.rdy = G.floor; sfx('portal'); const s = readyState(); msg(s.r >= s.n ? 'Everyone goes down' : 'You are ready. Waiting for the rest (' + s.r + '/' + s.n + ')', '#8dffb0');
+  if (P.rdy === G.floor) {
+    P.rdy = 0;
+    sfx("no");
+    msg("You're no longer ready to go down", "#d9cdb0");
+    return;
+  }
+  P.rdy = G.floor;
+  sfx("portal");
+  const s = readyState();
+  msg(
+    s.r >= s.n
+      ? "Everyone goes down"
+      : "You are ready. Waiting for the rest (" + s.r + "/" + s.n + ")",
+    "#8dffb0",
+  );
 }
-function tickReady() { if (!isHost() || !Net.on || !G.allies.size || G.endT || !G.F || !bit(G.cleared, G.F.exit)) return; const s = readyState(); if (s.r >= s.n && s.r > (P.down ? 0 : 0)) { if ([...G.allies.values()].some(a => !a.down && !a.gone) || !P.down) hostDescend(); } }
+function tickReady() {
+  if (
+    !isHost() ||
+    !Net.on ||
+    !G.allies.size ||
+    G.endT ||
+    !G.F ||
+    !bit(G.cleared, G.F.exit)
+  )
+    return;
+  const s = readyState();
+  if (s.r >= s.n && s.r > (P.down ? 0 : 0)) {
+    if ([...G.allies.values()].some((a) => !a.down && !a.gone) || !P.down)
+      hostDescend();
+  }
+}
 function drawReady(w, h) {
-  if (!Net.on || !G.allies.size || !G.F || !bit(G.cleared, G.F.exit)) return; const s = readyState(); if (!s.r) return;
-  const t = 'Ready to go down: ' + s.r + '/' + s.n + (s.miss.length ? ' · missing ' + s.miss.join(', ') : ''), y = 74;
-  hx.font = FNT(18, 600); const tw = hx.measureText(t).width + 36; hx.fillStyle = 'rgba(10,7,5,.72)'; hx.fillRect(w / 2 - tw / 2, y - 18, tw, 32); hx.strokeStyle = P.rdy === G.floor ? '#8dffb0' : '#c9a458'; hx.lineWidth = 1; hx.strokeRect(w / 2 - tw / 2 + .5, y - 17.5, tw - 1, 31);
-  txt(t, w / 2, y + 5, P.rdy === G.floor ? '#8dffb0' : '#ffe3a8', FNT(18, 600), 'center');
+  if (!Net.on || !G.allies.size || !G.F || !bit(G.cleared, G.F.exit)) return;
+  const s = readyState();
+  if (!s.r) return;
+  const t =
+      "Ready to go down: " +
+      s.r +
+      "/" +
+      s.n +
+      (s.miss.length ? " · missing " + s.miss.join(", ") : ""),
+    y = 74;
+  hx.font = FNT(18, 600);
+  const tw = hx.measureText(t).width + 36;
+  hx.fillStyle = "rgba(10,7,5,.72)";
+  hx.fillRect(w / 2 - tw / 2, y - 18, tw, 32);
+  hx.strokeStyle = P.rdy === G.floor ? "#8dffb0" : "#c9a458";
+  hx.lineWidth = 1;
+  hx.strokeRect(w / 2 - tw / 2 + 0.5, y - 17.5, tw - 1, 31);
+  txt(
+    t,
+    w / 2,
+    y + 5,
+    P.rdy === G.floor ? "#8dffb0" : "#ffe3a8",
+    FNT(18, 600),
+    "center",
+  );
 }
-{ const csR = charState; charState = function () { const o = csR(); if (P && P.rdy === G.floor) o.rdy = G.floor; return o; }; const tdl = tickDownLogic; tickDownLogic = function (dt) { tdl(dt); tickReady(); }; }
+{
+  const csR = charState;
+  charState = function () {
+    const o = csR();
+    if (P && P.rdy === G.floor) o.rdy = G.floor;
+    return o;
+  };
+  const tdl = tickDownLogic;
+  tickDownLogic = function (dt) {
+    tdl(dt);
+    tickReady();
+  };
+}
