@@ -5741,7 +5741,7 @@ function hud(dt, time) {
       );
     }
   }
-  if (!tch && !G.menu && !document.pointerLockElement && !G.drag)
+  if (!tch && !(window.PAD && PAD.on) && !G.menu && !document.pointerLockElement && !G.drag)
     txt(
       "Haz clic para controlar la cámara",
       w / 2,

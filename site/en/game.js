@@ -5730,7 +5730,7 @@ function hud(dt, time) {
       );
     }
   }
-  if (!tch && !G.menu && !document.pointerLockElement && !G.drag)
+  if (!tch && !(window.PAD && PAD.on) && !G.menu && !document.pointerLockElement && !G.drag)
     txt(
       "Click to control the camera",
       w / 2,
