@@ -1,0 +1,90 @@
+diff --git a/site/en/game.js b/site/en/game.js
+index 2962090..e51ed92 100644
+--- a/site/en/game.js
++++ b/site/en/game.js
+@@ -111,7 +111,11 @@ const KN = {
+   Semicolon: "Ñ",
+   IntlBackslash: "<",
+ };
+-const keyName = (c) => {
++const keyName = (c, raw) => {
++  if (!raw && typeof PAD !== "undefined" && PAD.on && typeof PADL !== "undefined") {
++    const a = Object.keys(B).find((k) => B[k] === c);
++    if (a && PADL[a]) return PADL[a];
++  }
+   if (
+     document.body.classList.contains("touch") &&
+     typeof TLBL !== "undefined"
+@@ -6772,7 +6776,7 @@ function drawKeys() {
+         b = el(
+           "button",
+           G.bind === k ? "wait" : "",
+-          G.bind === k ? "Press a key…" : keyName(B[k]),
++          G.bind === k ? "Press a key…" : keyName(B[k], true),
+         );
+       b.setAttribute("aria-label", "Swap " + a[0]);
+       b.onclick = () => {
+diff --git a/site/game.js b/site/game.js
+index b9d1e03..5b72623 100644
+--- a/site/game.js
++++ b/site/game.js
+@@ -111,7 +111,11 @@ const KN = {
+   Semicolon: "Ñ",
+   IntlBackslash: "<",
+ };
+-const keyName = (c) => {
++const keyName = (c, raw) => {
++  if (!raw && typeof PAD !== "undefined" && PAD.on && typeof PADL !== "undefined") {
++    const a = Object.keys(B).find((k) => B[k] === c);
++    if (a && PADL[a]) return PADL[a];
++  }
+   if (
+     document.body.classList.contains("touch") &&
+     typeof TLBL !== "undefined"
+@@ -6794,7 +6798,7 @@ function drawKeys() {
+         b = el(
+           "button",
+           G.bind === k ? "wait" : "",
+-          G.bind === k ? "Pulsa una tecla…" : keyName(B[k]),
++          G.bind === k ? "Pulsa una tecla…" : keyName(B[k], true),
+         );
+       b.setAttribute("aria-label", "Cambiar " + a[0]);
+       b.onclick = () => {
+diff --git a/site/mando.js b/site/mando.js
+index d1c9138..8885a1a 100644
+--- a/site/mando.js
++++ b/site/mando.js
+@@ -2,6 +2,25 @@
+ // Jugando: palanca izquierda mueve, derecha mira. En menús: palanca izquierda mueve un cursor, A hace clic, B vuelve.
+ // No tiene textos: reutiliza las teclas de acción (B.*) con eventos sintéticos, así que respeta el estado del juego.
+ const PAD = { on: false, cx: 0, cy: 0, drag: null };
++// nombre del botón del mando para cada acción (se enseña en lugar de la tecla mientras se juega con mando)
++const PADL = {
++  fire: "RT",
++  alt: "LT",
++  jump: "A",
++  dash: "B",
++  use: "X",
++  swap: "Y",
++  flask: "LB",
++  hab: "RB",
++  map: "Select",
++  pause: "Start",
++  info: window.LANG === "en" ? "D-pad ↑" : "Cruceta ↑",
++  cards: window.LANG === "en" ? "D-pad ↓" : "Cruceta ↓",
++  reroll: "X",
++  c1: "A",
++  c2: "A",
++  c3: "A",
++};
+ (function initPad() {
+   if (!navigator.getGamepads) return;
+   const DEAD = 0.18,
+@@ -161,6 +180,7 @@ const PAD = { on: false, cx: 0, cy: 0, drag: null };
+         if (s) s.scrollTop += R[1] * 900 * dt;
+       }
+       if (down(0)) click();
++      if (down(2) && G.cards && !G.menu) tap(B.reroll);
+       if (down(1)) back();
+       if (down(9)) {
+         if (G.info) tap(B.info);

@@ -111,7 +111,11 @@ const KN = {
   Semicolon: "Ñ",
   IntlBackslash: "<",
 };
-const keyName = (c) => {
+const keyName = (c, raw) => {
+  if (!raw && typeof PAD !== "undefined" && PAD.on && typeof PADL !== "undefined") {
+    const a = Object.keys(B).find((k) => B[k] === c);
+    if (a && PADL[a]) return PADL[a];
+  }
   if (
     document.body.classList.contains("touch") &&
     typeof TLBL !== "undefined"
@@ -6772,7 +6776,7 @@ function drawKeys() {
         b = el(
           "button",
           G.bind === k ? "wait" : "",
-          G.bind === k ? "Press a key…" : keyName(B[k]),
+          G.bind === k ? "Press a key…" : keyName(B[k], true),
         );
       b.setAttribute("aria-label", "Swap " + a[0]);
       b.onclick = () => {

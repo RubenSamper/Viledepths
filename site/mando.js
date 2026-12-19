@@ -2,6 +2,25 @@
 // Jugando: palanca izquierda mueve, derecha mira. En menús: palanca izquierda mueve un cursor, A hace clic, B vuelve.
 // No tiene textos: reutiliza las teclas de acción (B.*) con eventos sintéticos, así que respeta el estado del juego.
 const PAD = { on: false, cx: 0, cy: 0, drag: null };
+// nombre del botón del mando para cada acción (se enseña en lugar de la tecla mientras se juega con mando)
+const PADL = {
+  fire: "RT",
+  alt: "LT",
+  jump: "A",
+  dash: "B",
+  use: "X",
+  swap: "Y",
+  flask: "LB",
+  hab: "RB",
+  map: "Select",
+  pause: "Start",
+  info: window.LANG === "en" ? "D-pad ↑" : "Cruceta ↑",
+  cards: window.LANG === "en" ? "D-pad ↓" : "Cruceta ↓",
+  reroll: "X",
+  c1: "A",
+  c2: "A",
+  c3: "A",
+};
 (function initPad() {
   if (!navigator.getGamepads) return;
   const DEAD = 0.18,
@@ -161,6 +180,7 @@ const PAD = { on: false, cx: 0, cy: 0, drag: null };
         if (s) s.scrollTop += R[1] * 900 * dt;
       }
       if (down(0)) click();
+      if (down(2) && G.cards && !G.menu) tap(B.reroll);
       if (down(1)) back();
       if (down(9)) {
         if (G.info) tap(B.info);
