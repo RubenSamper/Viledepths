@@ -126,7 +126,7 @@ function comeBack(fr, here) {
   save();
 }
 // bajar de planta: mantener pulsado Usar 3 segundos junto al pozo (en grupo, te marca listo o no listo)
-const DESC_T = 3;
+const DESC_T = 1.5;
 function tickDescHold(dt) {
   const a = G.act;
   if (!a || a.k !== "down" || !keys[B.use]) {

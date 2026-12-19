@@ -581,6 +581,11 @@ function tickPlayer(dt) {
   const r = roomOf(P.x, P.z);
   if (r >= 0) {
     G.seen.add(r);
+    // respawn point: entering the statue room, if we die we come back here and not at the start of the floor
+    if (G.F.rooms[r].kind === "estatua" && !G.ck) {
+      G.ck = { x: P.x, z: P.z, yaw: P.yaw };
+      msg("Respawn point saved", "#ffd27a");
+    }
     G.spk -= dt;
     for (const q of G.F.rooms[r].spikes)
       if (
@@ -2928,12 +2933,12 @@ function onWipe() {
     G.lives === 1
       ? "You have one candle left"
       : "You have " + G.lives + " candles",
-    "You wake up by the altar",
+    G.ck ? "You wake up by the statue" : "You wake up by the altar",
   );
   save();
 }
 function toStart() {
-  const s = G.F.start;
+  const s = G.ck || G.F.start;
   P.safe = null;
   P.x = s.x;
   P.z = s.z;
@@ -2965,6 +2970,7 @@ function loadFloor(f) {
   G.F = G.hz ? genHorde(G.seed, f) : genFloor(G.seed, f);
   G.active = 0;
   G.wave = {};
+  G.ck = null;
   G.seen = new Set([0]);
   G.boss = null;
   G.act = null;

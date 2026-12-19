@@ -581,6 +581,11 @@ function tickPlayer(dt) {
   const r = roomOf(P.x, P.z);
   if (r >= 0) {
     G.seen.add(r);
+    // punto de reaparición: al entrar en la sala de la estatua, si morimos volvemos aquí y no al inicio de la planta
+    if (G.F.rooms[r].kind === "estatua" && !G.ck) {
+      G.ck = { x: P.x, z: P.z, yaw: P.yaw };
+      msg("Punto de reaparición guardado", "#ffd27a");
+    }
     G.spk -= dt;
     for (const q of G.F.rooms[r].spikes)
       if (
@@ -2926,12 +2931,12 @@ function onWipe() {
   sfx("altar");
   banner(
     G.lives === 1 ? "Te queda un cirio" : "Te quedan " + G.lives + " cirios",
-    "Despiertas junto al altar",
+    G.ck ? "Despiertas junto a la estatua" : "Despiertas junto al altar",
   );
   save();
 }
 function toStart() {
-  const s = G.F.start;
+  const s = G.ck || G.F.start;
   P.safe = null;
   P.x = s.x;
   P.z = s.z;
@@ -2963,6 +2968,7 @@ function loadFloor(f) {
   G.F = G.hz ? genHorde(G.seed, f) : genFloor(G.seed, f);
   G.active = 0;
   G.wave = {};
+  G.ck = null;
   G.seen = new Set([0]);
   G.boss = null;
   G.act = null;
