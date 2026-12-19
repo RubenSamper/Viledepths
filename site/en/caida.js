@@ -7,7 +7,7 @@ const DOWN_T = 15,
   ASH_LATE = 0.2,
   DMK = new Map();
 let dmGeo = null;
-function downMark() {
+function downMark(col) {
   if (!dmGeo)
     dmGeo = {
       beam: new THREE.CylinderGeometry(0.14, 0.32, 16, 14, 1, true),
@@ -15,7 +15,7 @@ function downMark() {
     };
   const mk = (o) =>
     new THREE.MeshBasicMaterial({
-      color: 0xff4a30,
+      color: col || 0xff4a30,
       transparent: true,
       opacity: o,
       blending: THREE.AdditiveBlending,
@@ -63,8 +63,21 @@ function tickDown(dt, time) {
       m.r.scale.setScalar(1 + 0.3 * p);
     } else if (m) m.visible = false;
   }
+  // tu propio cuerpo: rayo de luz dorado que se ve desde cualquier sitio mientras estás caído
+  {
+    let m = DMK.get("__me");
+    if (G.mode === "play" && P.down) {
+      if (!m) DMK.set("__me", (m = downMark(0xffe9a8)));
+      const p = 0.5 + 0.5 * Math.sin(time * 3);
+      m.visible = true;
+      m.position.set(P.x, 0, P.z);
+      m.b.material.opacity = 0.32 + 0.2 * p;
+      m.r.material.opacity = 0.5 + 0.4 * p;
+      m.r.scale.setScalar(1 + 0.25 * p);
+    } else if (m) m.visible = false;
+  }
   for (const [id, m] of DMK)
-    if (!G.allies.has(id)) {
+    if (id !== "__me" && !G.allies.has(id)) {
       scene.remove(m);
       DMK.delete(id);
     }
