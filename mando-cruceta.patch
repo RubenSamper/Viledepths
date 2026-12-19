@@ -1,0 +1,25 @@
+diff --git a/site/mando.js b/site/mando.js
+index 8885a1a..a9ea07b 100644
+--- a/site/mando.js
++++ b/site/mando.js
+@@ -165,10 +165,18 @@ const PADL = {
+         PAD.cx = Math.min(innerWidth - 1, Math.max(0, PAD.cx + L[0] * CUR * dt));
+         PAD.cy = Math.min(innerHeight - 1, Math.max(0, PAD.cy + L[1] * CUR * dt));
+       }
++      // cruceta: arriba cierra el equipo y abajo oculta las cartas (como las teclas); si no, mueve el cursor a saltos
++      const hideCards = G.cards && !G.menu && !G.cards.altar && !G.cards.shop;
+       if (down(14)) PAD.cx = Math.max(0, PAD.cx - 90);
+       if (down(15)) PAD.cx = Math.min(innerWidth - 1, PAD.cx + 90);
+-      if (down(12)) PAD.cy = Math.max(0, PAD.cy - 90);
+-      if (down(13)) PAD.cy = Math.min(innerHeight - 1, PAD.cy + 90);
++      if (down(12)) {
++        if (G.info) tap(B.info);
++        else PAD.cy = Math.max(0, PAD.cy - 90);
++      }
++      if (down(13)) {
++        if (hideCards) tap(B.cards);
++        else PAD.cy = Math.min(innerHeight - 1, PAD.cy + 90);
++      }
+       c.style.left = PAD.cx + "px";
+       c.style.top = PAD.cy + "px";
+       if (PAD.drag) {
