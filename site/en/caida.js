@@ -192,6 +192,33 @@ function drawDown(w, h, mini) {
     hx.fillStyle = g;
     hx.fillRect(0, 0, w, h);
   }
+  // me están levantando: barra de progreso en el centro con el tiempo que falta
+  if (P.down) {
+    let lf = null;
+    for (const id of G.allies.keys()) {
+      const q = Net.peers.get(id);
+      if (q && q.p && q.p.lf === Net.me && q.p.lp > 0) lf = { n: G.allies.get(id).name, p: q.p.lp, t: q.p.lt || 3 };
+    }
+    G.revP = lf ? lerp(G.revP || 0, lf.p, 0.35) : 0;
+    if (lf) {
+      const bw = Math.min(w * 0.36, 380),
+        bx = w / 2 - bw / 2,
+        by = h * 0.5 + 40;
+      hx.fillStyle = "rgba(0,0,0,.6)";
+      hx.fillRect(bx - 14, by - 62, bw + 28, 96);
+      hx.strokeStyle = "#7fe8a8";
+      hx.lineWidth = 1;
+      hx.strokeRect(bx - 14, by - 62, bw + 28, 96);
+      txt(lf.n + " is reviving you", w / 2, by - 30, "#bff5d2", FNT(20, 600), "center");
+      hx.fillStyle = "#1c2a20";
+      hx.fillRect(bx, by - 8, bw, 16);
+      hx.fillStyle = "#58d68a";
+      hx.fillRect(bx, by - 8, bw * G.revP, 16);
+      hx.strokeStyle = "#7fe8a8";
+      hx.strokeRect(bx, by - 8, bw, 16);
+      txt(Math.max(0, (1 - lf.p) * lf.t).toFixed(1) + " s", w / 2, by + 26, "#e8dcc0", FNT(16), "center");
+    }
+  }
   if (P.down) return;
   for (const a of G.allies.values()) {
     if (!a.down) continue;
@@ -250,6 +277,16 @@ function drawDown(w, h, mini) {
   }
 }
 // tu propio aviso mientras estás en el suelo
+// espectar: elegir a quién seguir (dir +1 siguiente, -1 anterior)
+function specCycle(dir) {
+  const l = [...G.allies].filter(([, a]) => !a.down).map(([id]) => id);
+  if (l.length < 2) return;
+  const i = Math.max(0, l.indexOf(G.specId));
+  G.specId = l[(i + dir + l.length) % l.length];
+}
+addEventListener("mousedown", (e) => {
+  if (G.spec && e.isTrusted && document.pointerLockElement) specCycle(e.button === 2 ? -1 : 1);
+});
 function downLine() {
   if (!G.allies.size || !someoneUp()) return "";
   return P.gone
@@ -290,7 +327,9 @@ const beingLifted = (id) => {
   charState = function () {
     const o = csL();
     if (G.act && G.act.k === "lift" && keys[B.use] && G.liftT > 0)
-      o.lf = G.act.id;
+      (o.lf = G.act.id),
+        (o.lt = LIFT_T * (1 - 0.15 * (meta.up.vela || 0))),
+        (o.lp = Math.min(1, G.liftT / o.lt));
     return o;
   };
 }

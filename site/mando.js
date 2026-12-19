@@ -261,7 +261,8 @@ const PADL = {
       cv = (v) => Math.sign(v) * Math.abs(v) ** 1.6;
     inp.mx += cv(R[0]) * LOOK * dt * sens;
     inp.my += cv(R[1]) * LOOK * dt * sens;
-    if (G.bigMap && down(1)) tap(B.map);
+    if (G.spec && (down(4) || down(5))) specCycle(down(5) ? 1 : -1);
+    else if (G.bigMap && down(1)) tap(B.map);
     else
       for (const i in BTN) {
         const a = BTN[i];

@@ -4799,7 +4799,8 @@ function visuals(dt, time) {
 }
 // muerto en cooperativo: la cámara sigue al compañero
 function spectate() {
-  const a = [...G.allies.values()].find((a) => !a.down);
+  const al = [...G.allies].filter(([, x]) => !x.down),
+    a = (al.find(([id]) => id === G.specId) || al[0] || [])[1];
   if (!a) return null;
   const p = clamp(P.pitch, -1, 0.35),
     c = Math.cos(p);
@@ -5780,6 +5781,8 @@ function hud(dt, time) {
       "center",
     );
     txt(downLine(), w / 2, h * 0.72 + 28, "#e8dcc0", FNT(18), "center");
+    if ([...G.allies.values()].filter((x) => !x.down).length > 1)
+      txt((window.PAD && PAD.on ? "LB / RB" : "Clic izq. / Clic der.") + ": cambiar de jugador", w / 2, h * 0.72 + 56, "#ffd27a", FNT(18), "center");
   } else if (P.down) {
     txt(
       G.allies.size ? "Has caído" : "Tu vela se apaga",
