@@ -18,6 +18,8 @@
     step = s;
     for (const k in steps) $q(steps[k]).hidden = k !== s;
     $q("#mpBack").hidden = s === "0";
+    // un solo botón de salida: «Atrás» dentro del asistente, «Volver» en el primer paso
+    $q("#mpBack").parentElement.querySelector(".back").hidden = s !== "0";
     say("");
     const ch = $q("#mpChar");
     if (s === "J2") $q("#mpChar2").append(ch);
