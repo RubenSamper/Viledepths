@@ -167,3 +167,371 @@ function ambTick(dt) {
     return r;
   };
 }
+
+// ======================= vida extra: bichos, luz, telarañas, charcos y sucesos raros =======================
+// Todo se reconstruye al cambiar de planta y es solo visual (nada de esto hace daño ni bloquea).
+const AMBV = { F: null, g: null, crit: [], beams: [], webs: [], pud: [], rip: [], torchNear: [], tn: 0, ev: 40, time: 0 };
+// cuántos bichos hay por bioma: ratas, ranas, cuervos
+const AMBV_N = {
+  0: { rat: 6, frog: 0, crow: 0 },
+  1: { rat: 5, frog: 0, crow: 0 },
+  2: { rat: 3, frog: 0, crow: 2 },
+  3: { rat: 5, frog: 0, crow: 5 },
+  4: { rat: 2, frog: 0, crow: 4 },
+  5: { rat: 1, frog: 0, crow: 0 },
+  6: { rat: 4, frog: 0, crow: 3 },
+};
+const AMBV_BEAM = { 0: 0xb8c8d8, 1: 0x9fd0e0, 2: 0xff9a60, 3: 0xa0b8d0, 4: 0xd8f090, 5: 0xc8e0ff, 6: 0x9090c8 };
+let ambGeo = null;
+function ambMats() {
+  if (ambGeo) return ambGeo;
+  const bx = (w, h, d) => new THREE.BoxGeometry(w, h, d),
+    lm = (c) => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+  // telaraña pintada en un canvas (sin archivos)
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 128;
+  const x = cv.getContext("2d");
+  x.strokeStyle = "rgba(235,235,235,.7)";
+  x.lineWidth = 1.2;
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2;
+    x.beginPath();
+    x.moveTo(64, 64);
+    x.lineTo(64 + Math.cos(a) * 62, 64 + Math.sin(a) * 62);
+    x.stroke();
+  }
+  for (let r = 10; r < 62; r += 10) {
+    x.beginPath();
+    for (let i = 0; i <= 9; i++) {
+      const a = (i / 9) * Math.PI * 2,
+        q = r * (i % 2 ? 0.92 : 1);
+      x[i ? "lineTo" : "moveTo"](64 + Math.cos(a) * q, 64 + Math.sin(a) * q);
+    }
+    x.closePath();
+    x.stroke();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  // degradado vertical para que el haz se difumine hacia abajo
+  const cg = document.createElement("canvas");
+  cg.width = 4;
+  cg.height = 64;
+  const gx = cg.getContext("2d"),
+    gr = gx.createLinearGradient(0, 0, 0, 64);
+  gr.addColorStop(0, "rgba(255,255,255,1)");
+  gr.addColorStop(0.55, "rgba(255,255,255,.35)");
+  gr.addColorStop(1, "rgba(255,255,255,0)");
+  gx.fillStyle = gr;
+  gx.fillRect(0, 0, 4, 64);
+  ambGeo = {
+    beamTex: new THREE.CanvasTexture(cg),
+    ratB: bx(0.34, 0.13, 0.14),
+    ratH: bx(0.13, 0.1, 0.1),
+    ratT: bx(0.26, 0.03, 0.03),
+    frogB: bx(0.22, 0.12, 0.26),
+    frogE: bx(0.05, 0.05, 0.05),
+    crowB: bx(0.36, 0.17, 0.17),
+    crowH: bx(0.11, 0.1, 0.1),
+    crowK: bx(0.1, 0.03, 0.04),
+    crowW: bx(0.16, 0.02, 0.34),
+    rat: lm(0x3a2a20),
+    ratL: lm(0x6a4a4a),
+    frog: lm(0x3c6a30),
+    crow: lm(0x14141a),
+    beak: lm(0x808078),
+    web: new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false, opacity: 0.6 }),
+    puddle: new THREE.MeshBasicMaterial({ color: 0x080e14, transparent: true, opacity: 0.55, depthWrite: false }),
+    sheen: new THREE.MeshBasicMaterial({ color: 0x40607a, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending }),
+    circ: new THREE.CircleGeometry(1, 22),
+    web2: new THREE.PlaneGeometry(1.9, 1.9),
+  };
+  return ambGeo;
+}
+// modelos del propio juego, a tamaño de bicho: la rata es el sabueso pequeño; el murciélago, el murciélago umbrío
+MONS.ambRata = { m: "dog", h: 0.32, tint: 0xc8b8a0 };
+MONS.ambMurci = { m: "murcielago", h: 0.6, tint: 0xb8b8c8 };
+function ambMk(type) {
+  const R = spawnMon(type === "rat" ? "ambRata" : "ambMurci");
+  R.g.traverse((o) => (o.castShadow = false));
+  R.g.sk = R.skin;
+  return R.g;
+}
+// un sitio aleatorio y transitable de alguna sala, lejos del jugador
+function ambSpot(minD) {
+  const R = G.F.rooms;
+  for (let k = 0; k < 30; k++) {
+    const r = R[(Math.random() * R.length) | 0],
+      x = r.x + (Math.random() - 0.5) * (r.x1 - r.x0 + 1) * T * 0.8,
+      z = r.z + (Math.random() - 0.5) * (r.y1 - r.y0 + 1) * T * 0.8;
+    if (G.F.cellAt(x, z) === -1) continue;
+    if (Math.hypot(x - r.x, z - r.z) < 2.8) continue;
+    if (minD && Math.hypot(x - P.x, z - P.z) < minD) continue;
+    return [x, z, r.h || 5.5];
+  }
+  return null;
+}
+function ambBuild(F) {
+  if (AMBV.g) {
+    scene.remove(AMBV.g);
+    AMBV.g = null;
+  }
+  Object.assign(AMBV, { crit: [], beams: [], webs: [], pud: [], rip: [], torchNear: [], tn: 0 });
+  if (!F || G.hz || AMBX_B[F.biome] === undefined) return;
+  const A = ambMats(),
+    g = (AMBV.g = new THREE.Group()),
+    b = F.biome,
+    rooms = F.rooms;
+  scene.add(g);
+  // bichos
+  const N = AMBV_N[b] || {};
+  for (const type of ["rat", "frog", "crow"])
+    for (let i = 0; i < (N[type] || 0); i++) {
+      const m = ambMk(type);
+      m.visible = false;
+      g.add(m);
+      AMBV.crit.push({ m, type, st: "gone", t: Math.random() * 6, x: 0, z: 0, y: 0, vx: 0, vz: 0 });
+    }
+  for (const r of rooms) {
+    if (r.id === 0) continue;
+    const w = (r.x1 - r.x0 + 1) * T,
+      d = (r.y1 - r.y0 + 1) * T;
+    // haz de luz que entra por el techo
+    if (Math.random() < 0.38) {
+      const m = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.7, 1.7, r.h || 5.5, 16, 1, true),
+        new THREE.MeshBasicMaterial({ map: A.beamTex, color: AMBV_BEAM[b], transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      );
+      m.position.set(r.x + (Math.random() - 0.5) * w * 0.5, (r.h || 5.5) / 2, r.z + (Math.random() - 0.5) * d * 0.5);
+      g.add(m);
+      AMBV.beams.push({ m, ph: Math.random() * 6, h: r.h || 5.5, pt: 0 });
+    }
+    // telarañas en las esquinas de arriba
+    if (b !== 5 && Math.random() < 0.5)
+      for (let k = 0; k < 1 + (Math.random() < 0.4); k++) {
+        const cx = Math.random() < 0.5 ? r.x0 * T + 0.2 : (r.x1 + 1) * T - 0.2,
+          cz = Math.random() < 0.5 ? r.y0 * T + 0.2 : (r.y1 + 1) * T - 0.2;
+        if (F.cellAt(cx, cz) === -1) continue;
+        const m = new THREE.Mesh(A.web2, A.web);
+        m.position.set(cx, (r.h || 5.5) - 1.1, cz);
+        m.lookAt(r.x, m.position.y, r.z);
+        g.add(m);
+        AMBV.webs.push({ m, ph: Math.random() * 6, rz: m.rotation.z });
+      }
+    // charcos donde gotea
+    if ((b === 0 || b === 1 || b === 3 || b === 4) && Math.random() < 0.5)
+      for (let k = 0; k < 1 + (Math.random() < 0.5); k++) {
+        const x = r.x + (Math.random() - 0.5) * w * 0.6,
+          z = r.z + (Math.random() - 0.5) * d * 0.6,
+          s = 0.5 + Math.random() * 0.7;
+        if (F.cellAt(x, z) === -1 || Math.hypot(x - r.x, z - r.z) < 2.6) continue;
+        for (const [mat, y, k2] of [[A.puddle, 0.022, 1], [A.sheen, 0.026, 0.75]]) {
+          const m = new THREE.Mesh(A.circ, mat);
+          m.rotation.x = -Math.PI / 2;
+          m.position.set(x, y, z);
+          m.scale.setScalar(s * k2);
+          g.add(m);
+        }
+        AMBV.pud.push({ x, z, s, t: Math.random() * 3 });
+      }
+  }
+}
+// tres chispas hacia arriba y polillas alrededor de las antorchas cercanas
+function ambTorches(dt) {
+  if (!level || !level.torches) return;
+  AMBV.tn -= dt;
+  if (AMBV.tn <= 0) {
+    AMBV.tn = 0.6;
+    AMBV.torchNear = level.torches.filter((q) => Math.hypot(q.x - P.x, q.z - P.z) < 13);
+  }
+  const moths = G.F.biome <= 4 && G.F.biome !== 2;
+  for (const q of AMBV.torchNear) {
+    ambN(dt, 1.1, () => part(q.x + ambR(-0.1, 0.1), q.y + 0.15, q.z + ambR(-0.1, 0.1), ambR(-0.15, 0.15), ambR(0.5, 1.1), ambR(-0.15, 0.15), 0xff9a40, 0.04, 1.2));
+    if (moths)
+      ambN(dt, 0.5, () => {
+        const a = Math.random() * TAU;
+        ambP("circle_05", q.x + Math.cos(a) * 0.5, q.y + ambR(-0.3, 0.3), q.z + Math.sin(a) * 0.5, { c: 0xe8dca8, a: 0.7, s: 0.06, life: 1.6, vx: -Math.sin(a) * 0.8, vz: Math.cos(a) * 0.8, vy: ambR(-0.1, 0.2) });
+      });
+  }
+}
+function ambCrit(dt) {
+  const t = AMBV.time;
+  for (const c of AMBV.crit) {
+    const m = c.m;
+    if (c.st === "gone") {
+      c.t -= dt;
+      m.visible = false;
+      if (c.t <= 0 && !P.down) {
+        const s = ambSpot(c.type === "crow" ? 8 : 9);
+        if (s) {
+          c.x = s[0];
+          c.z = s[1];
+          c.h = s[2];
+          c.y = c.type === "crow" ? c.h : 0;
+          c.st = "idle";
+          c.rot = Math.random() * TAU;
+          m.visible = true;
+        } else c.t = 5;
+      }
+      continue;
+    }
+    const d = Math.hypot(P.x - c.x, P.z - c.z),
+      alarm = c.type === "crow" ? 5.5 : c.type === "frog" ? 3.4 : 4.2;
+    if (c.st === "idle") {
+      if (c.type === "crow") {
+        // el murciélago cuelga boca abajo del techo
+        m.rotation.set(Math.PI, c.rot, 0);
+        m.position.y = c.h - 0.05;
+      } else {
+        m.rotation.y = c.rot + Math.sin(t * 3 + c.x) * 0.2;
+        m.position.y = 0;
+        if (d < 14) animate(m.sk, "idle", t + c.x, true, 1);
+      }
+      if (d < alarm && !P.down) {
+        const a = Math.atan2(c.z - P.z, c.x - P.x) + ambR(-0.5, 0.5);
+        c.vx = Math.cos(a);
+        c.vz = Math.sin(a);
+        c.st = "flee";
+        c.t = c.type === "crow" ? 4.5 : 2.2;
+        c.fl = 0;
+        if (c.type === "crow") {
+          c.vy = -1.2;
+          m.rotation.set(0, 0, 0);
+          if (ambSnd()) sfx("batWings", d);
+        }
+      }
+    } else {
+      c.t -= dt;
+      c.fl += dt;
+      const sp = c.type === "rat" ? 3.6 : 3.4;
+      let nx = c.x + c.vx * sp * dt,
+        nz2 = c.z + c.vz * sp * dt;
+      if (c.type !== "crow" && G.F.cellAt(nx, nz2) === -1) {
+        const a = Math.atan2(c.vz, c.vx) + (Math.random() < 0.5 ? 1.1 : -1.1);
+        c.vx = Math.cos(a);
+        c.vz = Math.sin(a);
+        nx = c.x;
+        nz2 = c.z;
+      }
+      c.x = nx;
+      c.z = nz2;
+      m.rotation.y = Math.atan2(c.vx, c.vz);
+      if (c.type === "rat") animate(m.sk, "run", c.fl * 2.2, true, 1);
+      else {
+        // cae un momento al soltarse y luego sube a media altura
+        c.vy += dt * 3.2;
+        c.y = Math.min(Math.max(1.6, c.h - 1.8), Math.max(1.2, c.y + Math.min(c.vy, 1.4) * dt));
+        m.position.y = c.y + Math.sin(c.fl * 5) * 0.12;
+        if (d < 16) animate(m.sk, "run", c.fl * 2.6, true, 1);
+      }
+      if (c.t <= 0 || d > 22) {
+        c.st = "gone";
+        c.t = ambR(20, 45);
+        m.visible = false;
+      }
+    }
+    m.position.x = c.x;
+    m.position.z = c.z;
+  }
+}
+function ambDecor(dt) {
+  const t = AMBV.time;
+  for (const q of AMBV.beams) {
+    q.m.material.opacity = 0.15 + 0.05 * Math.sin(t * 0.6 + q.ph);
+    const d = Math.hypot(q.m.position.x - P.x, q.m.position.z - P.z);
+    if (d < 16) {
+      q.pt -= dt;
+      if (q.pt <= 0) {
+        q.pt = 0.7;
+        const col = AMBV_BEAM[G.F.biome];
+        // mancha de luz en el suelo y destello donde entra por el techo
+        fx("light_02", q.m.position.x, 0.05, q.m.position.z, { flat: true, c: col, a: 0.4, s: 3, s1: 3.3, life: 1.4 });
+        fx("flare_01", q.m.position.x, q.h - 0.25, q.m.position.z, { c: col, a: 0.35, s: 2.6, s1: 2.9, life: 1.4 });
+      }
+    }
+    if (d < 13)
+      ambN(dt, 3, () => {
+        const a = Math.random() * TAU,
+          r = Math.random() * 1.1,
+          y = ambR(0.4, q.h - 0.4);
+        ambP("circle_05", q.m.position.x + Math.cos(a) * r, y, q.m.position.z + Math.sin(a) * r, { c: AMBV_BEAM[G.F.biome], a: 0.55, s: 0.06, life: 4, vy: ambR(-0.02, 0.06), vx: ambR(-0.03, 0.03) });
+      });
+  }
+  for (const q of AMBV.webs) q.m.rotation.z = q.rz + Math.sin(t * 0.7 + q.ph) * 0.05;
+  for (const q of AMBV.pud) {
+    if (Math.hypot(q.x - P.x, q.z - P.z) > 13) continue;
+    q.t -= dt;
+    if (q.t <= 0) {
+      q.t = ambR(1.5, 3.5);
+      const x = q.x + ambR(-0.2, 0.2) * q.s,
+        z = q.z + ambR(-0.2, 0.2) * q.s;
+      part(x, 3.4, z, 0, 0, 0, 0xa8c4d8, 0.05, 1.2, 9);
+      AMBV.rip.push({ t: 0.82, x, z });
+    }
+  }
+  for (let i = AMBV.rip.length - 1; i >= 0; i--) {
+    const r = AMBV.rip[i];
+    r.t -= dt;
+    if (r.t <= 0) {
+      fx("circle_02", r.x, 0.04, r.z, { flat: true, c: 0xa8c8e0, a: 0.7, s: 0.12, s1: 0.9, life: 1.1, glow: 1 });
+      AMBV.rip.splice(i, 1);
+    }
+  }
+}
+// sucesos raros: uno cada 45-90 s según el bioma
+const AMBV_EV = {
+  quake: () => {
+    G.shake = Math.max(G.shake || 0, 0.5);
+    if (ambSnd()) sfx("rock", 4);
+    for (let i = 0; i < 30; i++) {
+      const [x, z] = ambAt(0.5, 6);
+      ambP("circle_05", x, ambR(2.5, 4), z, { c: 0x8a8070, a: 0.5, s: 0.1, life: 2.2, vy: -ambR(0.6, 1.4), add: false });
+    }
+  },
+  whisper: () => {
+    if (!ambSnd()) return;
+    AU.t = AU.ctx.currentTime;
+    for (let k = 0; k < 4; k++) nz(AU.t + k * 0.32, 0.45, 0.035, "bandpass", 1500 + k * 120, 2500, { q: 3, a: 0.2 });
+  },
+  door: () => {
+    if (!ambSnd()) return;
+    AMBS_FX.creak();
+    sfx("gate", 20);
+  },
+  choir: () => {
+    if (!ambSnd()) return;
+    AU.t = AU.ctx.currentTime;
+    [0, 7, 12].forEach((n, i) => choir(AU.t + i * 0.2, AU.root + 12 + n, 5, 0.022, 1));
+  },
+  water: () => {
+    if (!ambSnd()) return;
+    sfx("splash", 14);
+    setTimeout(() => ambSnd() && sfx("splash", 18), 700);
+  },
+  howl: () => {
+    if (ambSnd()) sfx("moan", 22);
+  },
+};
+const AMBV_EVB = { 0: ["quake", "door"], 1: ["water", "door"], 2: ["choir", "quake"], 3: ["choir", "whisper", "door"], 4: ["howl", "whisper"], 5: ["whisper", "howl"], 6: ["quake", "whisper"] };
+function ambLife(dt) {
+  if (AMBV.F !== G.F) {
+    AMBV.F = G.F;
+    ambBuild(G.F);
+  }
+  if (!AMBV.g) return;
+  AMBV.time += dt;
+  ambCrit(dt);
+  ambDecor(dt);
+  ambTorches(dt);
+  AMBV.ev -= dt;
+  if (AMBV.ev <= 0) {
+    AMBV.ev = ambR(45, 90);
+    const l = AMBV_EVB[G.F.biome];
+    if (l && !P.down) AMBV_EV[l[(Math.random() * l.length) | 0]]();
+  }
+}
+{
+  const f1 = ambTick;
+  ambTick = function (dt) {
+    f1.apply(this, arguments);
+    if (G.F && !G.hz && P && !G.menu) ambLife(dt);
+  };
+}
