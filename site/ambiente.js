@@ -311,8 +311,8 @@ function ambBuild(F) {
         W0 = 0.08 + RA() * 0.05,
         L1 = L0 * 1.5,
         W1 = 0.7 + RA() * 0.5,
-        ox = (RA() - 0.5) * 1.6,
-        oz = (RA() - 0.5) * 1.6,
+        ox = (RA() - 0.5) * 0.6,
+        oz = (RA() - 0.5) * 0.6,
         // el haz es un tronco largo y fino que se abre hacia el suelo, siguiendo la grieta
         c = (l, w2, y, px, pz) => [px + ca * l - sa * w2, y, pz + sa * l + ca * w2],
         top = [c(-L0, -W0, H, 0, 0), c(L0, -W0, H, 0, 0), c(L0, W0, H, 0, 0), c(-L0, W0, H, 0, 0)],
@@ -345,7 +345,7 @@ function ambBuild(F) {
       const gg = new THREE.ShapeGeometry(sh);
       for (const [col, y, add, sc] of [[0x050505, 0.03, false, 1.5], [AMBV_BEAM[b], 0.045, true, 0.85]]) {
         const cm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: col, transparent: add, opacity: add ? 0.95 : 1, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }));
-        cm.rotation.set(Math.PI / 2, 0, -ang);
+        cm.rotation.set(Math.PI / 2, 0, ang);
         cm.position.set(bx, H - y, bz);
         cm.scale.set(sc, sc, 1);
         g.add(cm);
@@ -392,7 +392,7 @@ function ambBuild(F) {
           m.scale.set(s * sx * k2, s * sz * k2, 1);
           g.add(m);
         }
-        AMBV.pud.push({ x, z, s, t: RA() * 3 });
+        AMBV.pud.push({ x, z, s, t: RA() * 3, h: r.h || 5.5, out: !!BIOMES[b].out, R: rng(hash2((G.seed ^ 0xd41b) >>> 0, G.floor * 17 + AMBV.pud.length)) });
       }
   }
 }
@@ -539,11 +539,18 @@ function ambDecor(dt) {
     if (Math.hypot(q.x - P.x, q.z - P.z) > 13) continue;
     q.t -= dt;
     if (q.t <= 0) {
-      q.t = ambR(1.5, 3.5);
-      const x = q.x + ambR(-0.2, 0.2) * q.s,
-        z = q.z + ambR(-0.2, 0.2) * q.s;
-      part(x, 3.4, z, 0, 0, 0, 0xa8c4d8, 0.05, 1.2, 9);
-      AMBV.rip.push({ t: 0.82, x, z });
+      q.t = 1.5 + q.R() * 2;
+      const x = q.x + (q.R() - 0.5) * 0.4 * q.s,
+        z = q.z + (q.R() - 0.5) * 0.4 * q.s;
+      if (q.out) {
+        // al aire libre no hay techo del que gotee: solo se riza el agua
+        AMBV.rip.push({ t: 0, x, z, snd: 0 });
+      } else {
+        // la gota sale del techo de la sala y cae con la gravedad: la onda y el sonido llegan justo al tocar el agua
+        const ft = Math.sqrt((2 * (q.h - 0.05)) / 9);
+        part(x, q.h - 0.05, z, 0, 0, 0, 0xa8c4d8, 0.05, ft, 9);
+        AMBV.rip.push({ t: ft, x, z, snd: 1 });
+      }
     }
   }
   for (let i = AMBV.rip.length - 1; i >= 0; i--) {
@@ -551,6 +558,10 @@ function ambDecor(dt) {
     r.t -= dt;
     if (r.t <= 0) {
       fx("circle_02", r.x, 0.04, r.z, { flat: true, c: 0xa8c8e0, a: 0.7, s: 0.12, s1: 0.9, life: 1.1, glow: 1 });
+      if (r.snd && ambSnd()) {
+        const d = Math.hypot(r.x - P.x, r.z - P.z);
+        if (d < 14) tone(AU.ctx.currentTime, 1500 + Math.random() * 500, 0.1, "sine", 0.09 * (1 - d / 14) ** 2, { a: 0.002, f2: 650, out: AU.fx, rev: AU.fr });
+      }
       AMBV.rip.splice(i, 1);
     }
   }

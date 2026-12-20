@@ -4535,23 +4535,33 @@ function dress(m, w, cur) {
     if (WP[a.b].sh)
       put("handslot.l", VM.sg, gearM[0], [0, 0, 0.13], [0, 0, 0], 1.2);
   }
-  if (b && !isHand(b.b))
+  if (b && !isHand(b.b)) {
+    // las armas largas (lanza, jabalinas, mandoble, báculo) se encogen un poco y se centran en la espalda;
+    // antes se colgaban por la empuñadura y el otro extremo sobresalía por encima de la cabeza
+    const g = wGeo(b.b),
+      lib = isBow(b.b) || b.b === "grimorio";
+    if (!g.boundingBox) g.computeBoundingBox();
+    const bb = g.boundingBox,
+      len = bb.max.y - bb.min.y,
+      k = lib ? 1 : Math.min(1, 1.4 / len),
+      cy = ((bb.max.y + bb.min.y) / 2) * k;
     put(
       "chest",
-      wGeo(b.b),
+      g,
       gearM[b.r],
       isBow(b.b)
-        ? [0, 0.35, -0.5]
+        ? [0, -0.38, -0.5] // la ballesta se colgaba tan arriba que quedaba muy por encima de la cabeza
         : b.b === "grimorio"
           ? [0, 0.3, -0.46]
-          : [0.32, 0.62, -0.46],
+          : [-0.04 + 0.598 * cy, 0.14 + 0.801 * cy, -0.46],
       isBow(b.b)
         ? [Math.PI / 2, 0.5, 0]
         : b.b === "grimorio"
           ? [0, Math.PI, 0.3]
           : [0, 0, 2.5],
-      1,
+      k,
     );
+  }
 }
 const ATKC = {
   espada: "slice",
