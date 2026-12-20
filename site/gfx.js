@@ -1933,6 +1933,8 @@ SKINS.aliado2 = { ch: "hereje", hero: 2, eye: 0xff5060 };
 SKINS.aliado3 = { ch: "barbaro", hero: 3, eye: 0xffa040 };
 SKINS.aliado4 = { ch: "nigromante", hero: 4, eye: 0x7dff5a };
 SKINS.mercader = { ch: "mercader", hero: 5, eye: 0xffd040 };
+// el huesero: el esqueleto con sombrero, sin su bastón, tras un mostrador de huesos
+SKINS.huesero = { ch: "mage", eye: 0xffb347 };
 const heroEyes = {},
   HEYE = [
     [0.36, 0.46],
@@ -2812,6 +2814,47 @@ function buildShop(G, L, c, r, fl, candle, S2, F) {
       const p = at(x, z);
       fl(p[0], y, p[1], s, k);
     };
+  if (r.vend) {
+    // el huesero: un mostrador largo con frascos y calaveras, estantes de fondo, sarcófago, costillar y lápidas
+    for (const s of [-1, 1]) {
+      m("a_candelabro", s * 3.3, 0.9);
+      for (let k = 0; k < 6; k++)
+        f(s * 3.3 + Math.cos(k * 1.05) * 0.45, 0.9 + Math.sin(k * 1.05) * 0.45, 1.88, 0.14);
+    }
+    const Y = 0.95;
+    m("t_mesa", 0, 0.95, 0, 0, 1);
+    m("k_estantes", 0, -1.6, 0, 0, 1);
+    m("t_pocR", -1.35, 0.9, Y, 0, 1.15);
+    m("t_pocV", -1.05, 1.05, Y, 0, 1.2);
+    m("t_pocA", -0.75, 0.9, Y, 1, 1.15);
+    m("t_monedas", -0.25, 0.95, Y);
+    m("t_rollo", 0.4, 0.9, Y, 0.5, 1.3);
+    m("a_craneos", 0.95, 0.95, Y, -0.3, 0.7);
+    m("t_bolsa", 1.4, 1.05, Y, -0.4);
+    candle(...((p) => [p[0], Y, p[1]])(at(-1.6, 0.8)), 0.2);
+    candle(...((p) => [p[0], Y, p[1]])(at(1.65, 0.8)), 0.14);
+    m("ataud", -3.9, -1, 0, -0.5, 1);
+    m("costillas", -4.3, 1.4, 0, 0.6, 1.1);
+    m("calavera", 4.2, 1.2, 0, -0.6, 1.15);
+    m("tumbaA", 3.8, -1.2, 0, 0.2, 1);
+    m("tumbaB", 3, -0.3, 0, -0.3, 1);
+    m("a_atril", -3.2, 0.9, 0, 0.6, 1);
+    m("t_libros", -3.2, 0.9, 1.22, 0.6, 0.8);
+    m("tonel", 4.5, -2.6, 0, 0.3, 1);
+    m("cajas", -3.4, -3.2, 0, 0.2);
+    m("a_craneos", -3.6, -3.0, 1.8, 0.5, 0.8);
+    if (!F.out) {
+      const p = at(0, 1.9);
+      G.mx("t_lampara", p[0], r.h - 2.1, p[1], 0, 1.4);
+      for (let k = 0; k < 8; k++)
+        fl(p[0] + Math.cos(k * 0.785) * 0.8, r.h - 1.35, p[1] + Math.sin(k * 0.785) * 0.8, 0.17);
+    }
+    const p = at(0, 1.9),
+      q = at(0, -0.2);
+    L.torches.push({ x: p[0], y: 2.9, z: p[1], room: r.id, pw: 0.9 });
+    L.npc = { x: q[0], z: q[1], a, v: 1 };
+    return;
+  }
   for (const s of [-1, 1]) {
     m("t_puesto", s * 1.85, 0.1, 0, 0, 1);
     m("a_candelabro", s * 3.3, 0.9);
@@ -2866,7 +2909,7 @@ function buildShop(G, L, c, r, fl, candle, S2, F) {
   const p = at(0, 1.9),
     q = at(0, 0.1);
   L.torches.push({ x: p[0], y: 2.9, z: p[1], room: r.id, pw: 0.9 });
-  L.npc = { x: q[0], z: q[1], a };
+  L.npc = { x: q[0], z: q[1], a, v: 0 };
 }
 // ---- construcción de la planta
 let level = null;

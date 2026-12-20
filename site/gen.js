@@ -501,6 +501,9 @@ function genFloor(seed, f) {
         ? sc.filter((r) => r.links.length === 1)
         : sc,
     ).kind = "shop";
+  // qué vendedor atiende cada tienda: el mercader encapuchado o el huesero. Azar aparte, para no cambiar el resto
+  const RV = rng(hash2(seed ^ 0x77b31, f * 13 + 7));
+  for (const r of rooms) if (r.kind === "shop") r.vend = RV() < 0.5 ? 1 : 0;
   // sala de evento: un trato a cambio de vida (a partir de la planta 2). Azar aparte, para no cambiar el resto
   const RE = rng(hash2(seed ^ 0x3e7a1, f * 11 + 5)),
     ec = rooms.filter((r) => r.kind === "combat");
@@ -703,13 +706,46 @@ function genFloor(seed, f) {
         a = Math.atan2(d.dx, d.dy);
       r.face = a;
       r.cols.push({ x: r.x, z: r.z, r: 0.95, t: "shop", a });
-      for (const s of [-1, 1])
-        r.cols.push({
-          x: r.x + Math.cos(a) * s * 2,
-          z: r.z - Math.sin(a) * s * 2,
-          r: 1,
-          t: "no",
-        });
+      // colisiones de todo lo que se ve en la tienda: círculos sobre cada objeto (coordenadas locales de la tienda)
+      const bl = (x, z, rad) =>
+          r.cols.push({
+            x: r.x + Math.cos(a) * x + Math.sin(a) * z,
+            z: r.z - Math.sin(a) * x + Math.cos(a) * z,
+            r: rad,
+            t: "no",
+          }),
+        // varios círculos a lo largo de un eje (ángulo t en el plano local), para mostradores, sarcófagos y estantes
+        bar = (x, z, t, half, rad, n) => {
+          for (let i = 0; i < n; i++) {
+            const k = n > 1 ? (i / (n - 1)) * 2 - 1 : 0;
+            bl(x + Math.cos(t) * half * k, z + Math.sin(t) * half * k, rad);
+          }
+        };
+      if (r.vend) {
+        // el huesero: mostrador largo, sarcófago, estantes de fondo, costillar, lápidas, atril y toneles
+        bar(0, 0.95, 0, 1.2, 0.5, 3);
+        bar(0, -1.6, 0, 1.0, 0.55, 3);
+        bar(-3.9, -1, Math.PI / 2 + 0.5, 0.8, 0.75, 3);
+        bl(-4.3, 1.4, 0.55);
+        bl(4.2, 1.2, 0.55);
+        bar(3.8, -1.2, -0.2, 0.45, 0.45, 2);
+        bl(3, -0.3, 0.4);
+        bl(-3.2, 0.9, 0.4);
+        bl(4.5, -2.6, 0.7);
+        bl(-3.4, -3.2, 0.9);
+      } else {
+        // el mercader: dos puestos, armero, baúl, estante, barril, caldero, jaula y cajas
+        bar(-1.85, 0.1, 0, 1.0, 0.7, 3);
+        bar(1.85, 0.1, 0, 1.0, 0.7, 3);
+        bar(-3.9, -1.3, -0.7, 0.4, 0.6, 2);
+        bar(3.8, -1, 0.6, 0.35, 0.45, 2);
+        bar(3.4, -2.6, 0.2, 0.45, 0.4, 2);
+        bl(4.5, 0.4, 0.65);
+        bl(-4.4, 1.5, 0.55);
+        bl(4.3, -2.2, 0.45);
+        bl(1.4, -3.2, 0.95);
+      }
+      for (const s of [-1, 1]) bl(s * 3.3, 0.9, 0.5); // candelabros
     }
     if (r.kind === "evento") {
       const d = r.doors[0];
@@ -822,18 +858,61 @@ function genFloor(seed, f) {
     pits = new Set(),
     traps = [];
   for (const r of rooms) {
-    // estrado de dos escalones en el centro de algunas salas amplias (azar aparte)
+    // segunda planta: una galería pegada a una pared, con una escalera a su lado (azar aparte, igual en todos los clientes)
     if (
       r.kind === "combat" &&
-      ["recta", "corte", "salon", "redonda", "octogono"].includes(r.shape) &&
-      r.x1 - r.x0 >= 2 &&
-      r.y1 - r.y0 >= 2 &&
-      rng(hash2(seed ^ 0x7a41a, f * 17 + r.id))() < (f === 1 ? 0.25 : 0.4)
-    )
-      r.tar = [
-        [r.x, r.z, 2.6, 0.45],
-        [r.x, r.z, 1.6, 0.9],
-      ];
+      !BM.out &&
+      r.h >= 5.5 &&
+      !["celda", "rombo"].includes(r.shape) &&
+      rng(hash2(seed ^ 0x7a41a, f * 17 + r.id))() < (f === 1 ? 0.3 : 0.45)
+    ) {
+      const RU = rng(hash2(seed ^ 0x6b21f, f * 19 + r.id)),
+        X0 = r.x0 * T,
+        X1 = (r.x1 + 1) * T,
+        Z0 = r.y0 * T,
+        Z1 = (r.y1 + 1) * T,
+        M = 1.5,
+        SL = 4.5,
+        H = 2.7,
+        okc = (b) => {
+          for (let x = b[0] + 0.3; x <= b[2] - 0.3 + 0.01; x += 1.2)
+            for (let z = b[1] + 0.3; z <= b[3] - 0.3 + 0.01; z += 1.2)
+              if (at(Math.floor(x / T), Math.floor(z / T)) !== r.id) return false;
+          return true;
+        },
+        nodoor = (b) => !r.doors.some((d) => d.x > b[0] - 2 && d.x < b[2] + 2 && d.z > b[1] - 2 && d.z < b[3] + 2);
+      for (let t = 0; t < 10 && !r.up; t++) {
+        const side = RU.i(0, 3), // 0 pared norte, 1 sur, 2 este, 3 oeste
+          flip = RU() < 0.5,
+          len = side < 2 ? X1 - X0 : Z1 - Z0,
+          LP = Math.min(9, len - 2 * M - SL);
+        if (LP < 4.5) continue;
+        const u0 = RU() * (len - 2 * M - SL - LP), // se desliza un poco a lo largo de la pared
+          pt = (u, v) =>
+            side === 0
+              ? [X0 + u, Z0 + v]
+              : side === 1
+                ? [X0 + u, Z1 - v]
+                : side === 2
+                  ? [X1 - v, Z0 + u]
+                  : [X0 + v, Z0 + u],
+          rect = (a0, a1, v0, v1) => {
+            const a = pt(a0, v0),
+              b = pt(a1, v1);
+            return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
+          },
+          m0 = M + u0,
+          pu = flip ? [m0, m0 + LP] : [m0 + SL, m0 + SL + LP],
+          su = flip ? [m0 + LP, m0 + LP + SL] : [m0, m0 + SL],
+          P1 = rect(pu[0], pu[1], 0, 4.5),
+          S1 = rect(su[0], su[1], 0, 2.2),
+          ax = side < 2 ? [1, 0] : [0, 1], // eje del muro en el mundo
+          lo = flip ? pt(su[1], 0) : pt(su[0], 0), // extremo bajo de la escalera
+          dirU = flip ? -1 : 1, // «u» crece con +x (norte y sur) o +z (este y oeste); la escalera sube hacia la galería
+          k = [ax[0] * dirU, ax[1] * dirU];
+        if (okc(P1) && okc(S1) && nodoor(P1) && nodoor(S1)) r.up = { h: H, n: 9, len: SL, p: P1, s: S1, k, lo, side };
+      }
+    }
     r.traps = [];
     if (r.kind !== "combat" && r.kind !== "elite") continue;
     const cells = [];

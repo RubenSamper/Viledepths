@@ -426,6 +426,8 @@ function drawReady(w, h) {
     FNT(18, 600),
     "center",
   );
+  if (G.rdyAsk)
+    txt("Pulsa " + keyName(B.c1) + " para bajar con el grupo · " + keyName(B.c2) + " para quedarte", w / 2, y + 34, "#ffe3a8", FNT(16, 600), "center");
 }
 {
   const csR = charState;
@@ -438,5 +440,52 @@ function drawReady(w, h) {
   tickDownLogic = function (dt) {
     tdl(dt);
     tickReady();
+  };
+}
+
+// un compañero quiere bajar y tú no estás listo: aviso en el centro. Se acepta o se rechaza con las teclas de carta (no con Usar,
+// que ya abre cofres y tienda: si te alejaste es porque aún tienes algo que hacer)
+function readyAsk() {
+  if (!Net.on || !G.allies.size || P.down || !G.F || G.endT || P.rdy === G.floor || !bit(G.cleared, G.F.exit))
+    return [];
+  const l = [];
+  for (const [id, a] of G.allies) {
+    const q = Net.peers.get(id);
+    if (!a.down && !a.gone && q && q.p && q.p.rdy === G.floor) l.push(a.name);
+  }
+  return l;
+}
+{
+  const tdl2 = tickDownLogic;
+  tickDownLogic = function (dt) {
+    tdl2(dt);
+    const l = readyAsk(),
+      k = l.length ? G.floor + "|" + l.join(",") : "",
+      free = !G.cards && !G.menu && !G.info && G.mode === "play",
+      k1 = free && !!keys[B.c1],
+      k2 = free && !!keys[B.c2];
+    if (k && G.rdyNo === k) {
+      G.rdyAsk = null; // ya dijiste que no a esta petición
+    } else {
+      G.rdyAsk = l.length ? l : null;
+      if (k && G.rdyKey !== k) {
+        sfx("portal");
+        banner(l.join(", ") + (l.length > 1 ? " quieren bajar" : " quiere bajar"), "Pulsa " + keyName(B.c1) + " para bajar con el grupo · " + keyName(B.c2) + " para quedarte");
+      }
+    }
+    G.rdyKey = k;
+    if (G.rdyAsk && k1 && !G.rdyK1) {
+      P.rdy = G.floor;
+      G.rdyAsk = null;
+      sfx("portal");
+      msg("Aceptas bajar con el grupo", "#8dffb0");
+    } else if (G.rdyAsk && k2 && !G.rdyK2) {
+      G.rdyNo = k;
+      G.rdyAsk = null;
+      sfx("no");
+      msg("Te quedas: sigues sin estar listo", "#d9cdb0");
+    }
+    G.rdyK1 = k1;
+    G.rdyK2 = k2;
   };
 }

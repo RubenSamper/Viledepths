@@ -154,6 +154,7 @@ const msg = (t, c) => {
 };
 
 // ---------- jugador
+const HPCUT_MAX = 50; // lo máximo de vida máxima que se puede entregar al huesero, en %
 const mkW = (b, r, lvl, a = []) => ({ b, r, lvl, a });
 function wName(w) {
   return (
@@ -228,6 +229,7 @@ function newPlayer(c) {
     shB: 0,
     rrF: 0,
     rrN: 0,
+    hpCut: 0,
   };
 }
 function recalc() {
@@ -301,6 +303,7 @@ function recalc() {
   applyEq(); /* anillos, amuletos, armadura... */
   // maldición de la tumba: cada resurrección quita vida y daño hasta matar a un jefe
   S.hp = Math.round(S.hp * CURSE_HP ** P.curse);
+  S.hp = Math.max(8, Math.round(S.hp * (1 - (P.hpCut || 0) / 100))); // vida máxima entregada al huesero
   S.dmg *= CURSE_DM ** P.curse;
   P.hp = Math.min(P.hp, S.hp);
   P.st = Math.min(P.st, S.st);
@@ -2989,7 +2992,7 @@ function loadFloor(f) {
   }
   buildLevel(G.F);
   if (level.npc) {
-    G.npc = spawnModel("mercader");
+    G.npc = spawnModel(level.npc.v ? "huesero" : "mercader");
     G.npc.g.position.set(level.npc.x, 0.12, level.npc.z);
     G.npc.g.rotation.y = level.npc.a;
     scene.add(G.npc.g);
@@ -3112,6 +3115,7 @@ function charState() {
       P.shB,
       P.rrF,
       P.rrN,
+      P.hpCut || 0,
     ],
   };
 }
@@ -3139,6 +3143,7 @@ function loadChar(o) {
   p.shB = i(11, 1023);
   p.rrF = i(12, 9999);
   p.rrN = i(13, 9);
+  p.hpCut = i(14, HPCUT_MAX);
   p.cur = g.cur;
   p.boons = g.bo;
   p.eq = readEq(o.eq);
@@ -3265,7 +3270,7 @@ function findAct() {
   }
   const sr = G.F.rooms[roomOf(P.x, P.z)];
   if (sr && sr.kind === "shop" && Math.hypot(P.x - sr.x, P.z - sr.z) < 3.3)
-    return { k: "shop", t: "Comprar al mercader" };
+    return { k: "shop", t: sr.vend ? "Comprar al huesero" : "Comprar al mercader" };
   for (const c of level.chests)
     if (!c.open && Math.hypot(P.x - c.x, P.z - c.z) < 2.3)
       return {
@@ -3980,6 +3985,16 @@ function showCards(c) {
     );
     q.disabled = !c.re;
     q.onclick = reroll;
+    b.append(q);
+  }
+  if (c.shop) {
+    // cerrar la tienda con Usar (la misma tecla con la que se abre)
+    const q = el("button", "re hide");
+    q.append(el("kbd", "", keyName(B.use)), "Cerrar la tienda");
+    q.onclick = () => {
+      closeCards();
+      sfx("flip");
+    };
     b.append(q);
   }
   if (!c.altar && !c.shop) {
@@ -7047,7 +7062,10 @@ function bindUI() {
       if (c === B.dash) doDash();
       if (c === B.swap) swapW();
       if (c === B.flask) doFlask();
-      if (c === B.use) interact();
+      if (c === B.use && G.cards && G.cards.shop) {
+        closeCards();
+        sfx("flip");
+      } else if (c === B.use) interact();
       if (c === B.hab) doAbility();
       if (c === B.reroll) reroll();
       if (c === B.cards && G.mode === "play") toggleCards();

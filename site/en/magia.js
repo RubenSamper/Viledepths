@@ -712,11 +712,12 @@ function shopStock() {
       {
         i: "frasco",
         tc: "#ff7a8a",
-        n: "Flask",
-        d: "You carry " + P.flasks,
+        n: "Refill flask",
+        d: "Refills one empty flask: you carry " + P.flasks + " of " + S.fl,
+        no: P.flasks >= S.fl,
         c: 28 + 6 * f,
         f: () => {
-          P.flasks++;
+          P.flasks = Math.min(S.fl, P.flasks + 1);
         },
       },
       {
@@ -784,11 +785,16 @@ function shopStock() {
       .map((o, i) => ({ o, i, r: R() }))
       .sort((a, b) => a.r - b.r)
       .slice(0, 4);
+  // el huesero cobra vida máxima: un porcentaje que depende solo del producto, así escala con quien lo paga
+  const HPC = { 0: 5, 1: 8, 2: 4, 3: 6, 4: 7, 5: 10, 6: 12, 7: 5, 9: 9 },
+    HPW = [5, 8, 12, 17],
+    hpOf = (o) => (o.wpn ? HPW[o.wpn.r] || 8 : HPC[o.id] || 8);
   const l = [
     { id: 0, ...arm(a) },
     { id: 1, ...arm(b) },
     ...more.map((q) => ({ id: 2 + q.i, ...q.o })),
   ];
+  l.forEach((o) => (o.hp = hpOf(o)));
   if (P.curse)
     l[5] = {
       id: 9,
@@ -812,19 +818,29 @@ function shopCards() {
     sfx("shop");
     G.npcW = 1.6;
   }
+  const H = !!(G.F.rooms[roomOf(P.x, P.z)] || {}).vend, // el huesero cobra vida máxima, no ceniza
+    can = (o) => (H ? (P.hpCut || 0) + o.hp <= HPCUT_MAX : P.ash >= o.c),
+    pay = (o) => {
+      if (H) {
+        P.hpCut = (P.hpCut || 0) + o.hp;
+        recalc();
+        msg("You give up " + o.hp + " % of your max health", "#ff8a7a");
+        GFX.flash = 0.2;
+      } else P.ash -= o.c;
+    };
   showCards({
     shop: true,
-    title: "The merchant",
-    sub: "You have " + P.ash + " ash",
+    title: H ? "The bonemonger" : "The merchant",
+    sub: H ? "Here you pay with max health: you have " + S.hp + (P.hpCut ? " (−" + P.hpCut + " % already given)" : "") : "You have " + P.ash + " ash",
     o: shopStock().map((o) => {
       const sold = bit(P.shB, o.id),
-        x = sold || o.no || P.ash < o.c;
+        x = sold || o.no || !can(o);
       return {
         i: o.i,
         ic: o.ic,
         n: o.n,
         d: o.d,
-        v: sold ? "Sold" : o.c + " ash",
+        v: sold ? "Sold" : H ? "−" + o.hp + " % max health" : o.c + " ash",
         x,
         f: () => {
           if (x) {
@@ -834,12 +850,12 @@ function shopCards() {
           if (o.wpn) {
             swapPick(o.wpn, {
               shop: true,
-              cost: o.c,
-              note: "From the merchant, " + o.c + " ash. ",
+              cost: H ? 0 : o.c,
+              note: H ? "From the bonemonger, for " + o.hp + " % of your max health. " : "From the merchant, " + o.c + " ash. ",
               pay: () => {
-                if (P.ash < o.c || bit(P.shB, o.id)) return false;
+                if (!can(o) || bit(P.shB, o.id)) return false;
                 logSum("compras");
-                P.ash -= o.c;
+                pay(o);
                 P.shB += 2 ** o.id;
                 sfx("coins");
                 G.npcW = 1.6;
@@ -856,7 +872,7 @@ function shopCards() {
             return;
           }
           logSum("compras");
-          P.ash -= o.c;
+          pay(o);
           P.shB += 2 ** o.id;
           o.f();
           sfx("coins");
