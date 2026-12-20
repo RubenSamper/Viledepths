@@ -300,29 +300,31 @@ function ambBuild(F) {
       d = (r.y1 - r.y0 + 1) * T;
     // haz de luz: solo bajo techo y saliendo de una grieta que se ve en el techo
     if (!BIOMES[b].out && RA() < 0.3) {
-      const H = r.h || 5.5;
+      // propio generador por sala: lo que haya en la sala (que puede variar al montar) no desplaza el resto del azar compartido
+      const RB = rng(hash2((G.seed ^ 0x3c71) >>> 0, G.floor * 131 + r.id)),
+        H = r.h || 5.5;
       // el haz cae a suelo libre: nunca sobre una columna, un mueble ni la galería con su escalera
       let bx = 0,
         bz = 0,
         okp = false;
       for (let t = 0; t < 14 && !okp; t++) {
-        bx = r.x + (RA() - 0.5) * w * 0.5;
-        bz = r.z + (RA() - 0.5) * d * 0.5;
+        bx = r.x + (RB() - 0.5) * w * 0.5;
+        bz = r.z + (RB() - 0.5) * d * 0.5;
         okp =
           F.cellAt(bx, bz) !== -1 &&
-          !(r.cols || []).some((c) => Math.hypot(c.x - bx, c.z - bz) < (c.r || 1) + 1.9) &&
+          !(r.cols || []).filter((c) => c.t !== "deco" && c.t !== "estatua").some((c) => Math.hypot(c.x - bx, c.z - bz) < (c.r || 1) + 1.9) &&
           !(r.up && [r.up.p, r.up.s].some((q) => bx > q[0] - 1.8 && bx < q[2] + 1.8 && bz > q[1] - 1.8 && bz < q[3] + 1.8));
       }
       if (!okp) continue;
-      const ang = RA() * TAU,
+      const ang = RB() * TAU,
         ca = Math.cos(ang),
         sa = Math.sin(ang),
-        L0 = 0.8 + RA() * 0.6,
-        W0 = 0.08 + RA() * 0.05,
+        L0 = 0.8 + RB() * 0.6,
+        W0 = 0.08 + RB() * 0.05,
         L1 = L0 * 1.5,
-        W1 = 0.7 + RA() * 0.5,
-        ox = (RA() - 0.5) * 0.6,
-        oz = (RA() - 0.5) * 0.6,
+        W1 = 0.7 + RB() * 0.5,
+        ox = (RB() - 0.5) * 0.6,
+        oz = (RB() - 0.5) * 0.6,
         // el haz es un tronco largo y fino que se abre hacia el suelo, siguiendo la grieta
         c = (l, w2, y, px, pz) => [px + ca * l - sa * w2, y, pz + sa * l + ca * w2],
         top = [c(-L0, -W0, H, 0, 0), c(L0, -W0, H, 0, 0), c(L0, W0, H, 0, 0), c(-L0, W0, H, 0, 0)],
@@ -348,10 +350,10 @@ function ambBuild(F) {
       // la grieta del techo: borde roto y oscuro con el brillo de dentro
       const sh = new THREE.Shape(),
         pts = [];
-      for (let k = 0; k <= 8; k++) pts.push([-L0 + (2 * L0 * k) / 8, (RA() - 0.5) * 0.18]);
+      for (let k = 0; k <= 8; k++) pts.push([-L0 + (2 * L0 * k) / 8, (RB() - 0.5) * 0.18]);
       sh.moveTo(pts[0][0], pts[0][1] - W0 * 1.6);
-      for (const q of pts) sh.lineTo(q[0], q[1] - W0 * (1 + RA() * 0.8));
-      for (let k = pts.length - 1; k >= 0; k--) sh.lineTo(pts[k][0], pts[k][1] + W0 * (1 + RA() * 0.8));
+      for (const q of pts) sh.lineTo(q[0], q[1] - W0 * (1 + RB() * 0.8));
+      for (let k = pts.length - 1; k >= 0; k--) sh.lineTo(pts[k][0], pts[k][1] + W0 * (1 + RB() * 0.8));
       const gg = new THREE.ShapeGeometry(sh);
       for (const [col, y, add, sc] of [[0x050505, 0.03, false, 1.5], [AMBV_BEAM[b], 0.045, true, 0.85]]) {
         const cm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: col, transparent: add, opacity: add ? 0.95 : 1, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -360,7 +362,7 @@ function ambBuild(F) {
         cm.scale.set(sc, sc, 1);
         g.add(cm);
       }
-      AMBV.beams.push({ m, ph: RA() * 6, h: H, pt: 0, bx, bz, ox, oz, L1, W1 });
+      AMBV.beams.push({ m, ph: RB() * 6, h: H, pt: 0, bx, bz, ox, oz, L1, W1 });
     }
     // telarañas en las esquinas de arriba
     if (!BIOMES[b].out && RA() < 0.5)

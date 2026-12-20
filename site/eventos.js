@@ -3,8 +3,8 @@
 // Todo es local de quien lo usa (vida, ceniza, dones): no hace falta sincronizar nada por red.
 const EVT = {
   altar: ["Altar de sangre", "Una losa fría y un cuenco seco. Lo que viertas aquí no vuelve: la vida máxima que entregues se pierde hasta el final de la expedición."],
-  fuente: ["Fuente maldita", "El agua está quieta y huele a hierro. Quien bebe, a veces no se arrepiente."],
-  merc: ["Mercader oscuro", "No acepta ceniza. Lo que cobra se paga con sangre."],
+  fuente: ["Fuente maldita", "Un manantial negro bajo la roca. Cada agua da algo distinto, y todas te cobran un trago de sangre."],
+  merc: ["Mercader oscuro", "No acepta ceniza. Vende dones que no se encuentran en ningún cofre, y se pagan con sangre."],
   hp: "Tienes {a} de {b} de vida",
   cuesta: "Cuesta {a} de vida",
   no: "No te queda vida para pagar esto",
@@ -18,10 +18,15 @@ const EVT = {
   a7: ["No aceptarla", "Volver al altar"],
   cobra: "Entregas un {a} % de tu vida máxima ({b} → {c})",
   sellado: "Sellado",
-  f1: ["Beber", "Puede curarte del todo… o pasarte factura"],
+  fa: ["Aguas vivas", "Hasta el final de la expedición: +40 % de aguante y de su recuperación"],
+  fb: ["Aguas lunares", "Hasta el final de la expedición: +50 % de maná y de su recuperación, y las habilidades se recargan un 15 % antes"],
+  fc: ["Aguas gélidas", "Hasta el final de la expedición: +12 % de velocidad y tus golpes congelan un 25 % más"],
+  ma: ["Contrato de sombras", "Para siempre en esta expedición: +12 % de crítico y +0,5 de daño crítico"],
+  mb: ["Piel de ceniza", "Para siempre en esta expedición: recibes un 15 % menos de daño y devuelves 15 de daño al golpeado"],
+  mc: ["Frasco sin fondo", "Para siempre en esta expedición: +2 frascos máximos y robas un 4 % del daño como vida"],
+  f4: "Bebes y algo cambia en ti.",
+  m6: "El mercader sonríe. El trato está sellado.",
   f2: ["Lavarte las manos", "Recuperas un 20 % de tu vida sin riesgo"],
-  f3: "El agua te llena de vida.",
-  f4: "El agua estaba podrida. Pierdes vida y parte de la ceniza.",
   f5: "Te refrescas un poco.",
   m1: ["Un arma maldita", "A cambio del {a} % de tu vida máxima"],
   m2: ["Dos frascos", "A cambio del 15 % de tu vida máxima"],
@@ -163,30 +168,34 @@ function evAltar() {
     ],
   });
 }
+function evPact(n, f, bit, ico, ic, done) {
+  const have = P.pact & bit;
+  return {
+    i: ico,
+    ic,
+    n: n[0],
+    d: n[1],
+    v: have ? EVT.sellado : evTxt(EVT.cuesta, { a: evCost(f) }),
+    x: !!have || !evPay(f),
+    f: () => {
+      if ((P.pact & bit) || !evPay(f)) return sfx("no");
+      evHurt(f);
+      P.pact = (P.pact | 0) | bit;
+      recalc();
+      sfx("altar");
+      evEnd(done, "#8dffb0");
+    },
+  };
+}
 function evFuente() {
   evCards({
     title: EVT.fuente[0],
-    sub: EVT.fuente[1],
+    sub: EVT.fuente[1] + " " + evTxt(EVT.hp, { a: Math.ceil(P.hp), b: S.hp }),
     col: "#5fd08a",
     o: [
-      {
-        i: "frasco",
-        ic: "#5fd08a",
-        n: EVT.f1[0],
-        d: EVT.f1[1],
-        f: () => {
-          sfx("altar");
-          if (Math.random() < 0.55) {
-            P.hp = S.hp;
-            healFx(P.x, P.y, P.z);
-            evEnd(EVT.f3, "#8dffb0");
-          } else {
-            evHurt(0.3);
-            P.ash = Math.floor(P.ash * 0.8);
-            evEnd(EVT.f4, "#e05a5a");
-          }
-        },
-      },
+      evPact(EVT.fa, 0.25, 4, "frasco", "#8dffb0", EVT.f4),
+      evPact(EVT.fb, 0.25, 8, "cura", "#9ad0ff", EVT.f4),
+      evPact(EVT.fc, 0.25, 16, "swap", "#bfeaff", EVT.f4),
       {
         i: "cura",
         ic: "#8dffb0",
@@ -249,16 +258,9 @@ function evMerc() {
           back: { i: "tienda", n: EVT.m5[0], d: EVT.m5[1], f: () => evMerc() },
         }),
       ),
-      row(1, 0.15, "frasco", "#ff7a8a", EVT.m2[0], EVT.m2[1], (pay) => {
-        pay();
-        P.flasks += 2;
-        evMerc();
-      }),
-      row(2, 0.2, "cura", "#d9b45f", EVT.m3[0], evTxt(EVT.m3[1], { a: ash }), (pay) => {
-        pay();
-        P.ash += ash;
-        evMerc();
-      }),
+      evPact(EVT.ma, 0.3, 32, "t_filo", "#d98aff", EVT.m6),
+      evPact(EVT.mb, 0.35, 64, "swap", "#b0b0c0", EVT.m6),
+      evPact(EVT.mc, 0.3, 128, "frasco", "#ff7a8a", EVT.m6),
       evLeave(),
     ],
   });

@@ -38,15 +38,19 @@ function onUpper(r, x, z) {
 // se llama justo antes de aplicar la gravedad
 function groundStep(dt) {
   const g0 = P.gy || 0,
-    g2 = groundAt(P.x, P.z, g0, P.y + g0);
+    airUp = P.y > 0.05 && P.vy > 0.5; // subiendo en un salto: aún no se aterriza encima de nada
+  let g2 = groundAt(P.x, P.z, g0, P.y + g0);
+  if (airUp && g2 > g0) g2 = g0;
   P.sv = (P.sv || 0) * Math.exp(-dt * 12);
   if (g2 === g0) return;
   const d = g2 - g0;
   P.gy = g2;
   if (d > 0) {
-    // escalón hacia arriba: la cámara sube suave
-    P.sv -= d;
-    P.y = Math.max(0, P.y - d);
+    // sube a un escalón o aterriza sobre un objeto: la cámara sigue el cambio real de altura de los pies, sin rebote
+    const y1 = Math.max(0, P.y - d);
+    P.sv -= d + y1 - P.y;
+    if (y1 === 0 && P.vy < 0) P.vy = 0;
+    P.y = y1;
   } else P.y -= d; // sales del borde o bajas un escalón: caes hasta el suelo de abajo
 }
 // la galería y la escalera se dibujan al construir la planta, con piezas del paquete KayKit (galeria.js)

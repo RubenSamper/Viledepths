@@ -307,6 +307,12 @@ function recalc() {
   S.hp = Math.max(8, Math.round(S.hp * (1 - (P.hpCut || 0) / 100))); // vida máxima entregada al huesero
   if (P.pact & 1) S.dmg *= 1.45; // pacto del filo (altar de sangre)
   if (P.pact & 2) S.festin = (S.festin || 0) + S.hp * 0.05; // pacto de la sed: cada baja cura un 5 %
+  if (P.pact & 4) (S.st *= 1.4), (S.stR *= 1.4); // aguas vivas (fuente maldita)
+  if (P.pact & 8) (S.mp *= 1.5), (S.mpR *= 1.5), (S.abCd *= 0.85); // aguas lunares
+  if (P.pact & 16) (S.sp *= 1.12), (S.ice += 0.25); // aguas gélidas
+  if (P.pact & 32) (S.crit += 0.12), (S.critD += 0.5); // contrato de sombras (mercader oscuro)
+  if (P.pact & 64) (S.red *= 0.85), (S.thorns += 15); // piel de ceniza
+  if (P.pact & 128) (S.fl += 2), (S.leech += 0.04); // frasco sin fondo
   S.dmg *= CURSE_DM ** P.curse;
   P.hp = Math.min(P.hp, S.hp);
   P.st = Math.min(P.st, S.st);
@@ -3146,7 +3152,7 @@ function loadChar(o) {
   p.rrF = i(12, 9999);
   p.rrN = i(13, 9);
   p.hpCut = i(14, HPCUT_MAX);
-  p.pact = i(15, 3);
+  p.pact = i(15, 255);
   p.cur = g.cur;
   p.boons = g.bo;
   p.eq = readEq(o.eq);
@@ -3420,6 +3426,10 @@ function swapPick(w, o) {
   });
 }
 // paso 2: aviso claro y confirmación
+// al cambiar un arma, la que sueltas se funde y da ceniza (misma cuenta que al fundir una del cofre)
+function meltAsh(w) {
+  return Math.round(18 + 8 * G.floor * RAR[w.r].m);
+}
 function swapSure(w, i, o) {
   showCards({
     hi: "w_" + w.b,
@@ -3430,7 +3440,7 @@ function swapSure(w, i, o) {
       wName(P.w[i]) +
       " and instead you will carry " +
       wName(w) +
-      ". The weapon you drop is lost." +
+      ". The weapon you drop is melted down for +" + meltAsh(P.w[i]) + " ash." +
       (o.cost ? "Costs " + o.cost + " ash." : ""),
     col: "#ffb08a",
     o: [
@@ -3444,6 +3454,9 @@ function swapSure(w, i, o) {
             sfx("no");
             return;
           }
+          const ma = meltAsh(P.w[i]);
+          P.ash += ma;
+          msg("Old weapon melted: +" + ma + " ash", "#ffd27a");
           P.w[i] = w;
           P.cur = i;
           P.swap = 0.3;

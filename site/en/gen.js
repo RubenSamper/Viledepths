@@ -859,6 +859,7 @@ function genFloor(seed, f) {
   for (const r of rooms) {
     // segunda planta: una galería pegada a una pared, con una escalera a su lado (azar aparte, igual en todos los clientes)
     if (
+      false && // galerías desactivadas: no convencían (el código sigue por si se recupera)
       r.kind === "combat" &&
       !BM.out &&
       r.h >= 5.5 &&
