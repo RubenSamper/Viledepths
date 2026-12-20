@@ -822,6 +822,18 @@ function genFloor(seed, f) {
     pits = new Set(),
     traps = [];
   for (const r of rooms) {
+    // estrado de dos escalones en el centro de algunas salas amplias (azar aparte)
+    if (
+      r.kind === "combat" &&
+      ["recta", "corte", "salon", "redonda", "octogono"].includes(r.shape) &&
+      r.x1 - r.x0 >= 2 &&
+      r.y1 - r.y0 >= 2 &&
+      rng(hash2(seed ^ 0x7a41a, f * 17 + r.id))() < (f === 1 ? 0.25 : 0.4)
+    )
+      r.tar = [
+        [r.x, r.z, 2.6, 0.45],
+        [r.x, r.z, 1.6, 0.9],
+      ];
     r.traps = [];
     if (r.kind !== "combat" && r.kind !== "elite") continue;
     const cells = [];

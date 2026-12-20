@@ -501,6 +501,7 @@ function tickPlayer(dt) {
     P.vx = P.leap.x * 6;
     P.vz = P.leap.z * 6;
   }
+  groundStep(dt);
   P.vy -= 21 * dt;
   P.y += P.vy * dt;
   if (P.y <= 0 && (P.y < -0.3 || overPit())) {
@@ -2117,6 +2118,7 @@ function composeRoom(r) {
     (6.4 + f * 1.05 + (r.kind === "exit" ? 2.5 : 0)) *
     grpK().cnt *
     (G.F.mut && G.F.mut.id === "horda" ? 1.5 : 1) *
+    (r.tar ? 1.2 : 1) * // las salas con estrado, un 20 % más de enemigos
     DIFS[G.dif].b;
   b = Math.min(b, 52);
   const av = ET.map((t, i) => [t, i]).filter(([t]) => !t.boss && t.min <= f),
@@ -2128,7 +2130,7 @@ function composeRoom(r) {
       ? 1 + (f > 5 ? 1 : 0)
       : r.kind === "exit" && f > 1
         ? 1
-        : f > 6 && Math.random() < 0.3
+        : (f > 6 && Math.random() < 0.3) || (r.tar && f > 2 && Math.random() < 0.3)
           ? 1
           : 0;
   for (let i = 0; i < ne; i++) {
@@ -4256,7 +4258,7 @@ function netSend(dt) {
     st = {
       ...charState(),
       fl: G.floor,
-      p: [r(P.x), r(P.y), r(P.z), r(P.yaw % TAU), r(P.pitch)],
+      p: [r(P.x), r(P.y + (P.gy || 0)), r(P.z), r(P.yaw % TAU), r(P.pitch)],
       an: P.an,
       bl: P.block ? 1 : 0,
       sm: P.sombra > 0 ? 1 : 0,
@@ -4824,6 +4826,8 @@ function camPlay(dt, time) {
   camera.position.set(
     P.x + (Math.random() - 0.5) * k,
     P.y +
+      (P.gy || 0) +
+      (P.sv || 0) +
       1.65 -
       G.cdn * 1.3 +
       Math.abs(b) * 0.07 * m +
@@ -4839,7 +4843,7 @@ function camPlay(dt, time) {
   const f = fwd();
   pLight.position.set(
     P.x - Math.cos(P.yaw) * 0.35 + f[0] * 0.3,
-    P.y + 1.5,
+    P.y + (P.gy || 0) + 1.5,
     P.z + Math.sin(P.yaw) * 0.35 + f[2] * 0.3,
   );
   pLight.intensity =
