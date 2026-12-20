@@ -273,17 +273,17 @@ const BSEQ = [3, 4, 0, 1, 5, 2, 8, 7, 6],
       : (f * 5 + ((f / 4) | 0)) %
         BIOMES.length; /* 7 y 8: forja y ciénaga (peligros.js) */
 const DIFS = [
-  { n: "Cruel", d: "It hurts now", lv: 0, dm: 0.95, b: 1 },
-  { n: "Nightmare", d: "More enemies, stronger", lv: 2, dm: 1.24, b: 1.24 },
-  { n: "Inferno", d: "For those who want to suffer", lv: 5, dm: 1.57, b: 1.49 },
+  { n: "Cruel", d: "It hurts now", lv: 0, dm: 0.95, b: 1, r: 1 },
+  { n: "Nightmare", d: "More enemies, stronger", lv: 2, dm: 1.24, b: 1.24, r: 1.25 },
+  { n: "Inferno", d: "For those who want to suffer", lv: 5, dm: 1.57, b: 1.49, r: 1.6 },
   {
     n: "Torment",
     d: "For groups who already master it",
     lv: 8,
     dm: 1.95,
-    b: 1.7,
+    b: 1.7, r: 2,
   },
-  { n: "Abyss", d: "No one comes out whole", lv: 12, dm: 2.4, b: 1.9 },
+  { n: "Abyss", d: "No one comes out whole", lv: 12, dm: 2.4, b: 1.9, r: 2.5 },
 ];
 // a partir de la planta 9, cada planta pega más fuerte en cualquier dificultad
 const deepHp = () => 1.1 ** Math.max(0, (G.floor || 1) - 9),

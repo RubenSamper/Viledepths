@@ -2027,6 +2027,7 @@ function onDead(id, t, x, z, elite) {
   P.ash += Math.round(
     (T.boss ? 80 : T.xp * 0.3) *
       (1 + 0.1 * (G.floor - 1)) *
+      DIFS[G.dif].r *
       S.ash *
       (elite ? 3 : 1),
   );
@@ -3478,7 +3479,7 @@ function swapSure(w, i, o) {
 }
 function lootCards(c) {
   const kind = G.F.rooms[c.id].kind,
-    ash = Math.round(14 + 5 * G.floor);
+    ash = Math.round((14 + 5 * G.floor) * DIFS[G.dif].r);
   P.ash += ash;
   G.floats.push({
     x: c.x,
@@ -6286,7 +6287,7 @@ function toTitle() {
   show("title");
 }
 function bonesFor() {
-  return Math.round(G.floor * 6 + P.kills * 0.25);
+  return Math.round((G.floor * 6 + P.kills * 0.25) * DIFS[G.dif].r);
 }
 function endRun(win) {
   G.mode = "over";
@@ -7437,6 +7438,7 @@ function difShow(box) {
       D.lv ? "+" + D.lv + " enemy levels" : "Enemies at your level",
     ),
     el("span", "", (D.dm >= 1 ? "+" : "−") + pc(D.dm) + " % enemy damage"),
+    D.r > 1 ? el("span", "", "+" + pc(D.r) + "% ash and bones") : el("span", "", "Normal rewards"),
     el(
       "span",
       "",
