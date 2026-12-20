@@ -112,7 +112,7 @@ function buildTraps(L, F, G, group, quad, Q, S1, S2, fl) {
       const wx = t.x + t.a * t.d,
         wz = t.z + t.b * t.d,
         ry = Math.atan2(-t.a, -t.b); // boca de piedra que escupe los dardos
-      G.box(1.05, 1.15, 0.22, S2, wx, 1.15, wz, 0, ry, 0, 1, 1, 1, 0.03);
+      G.mx("p_losa", wx, 1.0, wz, Math.atan2(t.b, -t.a), 0.28, null, 0, Math.PI / 2);
       G.mx("calavera", wx - t.a * 0.1, 0.82, wz - t.b * 0.1, ry, 1.05);
       if (F.out) {
         G.box(
@@ -212,15 +212,7 @@ function buildTraps(L, F, G, group, quad, Q, S1, S2, fl) {
           t.z,
         );
       } else
-        G.box(
-          t.h ? 0.3 : 0.9,
-          0.25,
-          t.h ? 0.9 : 0.3,
-          IRON,
-          t.x,
-          t.top + 0.12,
-          t.z,
-        );
+        G.mx("p_columna", t.x + (t.h ? 0 : 0.455), t.top + 0.12, t.z - (t.h ? 0.455 : 0), t.h ? Math.PI / 2 : 0, 0.65, null, 0, Math.PI / 2);
       G.box(
         t.h ? 3.4 : 0.12,
         0.012,
@@ -267,44 +259,14 @@ function buildTraps(L, F, G, group, quad, Q, S1, S2, fl) {
       }
       if (t.fv === 0) {
         G.mx("x_rejilla", t.x, -0.1, t.z, 0, 0.78);
-        G.cyl(0.75, 0.75, 0.03, 12, 0x140606, t.x, 0.0, t.z);
       } else if (t.fv === 1) {
-        G.cyl(0.8, 0.8, 0.06, 12, 0x2a2a2e, t.x, t.ch - 0.03, t.z);
-        G.cyl(0.55, 0.55, 0.08, 12, 0x140606, t.x, t.ch - 0.06, t.z);
+        G.mx("p_rejilla", t.x, t.ch - 0.02, t.z, 0, 0.2, null, 0, Math.PI);
         G.cyl(1.55, 1.55, 0.012, 16, 0x0e0505, t.x, 0.006, t.z);
       } else {
         const ry = Math.atan2(t.wdx, t.wdz),
           mx = t.wx + (t.wdx * t.L) / 2,
           mz = t.wz + (t.wdz * t.L) / 2;
-        G.box(
-          0.62,
-          0.62,
-          0.34,
-          0x2a2a2e,
-          t.wx,
-          1.05,
-          t.wz,
-          0,
-          ry,
-          0,
-          1,
-          1,
-          1,
-          0.03,
-        );
-        G.cyl(
-          0.17,
-          0.2,
-          0.3,
-          8,
-          0x140606,
-          t.wx + t.wdx * 0.2,
-          1.05,
-          t.wz + t.wdz * 0.2,
-          Math.PI / 2,
-          ry,
-          0,
-        );
+        G.mx("p_rejilla", t.wx, 1.05, t.wz, Math.atan2(t.wdz, -t.wdx), 0.16, null, 0, Math.PI / 2);
         G.box(
           t.wdx ? t.L : 0.9,
           0.012,

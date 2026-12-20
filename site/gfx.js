@@ -3584,20 +3584,8 @@ function buildLevel(F) {
       }
       if (c.t === "col") {
         const R0 = c.r;
-        G.cyl(R0 * 1.45, R0 * 1.6, 0.35, 8, S2, c.x, 0.17, c.z);
-        G.cyl(R0 * 0.8, R0 * 0.85, c.h, 8, S1, c.x, c.h / 2, c.z);
-        for (let k = 0; k < 4; k++)
-          G.cyl(
-            R0 * 0.28,
-            R0 * 0.28,
-            c.h,
-            5,
-            S2,
-            c.x + Math.cos((k * TAU) / 4 + 0.78) * R0 * 0.85,
-            c.h / 2,
-            c.z + Math.sin((k * TAU) / 4 + 0.78) * R0 * 0.85,
-          );
-        G.cyl(R0 * 1.5, R0, 0.5, 8, S2, c.x, 3.5, c.z);
+        for (let y = 0; y < c.h; y += 4)
+          G.mx("g_pilar", c.x, y, c.z, ((hash2(c.x | 0, c.z | 0) % 4) * Math.PI) / 2, R0 * 1.47);
         if (r.kind === "boss" || hash2(c.x | 0, c.z | 0) % 2)
           for (let k = 0; k < 3; k++)
             candle(
@@ -3754,9 +3742,9 @@ function buildLevel(F) {
         const ry = c.ry || 0,
           sx = Math.cos(ry),
           sz = -Math.sin(ry);
-        G.cyl(1.05, 1.15, 0.16, 8, S2, c.x, 0.08, c.z, 0, ry + Math.PI / 8, 0);
-        G.cyl(0.8, 0.9, 0.22, 8, S1, c.x, 0.27, c.z, 0, ry + Math.PI / 8, 0);
-        G.cyl(0.5, 0.6, 0.7, 8, S2, c.x, 0.73, c.z, 0, ry, 0);
+        G.mx("p_losaP", c.x, 0.1, c.z, ry, 1.1);
+        G.mx("p_losaP", c.x, 0.26, c.z, ry + Math.PI / 4, 0.8);
+        G.mx("g_pilar", c.x, 1.08 - 1.8, c.z, ry, 0.45);
         G.mx("a_diosa", c.x, 1.08, c.z, ry, 0.82, 0x9a9890);
         if (!c._dec) {
           c._dec = 1;
@@ -3807,24 +3795,14 @@ function buildLevel(F) {
       if (c.t === "shop") buildShop(G, L, c, r, fl, candle, S2, F);
       if (c.t === "evento") buildEvento(G, L, c, r, S1, S2, candle);
       if (c.t === "sarc") {
-        G.box(1.05, 0.75, 2.1, S1, c.x, 0.38, c.z, 0, c.a, 0);
-        G.box(1.2, 0.16, 2.25, S2, c.x + 0.12, 0.83, c.z, 0, c.a + 0.12, 0.03);
-        G.cyl(
-          0.2,
-          0.26,
-          1.5,
-          6,
-          S1,
-          c.x + 0.12,
-          0.98,
-          c.z,
-          Math.PI / 2,
-          c.a ? 0 : 0,
-          c.a,
-        );
+        G.mx("p_losa", c.x, 0.1, c.z, c.a, 0.55);
+        G.mx("h_ataud", c.x, 0.12, c.z, c.a, 1);
+        G.mx("p_columna", c.x + Math.sin(c.a) * 1.0, 0.1, c.z + Math.cos(c.a) * 1.0, 0, 0.5);
+        G.mx("p_columna", c.x - Math.sin(c.a) * 1.0, 0.1, c.z - Math.cos(c.a) * 1.0, 0, 0.5);
       }
       if (c.t === "statue") {
-        G.box(1, 0.6, 1, S2, c.x, 0.3, c.z);
+        G.mx("p_losaP", c.x, 0.1, c.z, 0, 0.6);
+        G.mx("g_pilar", c.x, 0.6 - 1.6, c.z, 0, 0.4);
         G.lathe(
           ROBE(1.9, 0.42, 0.24),
           9,
@@ -3887,25 +3865,8 @@ function buildLevel(F) {
       }
       if (c.t === "stakes") {
         const R = rng(hash2((c.x * 9) | 0, (c.z * 7) | 0));
-        for (let k = 0; k < 5; k++) {
-          const x = c.x + R.r(-0.7, 0.7),
-            z = c.z + R.r(-0.7, 0.7),
-            h = R.r(1.3, 2.4);
-          G.cyl(
-            0.03,
-            0.06,
-            h,
-            5,
-            0x32231a,
-            x,
-            h / 2,
-            z,
-            R.r(-0.1, 0.1),
-            0,
-            R.r(-0.1, 0.1),
-          );
-          if (k < 4) G.mx("calavera", x, h - 0.04, z, R() * 6, 0.45);
-        }
+        for (let k = 0; k < 3; k++)
+          G.mx("h_poste", c.x + R.r(-0.8, 0.8), 0, c.z + R.r(-0.8, 0.8), R() * 6, R.r(0.85, 1.2));
       }
       if (c.t === "chest") addChest(L, r.id, c.x, c.z);
     }

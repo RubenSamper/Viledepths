@@ -35,23 +35,33 @@ const EVT = {
 };
 // ---- aspecto de cada sala: se dibuja con las mismas piezas que el resto de decorados
 function buildEvento(G, L, c, r, S1, S2, candle) {
+  const ax = Math.cos(c.a),
+    az = -Math.sin(c.a);
   if (c.ev === 0) {
-    G.box(1.8, 0.9, 1, S2, c.x, 0.45, c.z, 0, c.a, 0);
-    G.box(1.5, 0.12, 0.7, 0x5a0d0d, c.x, 0.96, c.z, 0, c.a, 0);
-    G.cyl(0.32, 0.22, 0.2, 10, 0x7a1010, c.x, 1.06, c.z);
-    for (const s of [-1, 1]) candle(c.x + Math.cos(c.a) * s * 0.95, 0.9, c.z - Math.sin(c.a) * s * 0.95, 0.3);
+    // altar de sangre: losa sobre dos columnas, cuenco con sangre y velas
+    G.mx("p_losaP", c.x, 0.1, c.z, c.a, 0.9);
+    for (const s of [-1, 1]) G.mx("p_columna", c.x + ax * s * 0.55, 0.05, c.z + az * s * 0.55, 0, 0.6);
+    G.mx("p_losa", c.x, 0.88, c.z, c.a, 0.3);
+    G.mx("p_cuenco", c.x, 0.93, c.z, 0, 1.3, 0xb01818);
+    for (const s of [-1, 1]) candle(c.x + ax * s * 1.05, 0, c.z + az * s * 1.05, 0.3);
+    candle(c.x + ax * 0.5, 0.93, c.z + az * 0.5, 0.2);
+    candle(c.x - ax * 0.5, 0.93, c.z - az * 0.5, 0.14);
   } else if (c.ev === 1) {
-    G.cyl(1.25, 1.35, 0.7, 14, S2, c.x, 0.35, c.z);
-    G.cyl(1.05, 1.05, 0.05, 14, 0x3fbf6a, c.x, 0.66, c.z);
-    G.cyl(0.2, 0.28, 1.5, 8, S1, c.x, 0.75, c.z);
-    G.cyl(0.4, 0.2, 0.2, 8, S1, c.x, 1.55, c.z);
+    // fuente maldita: pozo cuadrado de barandas de piedra, agua verde y una columna con cuenco
+    G.mx("p_losaP", c.x, 0.1, c.z, 0, 1.2);
+    for (const [dx, dz, ry] of [[0, -1.2, 0], [0, 1.2, 0], [-1.2, 0, Math.PI / 2], [1.2, 0, Math.PI / 2]])
+      G.mx("g_vallac", c.x + dx, 0, c.z + dz, ry, 0.6);
+    G.mx("p_losaP", c.x, 0.5, c.z, 0, 1.05, 0x3fbf6a);
+    G.mx("p_columna", c.x, 0.3, c.z, 0, 1);
+    G.mx("p_cuenco", c.x, 1.7, c.z, 0, 1.5, 0x3fbf6a);
     L.torches.push({ x: c.x, y: 1.2, z: c.z, room: r.id, pw: 0.3 });
   } else {
-    G.box(1.9, 0.12, 0.9, S2, c.x, 0.85, c.z, 0, c.a, 0);
-    for (const s of [-1, 1]) G.box(0.12, 0.85, 0.12, S2, c.x + Math.cos(c.a) * s * 0.8, 0.42, c.z - Math.sin(c.a) * s * 0.8);
+    // mercader oscuro: mesa larga con sus cosas, un tonel y monedas
+    G.mx("p_mesaL", c.x, 0, c.z, c.a + Math.PI / 2, 0.8);
+    G.mx("p_cubaD", c.x + ax * 1.7, 0, c.z + az * 1.7, c.a, 0.8);
+    G.mx("p_monedasM", c.x - ax * 1.3, 0, c.z - az * 1.3, 1, 0.9);
     G.lathe(ROBE(1.75, 0.42, 0.24), 9, 0x2a1a3a, c.x - Math.sin(c.a) * 1.1, 0, c.z - Math.cos(c.a) * 1.1, 0, 0, 0, 1, 1, 1, 0.05);
     G.sph(0.2, 0x1a1024, c.x - Math.sin(c.a) * 1.1, 1.82, c.z - Math.cos(c.a) * 1.1, 0, 0, 0, 1, 1.2, 1);
-    candle(c.x + Math.cos(c.a) * 0.6, 0.91, c.z - Math.sin(c.a) * 0.6, 0.2);
   }
 }
 // ---- dónde está la sala de evento de esta planta
