@@ -68,10 +68,13 @@ const meta = Object.assign(
   store.get("meta", {}),
 );
 meta.up = meta.up || {};
+// dificultades: empiezas en la primera y cada victoria desbloquea la siguiente (quien ya ganó antes conserva lo suyo)
+meta.dmax = Math.min(DIFS.length - 1, Math.max(meta.dmax | 0, meta.wins | 0));
 const opt = Object.assign(
   { sens: 1, vol: 0.8, mus: 0.7, name: "", cls: 0, dif: 0, q: "auto" },
   store.get("opt", {}),
 );
+opt.dif = Math.min(opt.dif | 0, meta.dmax);
 let P = null,
   S = null;
 const B = Object.assign(
@@ -6018,7 +6021,7 @@ function newRun(coop) {
   P.mp = S.mp;
   G.seed = (Math.random() * 4294967295) >>> 0;
   G.cleared = 0;
-  G.dif = opt.dif;
+  G.dif = Math.min(opt.dif, meta.dmax);
   G.hz = opt.modo === 1 ? hzNew(1) : null;
   G.hzLoot = false;
   G.hzWon = 0;
@@ -6269,10 +6272,13 @@ function showEnd() {
   closeCards();
   $("#banner").className = "";
   meta.wins++;
+  const dOld = meta.dmax;
+  meta.dmax = Math.max(meta.dmax, Math.min(G.dif + 1, DIFS.length - 1));
   store.set("meta", meta);
   unlock();
   const b = $("#end .t");
   b.replaceChildren(...ENDTXT.map((t) => el("p", "", t)));
+  if (meta.dmax > dOld) b.append(el("p", "", "Difficulty unlocked: " + DIFS[meta.dmax].n));
   show("end");
   sfx("altar");
 }
@@ -6629,11 +6635,17 @@ function drawCoop() {
       ". Whoever comes back with the same name gets their character back. A new game replaces it.";
   }
 }
-const seg = (id, l, cur, set) =>
+const seg = (id, l, cur, set, lock) =>
   $(id).replaceChildren(
     ...l.map((q, i) => {
-      const e = el("button", "", q.n);
+      const locked = lock !== undefined && i > lock,
+        e = el("button", locked ? "lock" : "", locked ? "\u{1F512} " + q.n : q.n);
       e.setAttribute("aria-pressed", i === cur);
+      if (locked) {
+        e.disabled = true;
+        e.title = "Win a run on the previous difficulty: " + l[i - 1].n;
+        return e;
+      }
       e.onclick = () => {
         set(i);
         store.set("opt", opt);
@@ -6657,10 +6669,16 @@ function drawTitle() {
   const difUI = () => {
     for (const id of ["#dif", "#dif2"])
       if ($(id))
-        seg(id, DIFS, opt.dif, (i) => {
-          opt.dif = i;
-          difUI();
-        });
+        seg(
+          id,
+          DIFS,
+          opt.dif,
+          (i) => {
+            opt.dif = i;
+            difUI();
+          },
+          meta.dmax,
+        );
     for (const id of ["#difd", "#difd2"]) if ($(id)) difShow($(id));
   };
   difUI();
