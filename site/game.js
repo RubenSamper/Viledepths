@@ -345,7 +345,7 @@ function slide(o, dx, dz, r, lock, ghost, push) {
   const id = roomOf(o.x, o.z);
   if (id >= 0 && !ghost)
     for (const c of F.rooms[id].cols) {
-      if (o === P && c.h < 1.2 && P.y > c.h - 0.15) continue;
+      if (o === P && c.h < 1.2 && P.y + (P.gy || 0) > c.h - 0.15) continue;
       /* lo bajo se puede saltar */ const d = Math.hypot(o.x - c.x, o.z - c.z),
         m = c.r + r;
       if (d < m && d > 0.001) {

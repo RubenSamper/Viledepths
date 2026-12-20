@@ -3885,70 +3885,22 @@ function buildLevel(F) {
           G.cyl(0.1, 0.1, 0.02, 6, BLK, s.x + a * 0.5, 0.035, s.z + b * 0.5);
     }
   }
-  if (F.out)
-    for (const t of F.torches) {
-      const x = t.x - t.dx * 0.25,
-        z = t.z - t.dy * 0.25;
-      G.mx("v_antorcha", x, 0.8, z, Math.atan2(t.dx, t.dy), 2);
-      fl(x, 2.25, z, 0.62);
-      L.torches.push({ x, y: 2.6, z, room: t.room, pw: 1.1 });
+  // antorchas: pequeñas, pegadas a la pared (o a un poste de valla al aire libre); no estorban ni necesitan colisión
+  for (const t of F.torches) {
+    const wx = t.x + t.dx * 0.28, // plano de la pared
+      wz = t.z + t.dy * 0.28,
+      ry = Math.atan2(-t.dx, -t.dy);
+    let y = 1.75;
+    if (F.out) {
+      G.mx("h_valla", wx - t.dx * 0.1, 0, wz - t.dy * 0.1, ry, 1);
+      y = 1.05;
     }
-  else if (B.kit)
-    for (const t of F.torches) {
-      G.mx(
-        "k_antorcha",
-        t.x + t.dx * 0.26,
-        t.y - 0.3,
-        t.z + t.dy * 0.26,
-        Math.atan2(-t.dx, -t.dy),
-        1,
-      );
-      fl(t.x - t.dx * 0.05, t.y + 0.22, t.z - t.dy * 0.05, 0.55);
-      L.torches.push({
-        x: t.x - t.dx * 0.35,
-        y: t.y + 0.35,
-        z: t.z - t.dy * 0.35,
-        room: t.room,
-        pw: 1.15,
-      });
-    }
-  else
-    for (const t of F.torches) {
-      G.box(
-        0.16,
-        0.5,
-        0.08,
-        IRON,
-        t.x + t.dx * 0.2,
-        t.y - 0.15,
-        t.z + t.dy * 0.2,
-        0,
-        t.dx ? Math.PI / 2 : 0,
-        0,
-      );
-      G.cyl(0.14, 0.06, 0.28, 7, RUST, t.x, t.y - 0.02, t.z);
-      G.cyl(
-        0.03,
-        0.03,
-        0.4,
-        5,
-        IRON,
-        t.x + t.dx * 0.1,
-        t.y - 0.2,
-        t.z + t.dy * 0.1,
-        t.dy * 0.7,
-        0,
-        -t.dx * 0.7,
-      );
-      fl(t.x, t.y + 0.06, t.z, 0.62);
-      L.torches.push({
-        x: t.x - t.dx * 0.35,
-        y: t.y + 0.35,
-        z: t.z - t.dy * 0.35,
-        room: t.room,
-        pw: 1,
-      });
-    }
+    G.mx("v_apared", wx - t.dx * 0.02, y, wz - t.dy * 0.02, ry, 1);
+    const fx = wx - t.dx * 0.15,
+      fz = wz - t.dy * 0.15;
+    fl(fx, y + 0.36, fz, 0.4);
+    L.torches.push({ x: wx - t.dx * 0.45, y: y + 0.5, z: wz - t.dy * 0.45, room: t.room, pw: 1.1 });
+  }
   for (const p of F.props) {
     const ry = p.dx ? Math.PI / 2 : 0;
     if (p.t === "banner") {

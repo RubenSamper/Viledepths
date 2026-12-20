@@ -14,12 +14,16 @@ function stairH(U, x, z) {
   return (U.h * k) / U.n;
 }
 // altura del suelo en (x,z) para quien está a la altura «from»: sube hasta medio metro, no más
-function groundAt(x, z, from = 0) {
+function groundAt(x, z, from = 0, feet = null) {
   if (!G.F) return 0;
   const id = roomOf(x, z),
     U = id >= 0 ? G.F.rooms[id].up : null;
-  if (!U) return 0;
   let h = 0;
+  // lo bajo (barriles, cajas, mesas...) se puede pisar: si llegas con los pies por encima, te quedas encima
+  if (feet !== null && id >= 0)
+    for (const c of G.F.rooms[id].cols)
+      if (c.h && c.h < 1.2 && c.h > h && c.h <= feet + 0.3 && Math.hypot(x - c.x, z - c.z) < c.r + 0.15) h = c.h;
+  if (!U) return h;
   if (inRect(U.p, x, z) && U.h <= from + 0.55) h = U.h;
   if (inRect(U.s, x, z)) {
     const s = stairH(U, x, z);
@@ -34,7 +38,7 @@ function onUpper(r, x, z) {
 // se llama justo antes de aplicar la gravedad
 function groundStep(dt) {
   const g0 = P.gy || 0,
-    g2 = groundAt(P.x, P.z, g0);
+    g2 = groundAt(P.x, P.z, g0, P.y + g0);
   P.sv = (P.sv || 0) * Math.exp(-dt * 12);
   if (g2 === g0) return;
   const d = g2 - g0;
