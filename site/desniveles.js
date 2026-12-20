@@ -51,7 +51,7 @@ function groundStep(dt) {
 }
 // la galería y la escalera se dibujan al construir la planta, con piezas del paquete KayKit (galeria.js)
 const ROCK = 0x7a736a, // tintes para que las piezas claras del paquete casen con la penumbra de las mazmorras
-  WOOD = 0x8a6a4c;
+  WOOD = 0x857968;
 {
   const b0 = buildLevel;
   buildLevel = function (F) {
@@ -103,10 +103,8 @@ const ROCK = 0x7a736a, // tintes para que las piezas claras del paquete casen co
         // la escalera de madera: sube en la dirección k desde el punto bajo
         const sc = (U.s[cr] + U.s[cr + 2]) / 2,
           sp = wa === 0 ? [U.lo[0], sc] : [sc, U.lo[1]];
-        g.mx("g_esc", sp[0], 0, sp[1], Math.atan2(U.k[0], U.k[1]), 2 / 3, WOOD);
+        g.mx("g_esc", sp[0] + U.k[0] * U.len, 0, sp[1] + U.k[1] * U.len, Math.atan2(U.k[0], U.k[1]) + Math.PI, 2 / 3, WOOD); // el modelo sube hacia -z: su extremo alto es el origen
         L.group.add(new THREE.Mesh(g.build(), propMat));
-        // una antorcha sobre la galería, para que se vea desde abajo
-        L.torches.push({ x: (U.p[0] + U.p[2]) / 2, y: U.h + 2.4, z: (U.p[1] + U.p[3]) / 2, room: r.id, pw: 0.8 });
       }
     return L;
   };

@@ -610,7 +610,7 @@ function genFloor(seed, f) {
       }
     r.doors = [];
     r.cols = [];
-    r.bones = R() < 0.35;
+    r.bones = R() < 0.08;
   }
   const doors = [],
     corr = [];

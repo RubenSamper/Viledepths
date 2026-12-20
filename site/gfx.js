@@ -3261,7 +3261,7 @@ function buildLevel(F) {
         );
         const bones =
           (id < 1000 && F.rooms[id].bones) ||
-          (F.biome === 0 && hash2(i, j) % 9 === 0);
+          (F.biome === 0 && hash2(i, j) % 40 === 0);
         for (const [dx, dy] of [
           [1, 0],
           [-1, 0],
@@ -3865,8 +3865,7 @@ function buildLevel(F) {
       }
       if (c.t === "stakes") {
         const R = rng(hash2((c.x * 9) | 0, (c.z * 7) | 0));
-        for (let k = 0; k < 3; k++)
-          G.mx("h_poste", c.x + R.r(-0.8, 0.8), 0, c.z + R.r(-0.8, 0.8), R() * 6, R.r(0.85, 1.2));
+        G.mx("h_poste", c.x, 0, c.z, R() * 6, R.r(0.95, 1.15));
       }
       if (c.t === "chest") addChest(L, r.id, c.x, c.z);
     }
