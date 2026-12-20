@@ -125,6 +125,7 @@ new THREE.TextureLoader().load(
   (e) => console.error("Could not load Quaternius CC0 texture (Rocks):", e),
 );
 HOLD.geoda = { r: ST.vara, s: 0.55, h: 0, gy: 0 };
+ATKC.geoda = "throw"; // sin esto, el compañero que lleva el Núcleo pétreo rompía el dibujo de los demás
 CGEO.geoda = (g) => g.sph(0.075, ROCK_C);
 Object.assign(PK, { geoda: { c: ROCK_C, g: 0.42, sp: 1 } });
 WMODEL.geoda = (g) => g.sph(0.09, ROCK_C);

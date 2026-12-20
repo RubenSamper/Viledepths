@@ -256,12 +256,13 @@ function ambMk(type) {
   return R.g;
 }
 // un sitio aleatorio y transitable de alguna sala, lejos del jugador
-function ambSpot(minD) {
+// con un generador con semilla todos los jugadores ven los bichos en el mismo sitio
+function ambSpot(minD, RA = Math.random) {
   const R = G.F.rooms;
   for (let k = 0; k < 30; k++) {
-    const r = R[(Math.random() * R.length) | 0],
-      x = r.x + (Math.random() - 0.5) * (r.x1 - r.x0 + 1) * T * 0.8,
-      z = r.z + (Math.random() - 0.5) * (r.y1 - r.y0 + 1) * T * 0.8;
+    const r = R[(RA() * R.length) | 0],
+      x = r.x + (RA() - 0.5) * (r.x1 - r.x0 + 1) * T * 0.8,
+      z = r.z + (RA() - 0.5) * (r.y1 - r.y0 + 1) * T * 0.8;
     if (G.F.cellAt(x, z) === -1) continue;
     if (Math.hypot(x - r.x, z - r.z) < 2.8) continue;
     if (minD && Math.hypot(x - P.x, z - P.z) < minD) continue;
@@ -276,39 +277,42 @@ function ambBuild(F) {
   }
   Object.assign(AMBV, { crit: [], beams: [], webs: [], pud: [], rip: [], torchNear: [], tn: 0 });
   if (!F || G.hz || AMBX_B[F.biome] === undefined || qLv >= 2) return;
-  const A = ambMats(),
+  // todo con semilla de la planta: todos los jugadores ven lo mismo y en el mismo sitio
+  const RA = rng(hash2((G.seed ^ 0x51a7) >>> 0, G.floor * 7 + 1)),
+    A = ambMats(),
     g = (AMBV.g = new THREE.Group()),
     b = F.biome,
     rooms = F.rooms;
   scene.add(g);
   // bichos
   const N = AMBV_N[b] || {};
+  // los murciélagos cuelgan del techo: solo hay en plantas con techo
   for (const type of ["rat", "frog", "crow"])
-    for (let i = 0; i < (N[type] || 0); i++) {
+    for (let i = 0; i < (N[type] || 0) && !(type === "crow" && BIOMES[b].out); i++) {
       const m = ambMk(type);
       m.visible = false;
       g.add(m);
-      AMBV.crit.push({ m, type, st: "gone", t: Math.random() * 6, x: 0, z: 0, y: 0, vx: 0, vz: 0 });
+      AMBV.crit.push({ m, type, R: rng(hash2((G.seed ^ 0x9e37) >>> 0, G.floor * 31 + AMBV.crit.length)), st: "gone", t: RA() * 6, x: 0, z: 0, y: 0, vx: 0, vz: 0 });
     }
   for (const r of rooms) {
     if (r.id === 0) continue;
     const w = (r.x1 - r.x0 + 1) * T,
       d = (r.y1 - r.y0 + 1) * T;
     // haz de luz: solo bajo techo y saliendo de una grieta que se ve en el techo
-    if (!BIOMES[b].out && Math.random() < 0.3) {
+    if (!BIOMES[b].out && RA() < 0.3) {
       const H = r.h || 5.5,
-        bx = r.x + (Math.random() - 0.5) * w * 0.5,
-        bz = r.z + (Math.random() - 0.5) * d * 0.5;
+        bx = r.x + (RA() - 0.5) * w * 0.5,
+        bz = r.z + (RA() - 0.5) * d * 0.5;
       if (F.cellAt(bx, bz) === -1) continue;
-      const ang = Math.random() * TAU,
+      const ang = RA() * TAU,
         ca = Math.cos(ang),
         sa = Math.sin(ang),
-        L0 = 0.8 + Math.random() * 0.6,
-        W0 = 0.08 + Math.random() * 0.05,
+        L0 = 0.8 + RA() * 0.6,
+        W0 = 0.08 + RA() * 0.05,
         L1 = L0 * 1.5,
-        W1 = 0.7 + Math.random() * 0.5,
-        ox = (Math.random() - 0.5) * 1.6,
-        oz = (Math.random() - 0.5) * 1.6,
+        W1 = 0.7 + RA() * 0.5,
+        ox = (RA() - 0.5) * 1.6,
+        oz = (RA() - 0.5) * 1.6,
         // el haz es un tronco largo y fino que se abre hacia el suelo, siguiendo la grieta
         c = (l, w2, y, px, pz) => [px + ca * l - sa * w2, y, pz + sa * l + ca * w2],
         top = [c(-L0, -W0, H, 0, 0), c(L0, -W0, H, 0, 0), c(L0, W0, H, 0, 0), c(-L0, W0, H, 0, 0)],
@@ -334,10 +338,10 @@ function ambBuild(F) {
       // la grieta del techo: borde roto y oscuro con el brillo de dentro
       const sh = new THREE.Shape(),
         pts = [];
-      for (let k = 0; k <= 8; k++) pts.push([-L0 + (2 * L0 * k) / 8, (Math.random() - 0.5) * 0.18]);
+      for (let k = 0; k <= 8; k++) pts.push([-L0 + (2 * L0 * k) / 8, (RA() - 0.5) * 0.18]);
       sh.moveTo(pts[0][0], pts[0][1] - W0 * 1.6);
-      for (const q of pts) sh.lineTo(q[0], q[1] - W0 * (1 + Math.random() * 0.8));
-      for (let k = pts.length - 1; k >= 0; k--) sh.lineTo(pts[k][0], pts[k][1] + W0 * (1 + Math.random() * 0.8));
+      for (const q of pts) sh.lineTo(q[0], q[1] - W0 * (1 + RA() * 0.8));
+      for (let k = pts.length - 1; k >= 0; k--) sh.lineTo(pts[k][0], pts[k][1] + W0 * (1 + RA() * 0.8));
       const gg = new THREE.ShapeGeometry(sh);
       for (const [col, y, add, sc] of [[0x050505, 0.03, false, 1.5], [AMBV_BEAM[b], 0.045, true, 0.85]]) {
         const cm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: col, transparent: add, opacity: add ? 0.95 : 1, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }));
@@ -346,36 +350,36 @@ function ambBuild(F) {
         cm.scale.set(sc, sc, 1);
         g.add(cm);
       }
-      AMBV.beams.push({ m, ph: Math.random() * 6, h: H, pt: 0, bx, bz, ox, oz, L1, W1 });
+      AMBV.beams.push({ m, ph: RA() * 6, h: H, pt: 0, bx, bz, ox, oz, L1, W1 });
     }
     // telarañas en las esquinas de arriba
-    if (b !== 5 && Math.random() < 0.5)
-      for (let k = 0; k < 1 + (Math.random() < 0.4); k++) {
-        const cx = Math.random() < 0.5 ? r.x0 * T + 0.2 : (r.x1 + 1) * T - 0.2,
-          cz = Math.random() < 0.5 ? r.y0 * T + 0.2 : (r.y1 + 1) * T - 0.2;
+    if (!BIOMES[b].out && RA() < 0.5)
+      for (let k = 0; k < 1 + (RA() < 0.4); k++) {
+        const cx = RA() < 0.5 ? r.x0 * T + 0.2 : (r.x1 + 1) * T - 0.2,
+          cz = RA() < 0.5 ? r.y0 * T + 0.2 : (r.y1 + 1) * T - 0.2;
         if (F.cellAt(cx, cz) === -1) continue;
         const m = new THREE.Mesh(A.web2.clone(), A.web);
         m.position.set(cx, (r.h || 5.5) - 1.1, cz);
         m.lookAt(r.x, m.position.y, r.z);
         g.add(m);
-        AMBV.webs.push({ m, ph: Math.random() * 6, o: m.geometry.attributes.position.array.slice() });
+        AMBV.webs.push({ m, ph: RA() * 6, o: m.geometry.attributes.position.array.slice() });
       }
     // charcos donde gotea
-    if ((b === 0 || b === 1 || b === 3 || b === 4) && Math.random() < 0.5)
-      for (let k = 0; k < 1 + (Math.random() < 0.5); k++) {
-        const x = r.x + (Math.random() - 0.5) * w * 0.6,
-          z = r.z + (Math.random() - 0.5) * d * 0.6,
-          s = 0.5 + Math.random() * 0.7;
+    if ((b === 0 || b === 1 || b === 3 || b === 4) && RA() < 0.5)
+      for (let k = 0; k < 1 + (RA() < 0.5); k++) {
+        const x = r.x + (RA() - 0.5) * w * 0.6,
+          z = r.z + (RA() - 0.5) * d * 0.6,
+          s = 0.5 + RA() * 0.7;
         if (F.cellAt(x, z) === -1 || Math.hypot(x - r.x, z - r.z) < 2.6) continue;
         // contorno desigual: radio distinto en cada punto y charco alargado
         const geo = A.circ.clone(),
           pa = geo.attributes.position,
-          h1 = Math.random() * 6,
-          h2 = Math.random() * 6,
-          h3 = Math.random() * 6,
-          sx = 0.8 + Math.random() * 0.9,
-          sz = 0.7 + Math.random() * 0.7,
-          rot = Math.random() * TAU;
+          h1 = RA() * 6,
+          h2 = RA() * 6,
+          h3 = RA() * 6,
+          sx = 0.8 + RA() * 0.9,
+          sz = 0.7 + RA() * 0.7,
+          rot = RA() * TAU;
         for (let i = 1; i < pa.count; i++) {
           const a = Math.atan2(pa.getY(i), pa.getX(i)),
             f = 0.82 + 0.2 * Math.sin(a * 2 + h1) + 0.14 * Math.sin(a * 3 + h2) + 0.08 * Math.sin(a * 5 + h3);
@@ -388,7 +392,7 @@ function ambBuild(F) {
           m.scale.set(s * sx * k2, s * sz * k2, 1);
           g.add(m);
         }
-        AMBV.pud.push({ x, z, s, t: Math.random() * 3 });
+        AMBV.pud.push({ x, z, s, t: RA() * 3 });
       }
   }
 }
@@ -418,16 +422,22 @@ function ambCrit(dt) {
       c.t -= dt;
       m.visible = false;
       if (c.t <= 0 && !P.down) {
-        const s = ambSpot(c.type === "crow" ? 8 : 9);
-        if (s) {
+        // el sitio sale de la semilla; si estás encima, espera y vuelve a intentarlo en el mismo
+        if (!c.sp) c.sp = ambSpot(0, c.R) || [0, 0, 0, 1];
+        const s = c.sp;
+        if (s[3] || Math.hypot(s[0] - P.x, s[1] - P.z) < (c.type === "crow" ? 8 : 9)) {
+          if (s[3]) c.sp = null;
+          c.t = 5;
+        } else {
           c.x = s[0];
           c.z = s[1];
           c.h = s[2];
           c.y = c.type === "crow" ? c.h : 0;
           c.st = "idle";
-          c.rot = Math.random() * TAU;
+          c.rot = c.R() * TAU;
+          c.sp = null;
           m.visible = true;
-        } else c.t = 5;
+        }
       }
       continue;
     }
@@ -482,7 +492,7 @@ function ambCrit(dt) {
       }
       if (c.t <= 0 || d > 22) {
         c.st = "gone";
-        c.t = ambR(20, 45);
+        c.t = 20 + c.R() * 25;
         m.visible = false;
       }
     }

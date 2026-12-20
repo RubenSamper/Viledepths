@@ -4421,7 +4421,7 @@ function tickAllies(dt) {
         0.6,
       );
     // animación del compañero
-    const ac = hw ? ATKC[hw.b] : "chop",
+    const ac = (hw && ATKC[hw.b]) || "chop",
       fwdV = (a.x - ox) * Math.sin(a.yaw) + (a.z - oz) * Math.cos(a.yaw),
       dur = clip(ac).T;
     K.t += dt * (v > 0.4 ? clamp(v / 5, 0.6, 1.8) : 1);
