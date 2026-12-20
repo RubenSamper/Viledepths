@@ -45,8 +45,7 @@ const BIOMES = [
     root: 38,
     stone: [104, 102, 92],
     moss: [58, 74, 44],
-    furn: [
-      ["ataud", 1.4],
+    furn: [["p_cajasP", 0.8], ["p_tronco", 0.65], ["ataud", 1.4],
       ["escombro", 1.3],
       ["costillas", 0.6],
       ["tumbaB", 0.7],
@@ -70,8 +69,7 @@ const BIOMES = [
     root: 36,
     stone: [78, 92, 92],
     moss: [34, 78, 62],
-    furn: [
-      ["barriles", 0.9],
+    furn: [["p_barrilP", 0.6], ["p_tronco", 0.65], ["p_cajasP", 0.8], ["barriles", 0.9],
       ["cajas", 1.2],
       ["escombro", 1.3],
       ["barril", 0.7],
@@ -96,8 +94,7 @@ const BIOMES = [
     root: 41,
     stone: [88, 72, 68],
     moss: [70, 26, 18],
-    furn: [
-      ["mesaR", 1.4],
+    furn: [["p_mesam", 0.9], ["p_mesas", 0.6], ["p_taburete", 0.4], ["p_silla", 0.4], ["p_troncoM", 0.5], ["mesaR", 1.4],
       ["mesa", 0.8],
       ["tonel", 0.8],
       ["banco", 1.3],
@@ -250,8 +247,7 @@ const BIOMES = [
     root: 37,
     stone: [92, 88, 96],
     moss: [60, 56, 50],
-    furn: [
-      ["barril", 0.7],
+    furn: [["p_barrilD", 0.6], ["p_barrilP", 0.6], ["p_mesam", 0.9], ["p_taburete", 0.4], ["p_silla", 0.4], ["p_tronco", 0.65], ["p_cajasP", 0.8], ["barril", 0.7],
       ["barriles", 0.9],
       ["cajas", 1.2],
       ["mesaL", 1.5],
@@ -378,6 +374,15 @@ const FN2 = [
 // formas de sala. Las que más se repiten aquí salen más
 // altura aproximada de los objetos bajos (el salto llega a unos 1,3 m): se pueden saltar
 const LOWH = {
+  p_mesam: 0.8,
+  p_mesas: 0.8,
+  p_taburete: 0.5,
+  p_silla: 0.5,
+  p_barrilD: 1.4,
+  p_barrilP: 1.05,
+  p_cajasP: 1.1,
+  p_tronco: 0.7,
+  p_troncoM: 0.6,
   costillas: 0.5,
   tumbaA: 0.8,
   tumbaB: 0.7,

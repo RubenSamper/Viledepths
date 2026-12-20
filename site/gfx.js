@@ -3376,7 +3376,7 @@ function buildLevel(F) {
   }
   // decorado fundido
   const candle = (x, y, z, h, r = 0.035) => {
-    G.cyl(r, r * 1.15, h, 6, WAX, x, y + h / 2, z);
+    G.mx(h > 0.5 ? "v_velas" : "v_vela", x, y, z, (x * 7.3 + z * 3.1) % 6.28, h > 0.5 ? h / 0.87 : Math.max(0.2, h / 0.87));
     fl(x, y + h, z, 0.16);
   };
   const sh = new THREE.Shape(
@@ -3904,7 +3904,7 @@ function buildLevel(F) {
             0,
             R.r(-0.1, 0.1),
           );
-          if (k < 4) skullTo(G, x, h + 0.05, z, 1.1, BONE, R() * 6);
+          if (k < 4) G.mx("calavera", x, h - 0.04, z, R() * 6, 0.45);
         }
       }
       if (c.t === "chest") addChest(L, r.id, c.x, c.z);
@@ -3928,18 +3928,7 @@ function buildLevel(F) {
     for (const t of F.torches) {
       const x = t.x - t.dx * 0.25,
         z = t.z - t.dy * 0.25;
-      G.cyl(0.04, 0.06, 2.1, 6, 0x2a1d14, x, 1.05, z);
-      G.cyl(0.2, 0.08, 0.3, 7, RUST, x, 2.15, z);
-      for (let k = 0; k < 3; k++)
-        G.box(
-          0.03,
-          0.5,
-          0.03,
-          IRON,
-          x + Math.cos(k * 2.1) * 0.17,
-          2.3,
-          z + Math.sin(k * 2.1) * 0.17,
-        );
+      G.mx("v_antorcha", x, 0.8, z, Math.atan2(t.dx, t.dy), 2);
       fl(x, 2.25, z, 0.62);
       L.torches.push({ x, y: 2.6, z, room: t.room, pw: 1.1 });
     }
@@ -4096,7 +4085,7 @@ function buildLevel(F) {
         (p.h + 4.5) / 2,
         z,
       );
-      skullTo(G, x, 3.02, z, 1.1, BONE, 2);
+      G.mx("calavera", x, 2.96, z, 2, 0.45);
       G.cyl(0.03, 0.03, 0.6, 4, BONE2, x + 0.1, 2.95, z, 1.4, 0.5, 0);
     }
   }
