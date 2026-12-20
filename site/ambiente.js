@@ -173,13 +173,13 @@ function ambTick(dt) {
 const AMBV = { F: null, g: null, crit: [], beams: [], webs: [], pud: [], rip: [], torchNear: [], tn: 0, ev: 40, time: 0 };
 // cuántos bichos hay por bioma: ratas, ranas, cuervos
 const AMBV_N = {
-  0: { rat: 6, frog: 0, crow: 0 },
-  1: { rat: 5, frog: 0, crow: 0 },
-  2: { rat: 3, frog: 0, crow: 2 },
-  3: { rat: 5, frog: 0, crow: 5 },
-  4: { rat: 2, frog: 0, crow: 4 },
-  5: { rat: 1, frog: 0, crow: 0 },
-  6: { rat: 4, frog: 0, crow: 3 },
+  0: { rat: 0, frog: 0, crow: 0 },
+  1: { rat: 0, frog: 0, crow: 0 },
+  2: { rat: 0, frog: 0, crow: 2 },
+  3: { rat: 0, frog: 0, crow: 5 },
+  4: { rat: 0, frog: 0, crow: 4 },
+  5: { rat: 0, frog: 0, crow: 0 },
+  6: { rat: 0, frog: 0, crow: 3 },
 };
 const AMBV_BEAM = { 0: 0xb8c8d8, 1: 0x9fd0e0, 2: 0xff9a60, 3: 0xa0b8d0, 4: 0xd8f090, 5: 0xc8e0ff, 6: 0x9090c8 };
 let ambGeo = null;
@@ -242,7 +242,7 @@ function ambMats() {
     puddle: new THREE.MeshBasicMaterial({ color: 0x080e14, transparent: true, opacity: 0.55, depthWrite: false }),
     sheen: new THREE.MeshBasicMaterial({ color: 0x40607a, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending }),
     circ: new THREE.CircleGeometry(1, 22),
-    web2: new THREE.PlaneGeometry(1.9, 1.9),
+    web2: new THREE.PlaneGeometry(1.9, 1.9, 6, 6),
   };
   return ambGeo;
 }
@@ -275,7 +275,7 @@ function ambBuild(F) {
     AMBV.g = null;
   }
   Object.assign(AMBV, { crit: [], beams: [], webs: [], pud: [], rip: [], torchNear: [], tn: 0 });
-  if (!F || G.hz || AMBX_B[F.biome] === undefined) return;
+  if (!F || G.hz || AMBX_B[F.biome] === undefined || qLv >= 2) return;
   const A = ambMats(),
     g = (AMBV.g = new THREE.Group()),
     b = F.biome,
@@ -294,15 +294,59 @@ function ambBuild(F) {
     if (r.id === 0) continue;
     const w = (r.x1 - r.x0 + 1) * T,
       d = (r.y1 - r.y0 + 1) * T;
-    // haz de luz que entra por el techo
-    if (Math.random() < 0.38) {
-      const m = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.7, 1.7, r.h || 5.5, 16, 1, true),
-        new THREE.MeshBasicMaterial({ map: A.beamTex, color: AMBV_BEAM[b], transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
-      );
-      m.position.set(r.x + (Math.random() - 0.5) * w * 0.5, (r.h || 5.5) / 2, r.z + (Math.random() - 0.5) * d * 0.5);
+    // haz de luz: solo bajo techo y saliendo de una grieta que se ve en el techo
+    if (!BIOMES[b].out && Math.random() < 0.3) {
+      const H = r.h || 5.5,
+        bx = r.x + (Math.random() - 0.5) * w * 0.5,
+        bz = r.z + (Math.random() - 0.5) * d * 0.5;
+      if (F.cellAt(bx, bz) === -1) continue;
+      const ang = Math.random() * TAU,
+        ca = Math.cos(ang),
+        sa = Math.sin(ang),
+        L0 = 0.8 + Math.random() * 0.6,
+        W0 = 0.08 + Math.random() * 0.05,
+        L1 = L0 * 1.5,
+        W1 = 0.7 + Math.random() * 0.5,
+        ox = (Math.random() - 0.5) * 1.6,
+        oz = (Math.random() - 0.5) * 1.6,
+        // el haz es un tronco largo y fino que se abre hacia el suelo, siguiendo la grieta
+        c = (l, w2, y, px, pz) => [px + ca * l - sa * w2, y, pz + sa * l + ca * w2],
+        top = [c(-L0, -W0, H, 0, 0), c(L0, -W0, H, 0, 0), c(L0, W0, H, 0, 0), c(-L0, W0, H, 0, 0)],
+        bot = [c(-L1, -W1, 0, ox, oz), c(L1, -W1, 0, ox, oz), c(L1, W1, 0, ox, oz), c(-L1, W1, 0, ox, oz)],
+        pos = [],
+        uv = [],
+        idx = [];
+      for (let k = 0; k < 4; k++) {
+        const k2 = (k + 1) % 4,
+          o = pos.length / 3;
+        pos.push(...top[k], ...top[k2], ...bot[k2], ...bot[k]);
+        uv.push(0, 1, 1, 1, 1, 0, 0, 0);
+        idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+      geo.setIndex(idx);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: A.beamTex, color: AMBV_BEAM[b], transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      m.position.set(bx, 0, bz);
+      m.frustumCulled = false;
       g.add(m);
-      AMBV.beams.push({ m, ph: Math.random() * 6, h: r.h || 5.5, pt: 0 });
+      // la grieta del techo: borde roto y oscuro con el brillo de dentro
+      const sh = new THREE.Shape(),
+        pts = [];
+      for (let k = 0; k <= 8; k++) pts.push([-L0 + (2 * L0 * k) / 8, (Math.random() - 0.5) * 0.18]);
+      sh.moveTo(pts[0][0], pts[0][1] - W0 * 1.6);
+      for (const q of pts) sh.lineTo(q[0], q[1] - W0 * (1 + Math.random() * 0.8));
+      for (let k = pts.length - 1; k >= 0; k--) sh.lineTo(pts[k][0], pts[k][1] + W0 * (1 + Math.random() * 0.8));
+      const gg = new THREE.ShapeGeometry(sh);
+      for (const [col, y, add, sc] of [[0x050505, 0.03, false, 1.5], [AMBV_BEAM[b], 0.045, true, 0.85]]) {
+        const cm = new THREE.Mesh(gg, new THREE.MeshBasicMaterial({ color: col, transparent: add, opacity: add ? 0.95 : 1, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide }));
+        cm.rotation.set(Math.PI / 2, 0, -ang);
+        cm.position.set(bx, H - y, bz);
+        cm.scale.set(sc, sc, 1);
+        g.add(cm);
+      }
+      AMBV.beams.push({ m, ph: Math.random() * 6, h: H, pt: 0, bx, bz, ox, oz, L1, W1 });
     }
     // telarañas en las esquinas de arriba
     if (b !== 5 && Math.random() < 0.5)
@@ -310,11 +354,11 @@ function ambBuild(F) {
         const cx = Math.random() < 0.5 ? r.x0 * T + 0.2 : (r.x1 + 1) * T - 0.2,
           cz = Math.random() < 0.5 ? r.y0 * T + 0.2 : (r.y1 + 1) * T - 0.2;
         if (F.cellAt(cx, cz) === -1) continue;
-        const m = new THREE.Mesh(A.web2, A.web);
+        const m = new THREE.Mesh(A.web2.clone(), A.web);
         m.position.set(cx, (r.h || 5.5) - 1.1, cz);
         m.lookAt(r.x, m.position.y, r.z);
         g.add(m);
-        AMBV.webs.push({ m, ph: Math.random() * 6, rz: m.rotation.z });
+        AMBV.webs.push({ m, ph: Math.random() * 6, o: m.geometry.attributes.position.array.slice() });
       }
     // charcos donde gotea
     if ((b === 0 || b === 1 || b === 3 || b === 4) && Math.random() < 0.5)
@@ -323,11 +367,25 @@ function ambBuild(F) {
           z = r.z + (Math.random() - 0.5) * d * 0.6,
           s = 0.5 + Math.random() * 0.7;
         if (F.cellAt(x, z) === -1 || Math.hypot(x - r.x, z - r.z) < 2.6) continue;
-        for (const [mat, y, k2] of [[A.puddle, 0.022, 1], [A.sheen, 0.026, 0.75]]) {
-          const m = new THREE.Mesh(A.circ, mat);
-          m.rotation.x = -Math.PI / 2;
-          m.position.set(x, y, z);
-          m.scale.setScalar(s * k2);
+        // contorno desigual: radio distinto en cada punto y charco alargado
+        const geo = A.circ.clone(),
+          pa = geo.attributes.position,
+          h1 = Math.random() * 6,
+          h2 = Math.random() * 6,
+          h3 = Math.random() * 6,
+          sx = 0.8 + Math.random() * 0.9,
+          sz = 0.7 + Math.random() * 0.7,
+          rot = Math.random() * TAU;
+        for (let i = 1; i < pa.count; i++) {
+          const a = Math.atan2(pa.getY(i), pa.getX(i)),
+            f = 0.82 + 0.2 * Math.sin(a * 2 + h1) + 0.14 * Math.sin(a * 3 + h2) + 0.08 * Math.sin(a * 5 + h3);
+          pa.setXY(i, pa.getX(i) * f, pa.getY(i) * f);
+        }
+        for (const [mat, y, k2] of [[A.puddle, 0.022, 1], [A.sheen, 0.026, 0.7]]) {
+          const m = new THREE.Mesh(geo, mat);
+          m.rotation.set(-Math.PI / 2, 0, rot);
+          m.position.set(x + (k2 < 1 ? 0.04 : 0), y, z);
+          m.scale.set(s * sx * k2, s * sz * k2, 1);
           g.add(m);
         }
         AMBV.pud.push({ x, z, s, t: Math.random() * 3 });
@@ -435,27 +493,38 @@ function ambCrit(dt) {
 function ambDecor(dt) {
   const t = AMBV.time;
   for (const q of AMBV.beams) {
-    q.m.material.opacity = 0.15 + 0.05 * Math.sin(t * 0.6 + q.ph);
-    const d = Math.hypot(q.m.position.x - P.x, q.m.position.z - P.z);
+    q.m.material.opacity = 0.18 + 0.05 * Math.sin(t * 0.6 + q.ph);
+    const d = Math.hypot(q.bx - P.x, q.bz - P.z);
     if (d < 16) {
       q.pt -= dt;
       if (q.pt <= 0) {
         q.pt = 0.7;
         const col = AMBV_BEAM[G.F.biome];
         // mancha de luz en el suelo y destello donde entra por el techo
-        fx("light_02", q.m.position.x, 0.05, q.m.position.z, { flat: true, c: col, a: 0.4, s: 3, s1: 3.3, life: 1.4 });
-        fx("flare_01", q.m.position.x, q.h - 0.25, q.m.position.z, { c: col, a: 0.35, s: 2.6, s1: 2.9, life: 1.4 });
+        fx("light_02", q.bx + q.ox, 0.05, q.bz + q.oz, { flat: true, c: col, a: 0.4, s: q.W1 * 3.2, s1: q.W1 * 3.5, life: 1.4 });
+        fx("flare_01", q.bx, q.h - 0.15, q.bz, { c: col, a: 0.3, s: 1.3, s1: 1.5, life: 1.4 });
       }
     }
     if (d < 13)
       ambN(dt, 3, () => {
-        const a = Math.random() * TAU,
-          r = Math.random() * 1.1,
-          y = ambR(0.4, q.h - 0.4);
-        ambP("circle_05", q.m.position.x + Math.cos(a) * r, y, q.m.position.z + Math.sin(a) * r, { c: AMBV_BEAM[G.F.biome], a: 0.55, s: 0.06, life: 4, vy: ambR(-0.02, 0.06), vx: ambR(-0.03, 0.03) });
+        const k = Math.random(),
+          y = q.h * (1 - k) + 0.2,
+          r = (Math.random() - 0.5) * q.W1 * k;
+        ambP("circle_05", q.bx + q.ox * k + r, y, q.bz + q.oz * k + r, { c: AMBV_BEAM[G.F.biome], a: 0.55, s: 0.06, life: 4, vy: ambR(-0.02, 0.06), vx: ambR(-0.03, 0.03) });
       });
   }
-  for (const q of AMBV.webs) q.m.rotation.z = q.rz + Math.sin(t * 0.7 + q.ph) * 0.05;
+  // la telaraña queda fija en la esquina y solo el borde de atrás respira un poco hacia dentro y hacia fuera
+  for (const q of AMBV.webs) {
+    if (Math.hypot(q.m.position.x - P.x, q.m.position.z - P.z) > 14) continue;
+    const a = q.m.geometry.attributes.position,
+      w = Math.sin(t * 0.8 + q.ph) * 0.07;
+    for (let i = 0; i < a.count; i++) {
+      const x = q.o[i * 3],
+        y = q.o[i * 3 + 1];
+      a.array[i * 3 + 2] = w * Math.min(1, Math.hypot(x, y) / 0.95);
+    }
+    a.needsUpdate = true;
+  }
   for (const q of AMBV.pud) {
     if (Math.hypot(q.x - P.x, q.z - P.z) > 13) continue;
     q.t -= dt;
@@ -532,6 +601,7 @@ function ambLife(dt) {
   const f1 = ambTick;
   ambTick = function (dt) {
     f1.apply(this, arguments);
-    if (G.F && !G.hz && P && !G.menu) ambLife(dt);
+    if (AMBV.g) AMBV.g.visible = qLv < 2;
+    if (G.F && !G.hz && P && !G.menu && qLv < 2) ambLife(dt);
   };
 }
