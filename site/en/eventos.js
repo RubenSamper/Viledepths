@@ -1,0 +1,234 @@
+// ---- Salas de evento: un trato a cambio de vida. Una por planta (a partir de la 2) con un 55 % de probabilidad.
+// 0 Altar de sangre · 1 Fuente maldita · 2 Mercader oscuro. Cada jugador puede usarla una vez por planta.
+// Todo es local de quien lo usa (vida, ceniza, dones): no hace falta sincronizar nada por red.
+const EVT = {
+  altar: ["Blood altar", "A cold slab and a dry bowl. Something wants you to fill it."],
+  fuente: ["Cursed fountain", "The water is still and smells of iron. Those who drink sometimes don't regret it."],
+  merc: ["Dark merchant", "He takes no ash. His price is paid in blood."],
+  hp: "You have {a} of {b} health",
+  cuesta: "Costs {a} health",
+  no: "You don't have enough health to pay this",
+  irte: ["Walk away", "Touch nothing"],
+  a1: ["A drop", "You lose 25% of your max health and receive a boon"],
+  a2: ["The full bowl", "You lose 45% of your max health and receive two boons"],
+  a3: "The stone drinks, and something answers.",
+  f1: ["Drink", "It may heal you completely... or take its toll"],
+  f2: ["Wash your hands", "Recover 20% of your health, no risk"],
+  f3: "The water fills you with life.",
+  f4: "The water was rotten. You lose health and some of your ash.",
+  f5: "You feel a little refreshed.",
+  m1: ["A cursed weapon", "In exchange for {a}% of your max health"],
+  m2: ["Two flasks", "In exchange for 15% of your max health"],
+  m3: ["A handful of ash", "{a} ash in exchange for 20% of your max health"],
+  m4: "From the dark merchant, bought with blood. ",
+  m5: ["Don't buy it", "Go back to the merchant"],
+  vendido: "Sold",
+  ac: "Pray at the blood altar",
+  fu: "Approach the fountain",
+  me: "Talk to the dark merchant",
+};
+// ---- aspecto de cada sala: se dibuja con las mismas piezas que el resto de decorados
+function buildEvento(G, L, c, r, S1, S2, candle) {
+  if (c.ev === 0) {
+    G.box(1.8, 0.9, 1, S2, c.x, 0.45, c.z, 0, c.a, 0);
+    G.box(1.5, 0.12, 0.7, 0x5a0d0d, c.x, 0.96, c.z, 0, c.a, 0);
+    G.cyl(0.32, 0.22, 0.2, 10, 0x7a1010, c.x, 1.06, c.z);
+    for (const s of [-1, 1]) candle(c.x + Math.cos(c.a) * s * 0.95, 0.9, c.z - Math.sin(c.a) * s * 0.95, 0.3);
+  } else if (c.ev === 1) {
+    G.cyl(1.25, 1.35, 0.7, 14, S2, c.x, 0.35, c.z);
+    G.cyl(1.05, 1.05, 0.05, 14, 0x3fbf6a, c.x, 0.66, c.z);
+    G.cyl(0.2, 0.28, 1.5, 8, S1, c.x, 0.75, c.z);
+    G.cyl(0.4, 0.2, 0.2, 8, S1, c.x, 1.55, c.z);
+    L.torches.push({ x: c.x, y: 1.2, z: c.z, room: r.id, pw: 0.3 });
+  } else {
+    G.box(1.9, 0.12, 0.9, S2, c.x, 0.85, c.z, 0, c.a, 0);
+    for (const s of [-1, 1]) G.box(0.12, 0.85, 0.12, S2, c.x + Math.cos(c.a) * s * 0.8, 0.42, c.z - Math.sin(c.a) * s * 0.8);
+    G.lathe(ROBE(1.75, 0.42, 0.24), 9, 0x2a1a3a, c.x - Math.sin(c.a) * 1.1, 0, c.z - Math.cos(c.a) * 1.1, 0, 0, 0, 1, 1, 1, 0.05);
+    G.sph(0.2, 0x1a1024, c.x - Math.sin(c.a) * 1.1, 1.82, c.z - Math.cos(c.a) * 1.1, 0, 0, 0, 1, 1.2, 1);
+    candle(c.x + Math.cos(c.a) * 0.6, 0.91, c.z - Math.sin(c.a) * 0.6, 0.2);
+  }
+}
+// ---- dónde está la sala de evento de esta planta
+const evRoom = () => G.F && G.F.rooms.find((r) => r.kind === "evento");
+const evUsed = () => P.evF === G.floor;
+const evCost = (f) => Math.max(1, Math.round(S.hp * f));
+const evPay = (f) => P.hp > evCost(f) + 1;
+const evTxt = (t, o) => t.replace(/\{(\w)\}/g, (m, k) => o[k]);
+function evHurt(f) {
+  P.hp = Math.max(1, P.hp - evCost(f));
+  GFX.flash = 0.25;
+}
+function evEnd(txt, col) {
+  P.evF = G.floor;
+  closeCards();
+  G.evOpen = false;
+  if (txt) msg(txt, col || "#d9b45f");
+  save();
+}
+function evCards(o) {
+  G.evOpen = true;
+  showCards(o);
+}
+const evLeave = () => ({ i: "tienda", n: EVT.irte[0], d: EVT.irte[1], f: () => { closeCards(); G.evOpen = false; } });
+function evAltar() {
+  const mk = (f, n, boons) => ({
+    i: "cura",
+    ic: "#e05a5a",
+    n: EVT["a" + n][0],
+    d: EVT["a" + n][1] + ". " + evTxt(EVT.cuesta, { a: evCost(f) }),
+    x: !evPay(f),
+    f: () => {
+      if (!evPay(f)) return sfx("no");
+      evHurt(f);
+      P.lvQ += boons;
+      sfx("altar");
+      evEnd(EVT.a3, "#e05a5a");
+    },
+  });
+  evCards({
+    title: EVT.altar[0],
+    sub: EVT.altar[1] + " " + evTxt(EVT.hp, { a: Math.ceil(P.hp), b: S.hp }),
+    col: "#e05a5a",
+    o: [mk(0.25, 1, 1), mk(0.45, 2, 2), evLeave()],
+  });
+}
+function evFuente() {
+  evCards({
+    title: EVT.fuente[0],
+    sub: EVT.fuente[1],
+    col: "#5fd08a",
+    o: [
+      {
+        i: "frasco",
+        ic: "#5fd08a",
+        n: EVT.f1[0],
+        d: EVT.f1[1],
+        f: () => {
+          sfx("altar");
+          if (Math.random() < 0.55) {
+            P.hp = S.hp;
+            healFx(P.x, P.y, P.z);
+            evEnd(EVT.f3, "#8dffb0");
+          } else {
+            evHurt(0.3);
+            P.ash = Math.floor(P.ash * 0.8);
+            evEnd(EVT.f4, "#e05a5a");
+          }
+        },
+      },
+      {
+        i: "cura",
+        ic: "#8dffb0",
+        n: EVT.f2[0],
+        d: EVT.f2[1],
+        x: P.hp >= S.hp,
+        f: () => {
+          P.hp = Math.min(S.hp, P.hp + S.hp * 0.2);
+          healFx(P.x, P.y, P.z);
+          evEnd(EVT.f5, "#8dffb0");
+        },
+      },
+      evLeave(),
+    ],
+  });
+}
+function evMerc() {
+  if (!G.evW || G.evW.f !== G.floor) {
+    const w = rollW(true);
+    if (w.r < 1) {
+      w.r = 1;
+      w.a = WP[w.b].heal ? [] : [Object.keys(AFX)[(Math.random() * Object.keys(AFX).length) | 0]];
+    }
+    G.evW = { f: G.floor, w };
+  }
+  const w = G.evW.w,
+    sold = (i) => bit(P.evB | 0, i),
+    ash = 120 + 40 * G.floor,
+    row = (i, f, ico, ic, t, d, go) => ({
+      i: ico,
+      ic,
+      n: t,
+      d,
+      v: sold(i) ? EVT.vendido : evTxt(EVT.cuesta, { a: evCost(f) }),
+      x: sold(i) || !evPay(f),
+      f: () => {
+        if (sold(i) || !evPay(f)) return sfx("no");
+        go(() => {
+          evHurt(f);
+          P.evB = (P.evB | 0) + 2 ** i;
+          sfx("coins");
+          save();
+        });
+      },
+    });
+  evCards({
+    title: EVT.merc[0],
+    sub: EVT.merc[1] + " " + evTxt(EVT.hp, { a: Math.ceil(P.hp), b: S.hp }),
+    col: "#b080e0",
+    o: [
+      row(0, 0.35, "w_" + w.b, RAR[w.r].c, wName(w), wShort(w), (pay) =>
+        swapPick(w, {
+          note: EVT.m4,
+          pay: () => {
+            if (!evPay(0.35)) return false;
+            pay();
+            return true;
+          },
+          done: () => evMerc(),
+          back: { i: "tienda", n: EVT.m5[0], d: EVT.m5[1], f: () => evMerc() },
+        }),
+      ),
+      row(1, 0.15, "frasco", "#ff7a8a", EVT.m2[0], EVT.m2[1], (pay) => {
+        pay();
+        P.flasks += 2;
+        evMerc();
+      }),
+      row(2, 0.2, "cura", "#d9b45f", EVT.m3[0], evTxt(EVT.m3[1], { a: ash }), (pay) => {
+        pay();
+        P.ash += ash;
+        evMerc();
+      }),
+      evLeave(),
+    ],
+  });
+}
+// ---- enganche con el juego (sin tocar game.js)
+{
+  const f0 = findAct;
+  findAct = function () {
+    const r = evRoom();
+    if (r && P && !P.down && !evUsed() && Math.hypot(P.x - r.x, P.z - r.z) < 3)
+      return { k: "evento", t: [EVT.ac, EVT.fu, EVT.me][r.ev] };
+    return f0.apply(this, arguments);
+  };
+  const i0 = interact;
+  interact = function () {
+    if (G.act && G.act.k === "evento") {
+      const r = evRoom();
+      sfx("altar");
+      [evAltar, evFuente, evMerc][r.ev]();
+      return;
+    }
+    return i0.apply(this, arguments);
+  };
+  const t0 = tickInteract;
+  tickInteract = function () {
+    const r = t0.apply(this, arguments);
+    if (G.evOpen && (!G.cards || !G.act || G.act.k !== "evento")) {
+      if (G.cards && !(G.act && G.act.k === "evento")) closeCards();
+      G.evOpen = false;
+    }
+    return r;
+  };
+  // partículas suaves cerca del decorado
+  const h0 = tickHazards;
+  tickHazards = function (dt) {
+    const r = h0.apply(this, arguments);
+    const e = evRoom();
+    if (e && typeof ambN === "function" && qLv < 2 && Math.hypot(e.x - P.x, e.z - P.z) < 16) {
+      const col = [0xe05a5a, 0x5fd08a, 0xb080e0][e.ev];
+      ambN(dt, 6, () => ambP("circle_05", e.x + ambR(-0.9, 0.9), ambR(0.9, 1.3), e.z + ambR(-0.9, 0.9), { c: col, a: 0.7, s: 0.07, life: 2.2, vy: ambR(0.2, 0.5) }));
+    }
+    return r;
+  };
+}

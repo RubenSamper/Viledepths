@@ -3419,6 +3419,7 @@ function buildLevel(F) {
       r.kind !== "altar" &&
       r.kind !== "chest" &&
       r.kind !== "shop" &&
+      r.kind !== "evento" &&
       r.kind !== "estatua"
     ) {
       const m = new THREE.Mesh(thGeo || gateGeo, propMat);
@@ -3761,6 +3762,7 @@ function buildLevel(F) {
         L.torches.push({ x: c.x, y: 2.6, z: c.z, room: r.id, pw: 0.4 });
       }
       if (c.t === "shop") buildShop(G, L, c, r, fl, candle, S2, F);
+      if (c.t === "evento") buildEvento(G, L, c, r, S1, S2, candle);
       if (c.t === "sarc") {
         G.box(1.05, 0.75, 2.1, S1, c.x, 0.38, c.z, 0, c.a, 0);
         G.box(1.2, 0.16, 2.25, S2, c.x + 0.12, 0.83, c.z, 0, c.a + 0.12, 0.03);

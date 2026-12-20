@@ -6,6 +6,7 @@ window.EN_FILES = [
   "clases.js",
   "data.js",
   "equipo.js",
+  "eventos.js",
   "escritorio.js",
   "fases.js",
   "game.js",

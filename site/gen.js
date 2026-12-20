@@ -501,6 +501,14 @@ function genFloor(seed, f) {
         ? sc.filter((r) => r.links.length === 1)
         : sc,
     ).kind = "shop";
+  // sala de evento: un trato a cambio de vida (a partir de la planta 2). Azar aparte, para no cambiar el resto
+  const RE = rng(hash2(seed ^ 0x3e7a1, f * 11 + 5)),
+    ec = rooms.filter((r) => r.kind === "combat");
+  if (f >= 2 && ec.length > 2 && RE() < 0.55) {
+    const er = RE.pick(ec);
+    er.kind = "evento";
+    er.ev = RE.i(0, 2);
+  }
   const mnx = Math.min(...rooms.map((r) => r.mx)),
     mny = Math.min(...rooms.map((r) => r.my));
   const W = (Math.max(...rooms.map((r) => r.mx)) - mnx) * PITCH + 13,
@@ -513,7 +521,11 @@ function genFloor(seed, f) {
     r.ci = (r.mx - mnx) * PITCH + 6;
     r.cj = (r.my - mny) * PITCH + 6;
     const big = r.kind === "boss",
-      fix = r.kind === "altar" || r.kind === "shop" || r.kind === "estatua",
+      fix =
+        r.kind === "altar" ||
+        r.kind === "shop" ||
+        r.kind === "evento" ||
+        r.kind === "estatua",
       sh = big
         ? R.pick(["corte", "octogono", "redonda"])
         : fix
@@ -656,6 +668,7 @@ function genFloor(seed, f) {
     else if (
       r.kind !== "altar" &&
       r.kind !== "shop" &&
+      r.kind !== "evento" &&
       r.kind !== "estatua" &&
       R() <
         (r.shape === "recta" || r.shape === "corte" || r.shape === "salon"
@@ -698,9 +711,16 @@ function genFloor(seed, f) {
           t: "no",
         });
     }
+    if (r.kind === "evento") {
+      const d = r.doors[0];
+      r.cols.push({ x: r.x, z: r.z, r: 1.3, t: "evento", ev: r.ev, a: Math.atan2(d.dx, d.dy) });
+    }
     if (r.kind === "chest") r.cols.push({ x: r.x, z: r.z, r: 0.8, t: "chest" });
     const k =
-      r.kind === "boss" || r.kind === "shop" || r.kind === "estatua"
+      r.kind === "boss" ||
+      r.kind === "shop" ||
+      r.kind === "evento" ||
+      r.kind === "estatua"
         ? 0
         : BM.out
           ? R.i(4, 7)

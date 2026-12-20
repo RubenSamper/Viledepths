@@ -137,6 +137,7 @@ const fightRoom = (r) =>
   r.kind !== "altar" &&
   r.kind !== "chest" &&
   r.kind !== "shop" &&
+  r.kind !== "evento" &&
   r.kind !== "estatua";
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const icon = (k, c) => {
