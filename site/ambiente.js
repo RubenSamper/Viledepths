@@ -300,10 +300,20 @@ function ambBuild(F) {
       d = (r.y1 - r.y0 + 1) * T;
     // haz de luz: solo bajo techo y saliendo de una grieta que se ve en el techo
     if (!BIOMES[b].out && RA() < 0.3) {
-      const H = r.h || 5.5,
-        bx = r.x + (RA() - 0.5) * w * 0.5,
+      const H = r.h || 5.5;
+      // el haz cae a suelo libre: nunca sobre una columna, un mueble ni la galería con su escalera
+      let bx = 0,
+        bz = 0,
+        okp = false;
+      for (let t = 0; t < 14 && !okp; t++) {
+        bx = r.x + (RA() - 0.5) * w * 0.5;
         bz = r.z + (RA() - 0.5) * d * 0.5;
-      if (F.cellAt(bx, bz) === -1) continue;
+        okp =
+          F.cellAt(bx, bz) !== -1 &&
+          !(r.cols || []).some((c) => Math.hypot(c.x - bx, c.z - bz) < (c.r || 1) + 1.9) &&
+          !(r.up && [r.up.p, r.up.s].some((q) => bx > q[0] - 1.8 && bx < q[2] + 1.8 && bz > q[1] - 1.8 && bz < q[3] + 1.8));
+      }
+      if (!okp) continue;
       const ang = RA() * TAU,
         ca = Math.cos(ang),
         sa = Math.sin(ang),

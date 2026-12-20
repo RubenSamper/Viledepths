@@ -104,6 +104,17 @@ const ROCK = 0x7a736a, // tintes para que las piezas claras del paquete casen co
         const sc = (U.s[cr] + U.s[cr + 2]) / 2,
           sp = wa === 0 ? [U.lo[0], sc] : [sc, U.lo[1]];
         g.mx("g_esc", sp[0] + U.k[0] * U.len, 0, sp[1] + U.k[1] * U.len, Math.atan2(U.k[0], U.k[1]) + Math.PI, 2 / 3, WOOD); // el modelo sube hacia -z: su extremo alto es el origen
+        // una antorcha en la pared, sobre la galería, para que se vea desde abajo
+        {
+          const wallC = [U.p[1], U.p[3], U.p[2], U.p[0]][U.side],
+            inw = [[0, 1], [0, -1], [-1, 0], [1, 0]][U.side], // hacia dentro de la sala desde esa pared
+            tx = wa === 0 ? (U.p[0] + U.p[2]) / 2 : wallC,
+            tz = wa === 0 ? wallC : (U.p[1] + U.p[3]) / 2,
+            ty = U.h + 1.75;
+          g.mx("v_apared", tx + inw[0] * 0.02, ty, tz + inw[1] * 0.02, Math.atan2(inw[0], inw[1]), 1);
+          L.flames.push({ x: tx + inw[0] * 0.15, y: ty + 0.36, z: tz + inw[1] * 0.15, s: 0.4, c: 0xff9a40 });
+          L.torches.push({ x: tx + inw[0] * 0.45, y: ty + 0.5, z: tz + inw[1] * 0.45, room: r.id, pw: 0.9 });
+        }
         L.group.add(new THREE.Mesh(g.build(), propMat));
       }
     return L;
