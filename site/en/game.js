@@ -1319,8 +1319,8 @@ function tickProjs(dt) {
         if (
           !P.down &&
           Math.hypot(p.x - P.x, p.z - P.z) < 0.5 &&
-          p.y > P.y &&
-          p.y < P.y + 1.85
+          p.y > P.y + (P.gy || 0) &&
+          p.y < P.y + (P.gy || 0) + 1.85
         ) {
           hurt(p.dmg, { x: p.x - p.vx, z: p.z - p.vz });
           dead = boom = true;

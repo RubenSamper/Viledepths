@@ -103,12 +103,113 @@ function groundStep(dt) {
     if (P) P.gy = P.sv = 0;
     return r;
   };
-  // los enemigos se dibujan a la altura del suelo que pisan
+  // cada enemigo lleva su nivel (e.gy): sube y baja por la escalera y se dibuja a esa altura
+  // los voladores (murciélagos, espectros) no necesitan escalera: vuelan al nivel de quien persiguen
+  const fly = (e) => !!(e && e.t !== undefined && ET[e.t] && (ET[e.t].ai === "pounce" || ET[e.t].ether));
   const e0 = tickEnemy;
   tickEnemy = function (e) {
     const r = e0.apply(this, arguments);
-    if (e.m && e.m.g && G.F) e.m.g.position.y += groundAt(e.x, e.z, 0);
+    if (G.F) {
+      if (fly(e)) {
+        const r = G.F.rooms[e.room];
+        e.gy = r && r.up && roomOf(P.x, P.z) === e.room ? P.gy || 0 : 0;
+      } else e.gy = groundAt(e.x, e.z, e.gy || 0);
+      e.gyv = (e.gyv || 0) + (e.gy - (e.gyv || 0)) * 0.3;
+      if (e.m && e.m.g) e.m.g.position.y += e.gyv;
+    }
     return r;
+  };
+  // para la IA: cada jugador lleva su nivel (el del suelo que pisa)
+  const pl0 = players;
+  players = function () {
+    const l = pl0.apply(this, arguments);
+    for (const p of l) {
+      const q = p.id === Net.me ? null : Net.peers.get(p.id);
+      p.gy = p.id === Net.me ? P.gy || 0 : q && q.p && Array.isArray(q.p.p) ? groundAt(p.x, p.z, +q.p.p[1] || 0) : 0;
+    }
+    return l;
+  };
+  // si el jugador está en otro nivel de la misma sala, el enemigo va a la escalera en lugar de ir a por él
+  const stairWp = (U, e, up) => {
+    const ax = Math.abs(U.k[0]) > 0 ? 0 : 1,
+      cr = 1 - ax,
+      c = (U.s[cr] + U.s[cr + 2]) / 2,
+      at = (t) => (ax === 0 ? [U.lo[0] + U.k[0] * t, c] : [c, U.lo[1] + U.k[1] * t]);
+    if (inRect(U.s, e.x, e.z)) return up ? at(U.len + 1.2) : at(-1.2);
+    return up ? at(U.len * 0.55) : at(U.len * 0.45);
+  };
+  const ai0 = ai;
+  ai = function (e, dt, pl) {
+    const r = G.F && G.F.rooms[e.room],
+      U = r && r.up;
+    if (!U || !pl.length || fly(e)) return ai0.apply(this, arguments);
+    const el = e.gy || 0,
+      pl2 = pl.map((p) => {
+        if (roomOf(p.x, p.z) !== e.room || Math.abs((p.gy || 0) - el) < 1.2) return p;
+        const w = stairWp(U, e, (p.gy || 0) > el);
+        return { ...p, x: w[0], z: w[1], wp: true };
+      });
+    return ai0.call(this, e, dt, pl2);
+  };
+  // lo que viene de otro nivel no te alcanza: ni golpes cuerpo a cuerpo ni disparos
+  const h0 = hurt;
+  hurt = function (d, src) {
+    if (src && src.m && src.t !== undefined && !fly(src) && Math.abs((src.gy || 0) - (P.gy || 0)) > 1.2) return false;
+    return h0.apply(this, arguments);
+  };
+  // los disparos sí cruzan niveles: salen a la altura de quien dispara y apuntan a la altura del jugador más cercano
+  const fs0 = foeShot;
+  foeShot = function (k, x, y, z, vx, vy, vz, dmg) {
+    if (G.F) {
+      let b = null,
+        bd = 9;
+      for (const e of G.en.values()) {
+        const d = Math.hypot(e.x - x, e.z - z);
+        if (d < bd) {
+          bd = d;
+          b = e;
+        }
+      }
+      const lv = b ? b.gy || 0 : 0;
+      y += lv;
+      let tp = null,
+        td = 1e9;
+      for (const p of players()) {
+        if (p.down) continue;
+        const d = Math.hypot(p.x - x, p.z - z);
+        if (d < td) {
+          td = d;
+          tp = p;
+        }
+      }
+      if (tp && td > 0.5 && Math.abs((tp.gy || 0) - lv) >= 1.2) {
+        const hs = Math.hypot(vx, vz) || 1;
+        vy = clamp(((tp.gy || 0) + 1 - y) / (td / hs), -hs * 1.5, hs * 1.5);
+      }
+    }
+    return fs0.call(this, k, x, y, z, vx, vy, vz, dmg);
+  };
+  // la losa de la galería y la escalera paran los proyectiles: no se dispara a través del suelo
+  const tp0 = tickProjs;
+  tickProjs = function (dt) {
+    if (G.F)
+      for (const p of G.projs) {
+        const id = roomOf(p.x, p.z),
+          U = id >= 0 ? G.F.rooms[id].up : null;
+        if (!U || p.life <= 0) continue;
+        const nx = p.x + p.vx * dt,
+          nz = p.z + p.vz * dt,
+          y0 = p.y,
+          y1 = p.y + (p.vy || 0) * dt,
+          lo = U.h - 0.4;
+        if (
+          inRect(U.p, nx, nz) &&
+          ((y0 < lo && y1 >= lo) || (y0 > U.h && y1 <= U.h) || (y0 >= lo && y0 <= U.h))
+        )
+          p.life = 0;
+        else if (inRect(U.s, nx, nz) && y1 < stairH(U, nx, nz)) p.life = 0;
+      }
+    return tp0.apply(this, arguments);
   };
   // la escalera es maciza por debajo: desde el suelo no se entra más allá del primer escalón
   const sl0 = slide;
@@ -120,7 +221,8 @@ function groundStep(dt) {
       const id = roomOf(o.x, o.z),
         U = id >= 0 ? G.F.rooms[id].up : null;
       if (U) {
-        const from = o === P ? P.gy || 0 : 0,
+        if (fly(o)) return hit;
+        const from = o === P ? P.gy || 0 : o.gy || 0,
           bad = (x, z) => inRect(U.s, x, z) && stairH(U, x, z) > from + 0.55;
         if (bad(o.x, o.z)) {
           if (!bad(o.x, z0)) o.z = z0;
