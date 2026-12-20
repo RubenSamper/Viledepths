@@ -872,7 +872,7 @@ function genFloor(seed, f) {
         Z0 = r.y0 * T,
         Z1 = (r.y1 + 1) * T,
         M = 1.5,
-        SL = 4.5,
+        SL = 4, // tramo de la escalera de madera (8 escalones de 0,5 m)
         H = 2.7,
         okc = (b) => {
           for (let x = b[0] + 0.3; x <= b[2] - 0.3 + 0.01; x += 1.2)
@@ -885,8 +885,8 @@ function genFloor(seed, f) {
         const side = RU.i(0, 3), // 0 pared norte, 1 sur, 2 este, 3 oeste
           flip = RU() < 0.5,
           len = side < 2 ? X1 - X0 : Z1 - Z0,
-          LP = Math.min(9, len - 2 * M - SL);
-        if (LP < 4.5) continue;
+          LP = len - 2 * M - SL >= 9 ? 9 : 4.5; // una o dos losas de 4,5 m
+        if (len - 2 * M - SL < 4.5) continue;
         const u0 = RU() * (len - 2 * M - SL - LP), // se desliza un poco a lo largo de la pared
           pt = (u, v) =>
             side === 0
@@ -910,7 +910,7 @@ function genFloor(seed, f) {
           lo = flip ? pt(su[1], 0) : pt(su[0], 0), // extremo bajo de la escalera
           dirU = flip ? -1 : 1, // «u» crece con +x (norte y sur) o +z (este y oeste); la escalera sube hacia la galería
           k = [ax[0] * dirU, ax[1] * dirU];
-        if (okc(P1) && okc(S1) && nodoor(P1) && nodoor(S1)) r.up = { h: H, n: 9, len: SL, p: P1, s: S1, k, lo, side };
+        if (okc(P1) && okc(S1) && nodoor(P1) && nodoor(S1)) r.up = { h: H, n: 8, len: SL, p: P1, s: S1, k, lo, side };
       }
     }
     r.traps = [];

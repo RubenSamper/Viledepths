@@ -2,16 +2,22 @@
 // 0 Altar de sangre · 1 Fuente maldita · 2 Mercader oscuro. Cada jugador puede usarla una vez por planta.
 // Todo es local de quien lo usa (vida, ceniza, dones): no hace falta sincronizar nada por red.
 const EVT = {
-  altar: ["Blood altar", "A cold slab and a dry bowl. Something wants you to fill it."],
+  altar: ["Blood altar", "A cold slab and a dry bowl. What you pour here does not come back: the max health you give is lost for the rest of the expedition."],
   fuente: ["Cursed fountain", "The water is still and smells of iron. Those who drink sometimes don't regret it."],
   merc: ["Dark merchant", "He takes no ash. His price is paid in blood."],
   hp: "You have {a} of {b} health",
   cuesta: "Costs {a} health",
   no: "You don't have enough health to pay this",
   irte: ["Walk away", "Touch nothing"],
-  a1: ["A drop", "You lose 25% of your max health and receive a boon"],
-  a2: ["The full bowl", "You lose 45% of your max health and receive two boons"],
-  a3: "The stone drinks, and something answers.",
+  a1: ["The three boons", "Three upgrades to pick, each from three cards"],
+  a2: ["Blood weapon", "A legendary weapon with two properties, forged from what you spill"],
+  a3: ["Pact of the blade", "+45% damage for the rest of the expedition"],
+  a4: ["Pact of thirst", "Every kill heals 5% of your max health"],
+  a5: "The stone drinks. Your max health drops, and something answers.",
+  a6: "From the blood altar. ",
+  a7: ["Don't accept it", "Back to the altar"],
+  cobra: "You give up {a}% of your max health ({b} → {c})",
+  sellado: "Sealed",
   f1: ["Drink", "It may heal you completely... or take its toll"],
   f2: ["Wash your hands", "Recover 20% of your health, no risk"],
   f3: "The water fills you with life.",
@@ -71,25 +77,80 @@ function evCards(o) {
 }
 const evLeave = () => ({ i: "tienda", n: EVT.irte[0], d: EVT.irte[1], f: () => { closeCards(); G.evOpen = false; } });
 function evAltar() {
-  const mk = (f, n, boons) => ({
-    i: "cura",
-    ic: "#e05a5a",
-    n: EVT["a" + n][0],
-    d: EVT["a" + n][1] + ". " + evTxt(EVT.cuesta, { a: evCost(f) }),
-    x: !evPay(f),
-    f: () => {
-      if (!evPay(f)) return sfx("no");
-      evHurt(f);
-      P.lvQ += boons;
+  const cut = P.hpCut || 0,
+    after = (p) => Math.max(8, Math.round((S.hp * (1 - (cut + p) / 100)) / (1 - cut / 100))),
+    ok = (p) => cut + p <= HPCUT_MAX,
+    pay = (p) => {
+      P.hpCut = (P.hpCut || 0) + p;
+      recalc();
+      GFX.flash = 0.3;
       sfx("altar");
-      evEnd(EVT.a3, "#e05a5a");
     },
-  });
+    row = (key, p, ico, ic, bitv, go) => {
+      const have = bitv && (P.pact & bitv);
+      return {
+        i: ico,
+        ic,
+        n: EVT[key][0],
+        d: EVT[key][1] + ". " + evTxt(EVT.cobra, { a: p, b: S.hp, c: after(p) }),
+        v: have ? EVT.sellado : undefined,
+        x: !!have || !ok(p),
+        f: () => {
+          if (have || !ok(p)) return sfx("no");
+          go();
+        },
+      };
+    },
+    done = () => evEnd(EVT.a5, "#e05a5a");
+  if (!G.evL || G.evL.f !== G.floor) {
+    const w = rollW(true),
+      ks = Object.keys(AFX).sort(() => Math.random() - 0.5);
+    w.r = 3;
+    w.lvl += 2;
+    w.a = WP[w.b].heal ? [] : ks.slice(0, 2);
+    G.evL = { f: G.floor, w };
+  }
+  const w = G.evL.w;
   evCards({
     title: EVT.altar[0],
     sub: EVT.altar[1] + " " + evTxt(EVT.hp, { a: Math.ceil(P.hp), b: S.hp }),
     col: "#e05a5a",
-    o: [mk(0.25, 1, 1), mk(0.45, 2, 2), evLeave()],
+    o: [
+      row("a1", 18, "cura", "#e05a5a", 0, () => {
+        pay(18);
+        P.lvQ += 3;
+        done();
+      }),
+      {
+        ...row("a2", 25, "w_" + w.b, RAR[w.r].c, 0, () =>
+          swapPick(w, {
+            note: EVT.a6,
+            pay: () => {
+              if (!ok(25)) return false;
+              pay(25);
+              return true;
+            },
+            done,
+            back: { i: "tienda", n: EVT.a7[0], d: EVT.a7[1], f: () => evAltar() },
+          }),
+        ),
+        n: wName(w),
+        d: wShort(w) + ". " + evTxt(EVT.cobra, { a: 25, b: S.hp, c: after(25) }),
+      },
+      row("a3", 15, "t_filo", "#ff8a6a", 1, () => {
+        pay(15);
+        P.pact = (P.pact | 0) | 1;
+        recalc();
+        done();
+      }),
+      row("a4", 15, "frasco", "#ff5a7a", 2, () => {
+        pay(15);
+        P.pact = (P.pact | 0) | 2;
+        recalc();
+        done();
+      }),
+      evLeave(),
+    ],
   });
 }
 function evFuente() {

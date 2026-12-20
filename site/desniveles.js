@@ -3,6 +3,10 @@
 // El jugador sube y baja solo; P.y sigue siendo la altura sobre el suelo en el que pisa, así que saltos, trampas y daño
 // funcionan igual. P.gy es la altura de ese suelo y P.sv suaviza cada escalón. Debajo de la galería se puede pasar.
 // Los enemigos se quedan en el suelo de abajo (solo cambia a qué altura se dibujan).
+// altura del jugador en el mundo (P.y es la altura sobre el suelo que pisa): de aquí salen disparos, rayos y efectos
+function PW() {
+  return P.y + (P.gy || 0);
+}
 const inRect = (b, x, z) => x >= b[0] && x <= b[2] && z >= b[1] && z <= b[3];
 function stairH(U, x, z) {
   const t = (x - U.lo[0]) * U.k[0] + (z - U.lo[1]) * U.k[1],
@@ -41,59 +45,65 @@ function groundStep(dt) {
     P.y = Math.max(0, P.y - d);
   } else P.y -= d; // sales del borde o bajas un escalón: caes hasta el suelo de abajo
 }
-// la galería y la escalera se dibujan al construir la planta
+// la galería y la escalera se dibujan al construir la planta, con piezas del paquete KayKit (galeria.js)
+const ROCK = 0x7a736a, // tintes para que las piezas claras del paquete casen con la penumbra de las mazmorras
+  WOOD = 0x8a6a4c;
 {
   const b0 = buildLevel;
   buildLevel = function (F) {
     const L = b0.apply(this, arguments);
-    if (F && F.rooms) {
-      const st = new THREE.Color(...BIOMES[F.biome].stone.map((v) => v / 255)).convertSRGBToLinear(),
-        top = new THREE.MeshLambertMaterial({ color: st.clone().multiplyScalar(0.8), flatShading: true }),
-        side = new THREE.MeshLambertMaterial({ color: st.clone().multiplyScalar(0.62), flatShading: true }),
-        wood = new THREE.MeshLambertMaterial({ color: 0x4a3322, flatShading: true }),
-        box = (b, y0, y1, mat) => {
-          const m = new THREE.Mesh(new THREE.BoxGeometry(b[2] - b[0], y1 - y0, b[3] - b[1]), mat);
-          m.position.set((b[0] + b[2]) / 2, (y0 + y1) / 2, (b[1] + b[3]) / 2);
-          L.group.add(m);
-          return m;
-        };
+    if (F && F.rooms)
       for (const r of F.rooms) {
         const U = r.up;
         if (!U) continue;
-        // losa de la galería, con grosor, y pilares por el lado abierto
-        box(U.p, U.h - 0.4, U.h, [side, side, top, side, side, side]);
-        const open = U.side < 2 ? "z" : "x",
+        const g = new Geo(),
+          wa = U.side < 2 ? 0 : 1, // eje de la pared: 0 = x, 1 = z
+          cr = 1 - wa,
+          cc = (U.p[cr] + U.p[cr + 2]) / 2, // centro de la galería a lo ancho
+          at = (a, c) => (wa === 0 ? [a, c] : [c, a]), // (a lo largo de la pared, a lo ancho) → (x, z)
+          LP = U.p[wa + 2] - U.p[wa],
+          ts = 4.5 / 4, // las losas del paquete miden 4 m
           inner = U.side === 0 ? U.p[3] : U.side === 1 ? U.p[1] : U.side === 2 ? U.p[0] : U.p[2],
-          a0 = open === "z" ? U.p[0] : U.p[1],
-          a1 = open === "z" ? U.p[2] : U.p[3],
-          n = Math.max(2, Math.round((a1 - a0) / 2.6));
-        for (let i = 0; i <= n; i++) {
-          const a = a0 + 0.35 + ((a1 - a0 - 0.7) * i) / n,
-            pb = open === "z" ? [a - 0.25, inner - 0.5, a + 0.25, inner - 0.0] : [inner - 0.5, a - 0.25, inner, a + 0.25];
-          box(pb, 0, U.h - 0.4, side);
-          // barandilla: poste y travesaño sobre el borde abierto
-          const rb = open === "z" ? [a - 0.06, inner - 0.15, a + 0.06, inner - 0.03] : [inner - 0.15, a - 0.06, inner - 0.03, a + 0.06];
-          box(rb, U.h, U.h + 1.0, wood);
+          sg = U.side === 0 || U.side === 3 ? -1 : 1, // hacia dentro de la galería desde el borde abierto
+          kw = U.k[wa], // la escalera sube hacia +eje (1) o hacia -eje (-1)
+          far = kw > 0 ? U.p[wa + 2] : U.p[wa]; // extremo de la galería opuesto a la escalera
+        // suelo de madera
+        for (let a = U.p[wa] + 2.25; a < U.p[wa + 2]; a += 4.5) {
+          const q = at(a, cc);
+          g.mx("g_suelo", q[0], U.h - 0.05 * ts, q[1], 0, ts, WOOD);
         }
-        const rail = open === "z" ? [a0, inner - 0.15, a1, inner - 0.03] : [inner - 0.15, a0, inner - 0.03, a1];
-        box(rail, U.h + 0.95, U.h + 1.05, wood);
-        // los escalones: cada uno es un bloque desde el suelo
-        const sl = U.len / U.n,
-          ax = Math.abs(U.k[0]) > 0 ? 0 : 1; // eje en el que sube la escalera
-        for (let q = 1; q <= U.n; q++) {
-          const t0 = (q - 1) * sl,
-            t1 = q * sl,
-            c0 = U.lo[ax] + U.k[ax] * t0,
-            c1 = U.lo[ax] + U.k[ax] * t1,
-            b = ax === 0
-              ? [Math.min(c0, c1), U.s[1], Math.max(c0, c1), U.s[3]]
-              : [U.s[0], Math.min(c0, c1), U.s[2], Math.max(c0, c1)];
-          box(b, 0, (U.h * q) / U.n, [side, side, top, side, side, side]);
+        // barandilla de piedra en el borde abierto, en el extremo lejano y en el trozo de borde junto a la escalera
+        const rot = wa === 0 ? 0 : Math.PI / 2;
+        for (let a = U.p[wa] + 2.25; a < U.p[wa + 2]; a += 4.5) {
+          const q = at(a, inner + sg * 0.3);
+          g.mx("g_valla", q[0], U.h, q[1], rot, ts, ROCK);
         }
+        const fe = at(far + (kw > 0 ? -0.3 : 0.3), cc);
+        g.mx("g_valla", fe[0], U.h, fe[1], wa === 0 ? Math.PI / 2 : 0, ts, ROCK);
+        // junto a la escalera: el trozo de ese borde que no es la boca de la escalera (4,5 − 2,2 = 2,3 m) lleva media barandilla
+        {
+          const wallC = [U.p[1], U.p[3], U.p[2], U.p[0]][U.side],
+            dv = U.side === 0 || U.side === 3 ? 1 : -1,
+            ne = kw > 0 ? U.p[wa] + 0.3 : U.p[wa + 2] - 0.3,
+            th = wa === 0 ? Math.PI / 2 : 0,
+            d = [Math.cos(th), -Math.sin(th)],
+            c = at(ne, wallC + dv * (2.2 + 1.15)),
+            o = [c[0] - d[0] * 1.15, c[1] - d[1] * 1.15];
+          g.mx("g_vallah", o[0], U.h, o[1], th, 1.15, ROCK);
+        }
+        // pilares de piedra bajo la losa
+        for (const a of LP > 6 ? [U.p[wa] + 0.7, (U.p[wa] + U.p[wa + 2]) / 2, U.p[wa + 2] - 0.7] : [U.p[wa] + 0.7, U.p[wa + 2] - 0.7]) {
+          const q = at(a, inner + sg * 0.75);
+          g.mx("g_pilar", q[0], 0, q[1], 0, (U.h - 0.17) / 4, ROCK);
+        }
+        // la escalera de madera: sube en la dirección k desde el punto bajo
+        const sc = (U.s[cr] + U.s[cr + 2]) / 2,
+          sp = wa === 0 ? [U.lo[0], sc] : [sc, U.lo[1]];
+        g.mx("g_esc", sp[0], 0, sp[1], Math.atan2(U.k[0], U.k[1]), 2 / 3, WOOD);
+        L.group.add(new THREE.Mesh(g.build(), propMat));
         // una antorcha sobre la galería, para que se vea desde abajo
         L.torches.push({ x: (U.p[0] + U.p[2]) / 2, y: U.h + 2.4, z: (U.p[1] + U.p[3]) / 2, room: r.id, pw: 0.8 });
       }
-    }
     return L;
   };
   // al cambiar de planta empiezas en el suelo
@@ -222,6 +232,17 @@ function groundStep(dt) {
         U = id >= 0 ? G.F.rooms[id].up : null;
       if (U) {
         if (fly(o)) return hit;
+        // en lo alto de la galería, la barandilla impide salirse por el borde: solo se baja por la escalera
+        if ((o === P ? P.gy || 0 : o.gy || 0) >= U.h - 0.1 && !inRect(U.p, o.x, o.z) && !inRect(U.s, o.x, o.z)) {
+          const ok = (x, z) => inRect(U.p, x, z) || inRect(U.s, x, z);
+          if (ok(o.x, z0)) o.z = z0;
+          else if (ok(x0, o.z)) o.x = x0;
+          else {
+            o.x = x0;
+            o.z = z0;
+          }
+          return true;
+        }
         const from = o === P ? P.gy || 0 : o.gy || 0,
           bad = (x, z) => inRect(U.s, x, z) && stairH(U, x, z) > from + 0.55;
         if (bad(o.x, o.z)) {

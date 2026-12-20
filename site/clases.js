@@ -356,8 +356,8 @@ function dieAlt(W, wd) {
   const R = 4.4;
   let n = 0;
   sfx("heavy");
-  fxSpin(P.x, P.y + 1.05, P.z, R, 0xff7040, 0.35, P);
-  swoosh(P.x, P.y + 1.12, P.z, P.yaw, R, 0xff7040, 0.35, true, 0);
+  fxSpin(P.x, PW() + 1.05, P.z, R, 0xff7040, 0.35, P);
+  swoosh(P.x, PW() + 1.12, P.z, P.yaw, R, 0xff7040, 0.35, true, 0);
   G.shake = Math.max(G.shake, 0.45);
   for (const e of alive()) {
     const d = dist(e, P);
@@ -386,7 +386,7 @@ function torAlt(W, wd) {
   P.tor = { hit: new Set(), t: 0.34 };
   sfx("dash");
   sfx("swing");
-  fxSpin(P.x, P.y + 1.05, P.z, 2.2, 0xffd0a0, 0.34, P);
+  fxSpin(P.x, PW() + 1.05, P.z, 2.2, 0xffd0a0, 0.34, P);
 }
 function tickTor(dt) {
   const s = P.tor;
@@ -415,7 +415,7 @@ function rageGain() {
 // Tierra baldía (Karthus): estalla el suelo donde apuntas; si solo pilla a uno, casi el doble
 function aimGround(max) {
   const f = fwd(),
-    y0 = P.y + 1.5;
+    y0 = PW() + 1.5;
   let t = f[1] < -0.02 ? y0 / -f[1] : max;
   t = Math.min(t, max);
   let x = P.x + f[0] * t,

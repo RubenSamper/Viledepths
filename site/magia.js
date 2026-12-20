@@ -12,7 +12,7 @@ function novaFx(x, z, r, c, net) {
 // a qué apunta el jugador: el enemigo (o compañero) más centrado, sin pared por medio
 function rayAim(rng, ally, noFoe) {
   const f = fwd(),
-    o = [P.x, P.y + 1.55, P.z];
+    o = [P.x, PW() + 1.55, P.z];
   let wall = rng;
   for (let d = 0.4; d < rng; d += 0.3) {
     const x = o[0] + f[0] * d,
@@ -157,7 +157,7 @@ function rayAtk(W, wd, pw) {
       t.y,
       t.z,
       (P.x - t.x) * 1.6,
-      (P.y + 1.2 - t.y) * 1.6,
+      (PW() + 1.2 - t.y) * 1.6,
       (P.z - t.z) * 1.6,
       0xff5070,
       0.2,
@@ -261,8 +261,8 @@ function altAtk(W, wd) {
     };
     sfx("heavy");
     Net.emit("ab", 6, x, z);
-    swoosh(P.x, P.y + 1.12, P.z, P.yaw, R, wd.col, SPIN_T, true, 0);
-    fxSpin(P.x, P.y + 1.05, P.z, R, wd.col || 0xbcd4ff, SPIN_T, P);
+    swoosh(P.x, PW() + 1.12, P.z, P.yaw, R, wd.col, SPIN_T, true, 0);
+    fxSpin(P.x, PW() + 1.05, P.z, R, wd.col || 0xbcd4ff, SPIN_T, P);
   } else if (wd.alt === "salto") {
     P.leapT = LEAP_T;
     P.cd = P.cdMax = LEAP_T + 0.35;
@@ -274,10 +274,10 @@ function altAtk(W, wd) {
     sfx("heavy");
     sfx("jump");
     Net.emit("ab", 8, x, z);
-    swoosh(P.x, P.y + 1.12, P.z, P.yaw, R, wd.col, LEAP_T * 0.72, true, 0);
+    swoosh(P.x, PW() + 1.12, P.z, P.yaw, R, wd.col, LEAP_T * 0.72, true, 0);
     fxSpin(
       P.x,
-      P.y + 1.05,
+      PW() + 1.05,
       P.z,
       R * 0.85,
       wd.col || 0xb070ff,
@@ -324,7 +324,7 @@ function tickSpin(W, wd) {
   const w = s.yaw + a;
   part(
     P.x - Math.sin(w) * s.R * 0.9,
-    P.y + 1.1,
+    PW() + 1.1,
     P.z - Math.cos(w) * s.R * 0.9,
     0,
     0.4,
@@ -469,7 +469,7 @@ function doAbility() {
   Net.emit("ab", P.cls, ex, ez);
 }
 function soulFx(x, y, z) {
-  beam("alma", [x, y, z], [P.x, P.y + 1.1, P.z], 0.5);
+  beam("alma", [x, y, z], [P.x, PW() + 1.1, P.z], 0.5);
   for (let i = 0; i < 6; i++)
     part(
       x,
@@ -995,7 +995,7 @@ function tickAim(dt, W, wd) {
     }
     if (Math.random() < dt * 14) {
       const f = fwd();
-      fx("spark_05", P.x + f[0] * 0.8, P.y + 1.4, P.z + f[2] * 0.8, {
+      fx("spark_05", P.x + f[0] * 0.8, PW() + 1.4, P.z + f[2] * 0.8, {
         s: 0.25 + (c.t / T) * 0.3,
         s1: 0.05,
         life: 0.25,
@@ -1037,7 +1037,7 @@ function tickAim(dt, W, wd) {
   G.shake = Math.max(G.shake, 0.15 + k * 0.25);
   if (full) {
     const f = fwd();
-    fx("flare_01", P.x + f[0], P.y + 1.45, P.z + f[2], {
+    fx("flare_01", P.x + f[0], PW() + 1.45, P.z + f[2], {
       s: 0.6,
       s1: 1.4,
       life: 0.15,
@@ -1321,7 +1321,7 @@ const SALT = {
       healFx(P.x, P.y, P.z);
       G.floats.push({
         x: P.x,
-        y: P.y + 2,
+        y: PW() + 2,
         z: P.z,
         t: 0,
         s: "+" + Math.round(h),

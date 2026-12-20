@@ -1736,7 +1736,7 @@ function tickSwoosh(dt) {
     if (s.own) {
       s.m.position.x = P.x;
       s.m.position.z = P.z;
-      s.m.position.y = P.y + 1.12;
+      s.m.position.y = PW() + 1.12;
     }
     if (s.t > s.T + 0.3) {
       scene.remove(s.m);

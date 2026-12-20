@@ -230,6 +230,7 @@ function newPlayer(c) {
     rrF: 0,
     rrN: 0,
     hpCut: 0,
+    pact: 0,
   };
 }
 function recalc() {
@@ -304,6 +305,8 @@ function recalc() {
   // maldición de la tumba: cada resurrección quita vida y daño hasta matar a un jefe
   S.hp = Math.round(S.hp * CURSE_HP ** P.curse);
   S.hp = Math.max(8, Math.round(S.hp * (1 - (P.hpCut || 0) / 100))); // vida máxima entregada al huesero
+  if (P.pact & 1) S.dmg *= 1.45; // pacto del filo (altar de sangre)
+  if (P.pact & 2) S.festin = (S.festin || 0) + S.hp * 0.05; // pacto de la sed: cada baja cura un 5 %
   S.dmg *= CURSE_DM ** P.curse;
   P.hp = Math.min(P.hp, S.hp);
   P.st = Math.min(P.st, S.st);
@@ -817,7 +820,7 @@ function attack(W, wd) {
     const go = () => {
       sfx(wd.snd);
       if (wd.hand)
-        flashL(P.x + fwd()[0], P.y + 1.5, P.z + fwd()[2], wd.hand, 16);
+        flashL(P.x + fwd()[0], PW() + 1.5, P.z + fwd()[2], wd.hand, 16);
       G.shake = Math.max(G.shake, 0.1);
       for (let i = 0; i < n; i++) {
         const sp =
@@ -886,7 +889,7 @@ function shoot(o) {
         ? -1
         : 1,
     x = P.x + q * 0.22 * sd + fa * 0.5,
-    y = P.y + 1.48 + fb * 0.5,
+    y = PW() + 1.48 + fb * 0.5,
     z = P.z - s * 0.22 * sd + fc * 0.5;
   let a = fa,
     b = fb,
@@ -1132,7 +1135,7 @@ function gainXp(x) {
     sfx("level");
     fxLevel(
       P.x - Math.sin(P.yaw) * 1.8,
-      P.y + 1.3,
+      PW() + 1.3,
       P.z - Math.cos(P.yaw) * 1.8,
     );
     msg("Nivel " + P.lv + ": elige un don", "#f0b04a");
@@ -3116,6 +3119,7 @@ function charState() {
       P.rrF,
       P.rrN,
       P.hpCut || 0,
+      P.pact | 0,
     ],
   };
 }
@@ -3144,6 +3148,7 @@ function loadChar(o) {
   p.rrF = i(12, 9999);
   p.rrN = i(13, 9);
   p.hpCut = i(14, HPCUT_MAX);
+  p.pact = i(15, 3);
   p.cur = g.cur;
   p.boons = g.bo;
   p.eq = readEq(o.eq);
@@ -4024,6 +4029,31 @@ function toggleCards() {
     showCards(c);
     sfx("flip");
   }
+}
+// cerrar con Usar lo que esté abierto (menos la pausa): guía, estadísticas, mapa grande y cartas
+function closeByUse() {
+  if (G.menu === "guia") {
+    closeGuide();
+    return true;
+  }
+  if (G.mode !== "play" || G.menu) return false;
+  if (G.info) {
+    toggleInfo();
+    return true;
+  }
+  if (G.cards) {
+    if (G.cards.altar || G.cards.shop || G.evOpen) {
+      G.evOpen = false;
+      closeCards();
+      sfx("flip");
+    } else toggleCards(); // cofre o dones: se ocultan, y vuelven con su tecla
+    return true;
+  }
+  if (G.bigMap) {
+    toggleMap();
+    return true;
+  }
+  return false;
 }
 function closeCards() {
   G.cards = null;
@@ -7046,6 +7076,7 @@ function bindUI() {
     resize();
   };
   const press = (c) => {
+    if (c === B.use && closeByUse()) return;
       if (
         G.info &&
         G.mode === "play" &&
@@ -7062,10 +7093,7 @@ function bindUI() {
       if (c === B.dash) doDash();
       if (c === B.swap) swapW();
       if (c === B.flask) doFlask();
-      if (c === B.use && G.cards && G.cards.shop) {
-        closeCards();
-        sfx("flip");
-      } else if (c === B.use) interact();
+      if (c === B.use) interact();
       if (c === B.hab) doAbility();
       if (c === B.reroll) reroll();
       if (c === B.cards && G.mode === "play") toggleCards();

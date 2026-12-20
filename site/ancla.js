@@ -43,7 +43,7 @@ function tickAncla(dt, W, wd) {
       const f = fwd();
       part(
         P.x - f[0] * 0.3,
-        P.y + 1.7,
+        PW() + 1.7,
         P.z - f[2] * 0.3,
         0,
         0.6,
@@ -75,7 +75,7 @@ function tickAncla(dt, W, wd) {
     s0 = Math.sin(P.yaw);
   G.anc = {
     x: P.x + f[0] * 0.7 + c0 * 0.25,
-    y: P.y + 1.45 + f[1] * 0.7,
+    y: PW() + 1.45 + f[1] * 0.7,
     z: P.z + f[2] * 0.7 - s0 * 0.25,
     f,
     d: 0,
@@ -144,7 +144,7 @@ function tickAnc(dt) {
   if (!a) return;
   if (P.down || G.mode !== "play") return ancDrop();
   const hx = P.x,
-    hy = P.y + 1.4,
+    hy = PW() + 1.4,
     hz = P.z;
   if (!a.back) {
     const st = Math.min(ANC.sp * dt, a.rng - a.d);

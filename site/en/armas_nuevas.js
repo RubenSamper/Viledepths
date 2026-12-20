@@ -193,7 +193,7 @@ function tickGeoda(dt) {
       r = 0.28 + Math.random() * 0.3;
     part(
       P.x + Math.cos(a) * r,
-      P.y + 0.45 + Math.random() * 1.05,
+      PW() + 0.45 + Math.random() * 1.05,
       P.z + Math.sin(a) * r,
       Math.cos(a) * 1.1,
       0.8 + Math.random() * 1.2,
@@ -458,7 +458,7 @@ function throwDisc(W, wd, pw, rb, yo, alt) {
         1); /* más velocidad de ataque: el disco vuela más rápido y vuelve antes */
   const d = {
     x: P.x + f[0] * 0.6 + c * 0.2,
-    y: P.y + 1.35 + f[1] * 0.6,
+    y: PW() + 1.35 + f[1] * 0.6,
     z: P.z + f[2] * 0.6 - s * 0.2,
     vx: f[0] * v,
     vy: f[1] * v,
@@ -510,7 +510,7 @@ function tickDiscs(dt) {
         d.hit.clear();
       }
       const dx = P.x - d.x,
-        dy = P.y + 1.3 - d.y,
+        dy = PW() + 1.3 - d.y,
         dz = P.z - d.z,
         l = Math.hypot(dx, dy, dz) || 1,
         v = (d.sp || DISC_SP) * 1.1;
@@ -617,7 +617,7 @@ function voidAtk(W, wd, pw) {
   const f = fwd(),
     o = {
       x: P.x + f[0] * 0.8,
-      y: P.y + 1.45 + f[1] * 0.8,
+      y: PW() + 1.45 + f[1] * 0.8,
       z: P.z + f[2] * 0.8,
       vx: f[0] * 8,
       vy: f[1] * 8,
@@ -759,7 +759,7 @@ function tickHook(dt) {
   for (let k = 0; k < 1; k += 0.08)
     part(
       P.x + dx * k,
-      P.y + 1.3 + (T_h(e) * 0.6 - P.y - 1.3) * k,
+      PW() + 1.3 + (T_h(e) * 0.6 - PW() - 1.3) * k,
       P.z + dz * k,
       0,
       0,
